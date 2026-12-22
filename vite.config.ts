@@ -52,6 +52,9 @@ export default defineConfig({
             denyWarnings: true,
             typeAware: true,
         },
+        rules: {
+            'typescript/no-explicit-any': 'error',
+        },
     },
     fmt: {
         printWidth: 80,
@@ -61,8 +64,10 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            '**/*.md',
             '.github/**',
             'composer.json',
+            'docs/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],
