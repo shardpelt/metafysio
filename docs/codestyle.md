@@ -50,7 +50,7 @@ What a surface and an area are, and which may use which, is in [ARCHITECTURE.md]
 - A model names its columns in `@property` lines and its fillable ones in `#[Fillable]`. (lint for unknown ones)
 - A rule that must never be broken is in the database too: a foreign key, a `unique`, a `check`, the no-overlap constraint. (review)
 - Migrations: change them freely until the first real data is in; after that, only add new ones. (review)
-- Time comes from `now()`, never from the database or `date()`. Store UTC, show Aruba; "today" is `now(config('practice.timezone'))`. (review)
+- Time comes from `now()`, never from the database or `date()`. Store UTC, show Aruba: `App\Support\PracticeClock` turns one into the other and knows what day it is there. (review)
 - Money is a decimal string; calculate in SQL or with `bcmath`, never as a float. (review)
 - A list that is shown has one order, in the `listed` scope. (review)
 

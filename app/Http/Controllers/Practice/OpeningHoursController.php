@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\OpeningHoursRequest;
 use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\TimeOff;
+use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -19,14 +20,14 @@ class OpeningHoursController extends Controller
 {
     public function edit(): Response
     {
-        $local = fn (CarbonImmutable $time) => $time->setTimezone(config('practice.timezone'))->isoFormat('ddd D MMM YYYY, HH:mm');
+        $show = fn (CarbonImmutable $time) => PracticeClock::local($time)->isoFormat('ddd D MMM YYYY, HH:mm');
 
         return Inertia::render('practice/hours/Edit', [
             'hours' => OpeningHour::query()->listed()->get(['weekday', 'opens_at', 'closes_at']),
             'timeOff' => TimeOff::query()->coming()->get()->map(fn (TimeOff $timeOff) => [
                 'id' => $timeOff->id,
-                'from' => $local($timeOff->starts_at),
-                'until' => $local($timeOff->ends_at),
+                'from' => $show($timeOff->starts_at),
+                'until' => $show($timeOff->ends_at),
                 'note' => $timeOff->note,
             ]),
         ]);

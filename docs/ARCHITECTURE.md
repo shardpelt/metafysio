@@ -88,7 +88,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Time, money, ids
 
-- **Time** is stored in UTC (`timestamptz`) and shown in the timezone of `config/practice.php`: Aruba, four hours behind UTC, without summer time. "Today" is today on Aruba. Opening hours are clock times on Aruba, so they are stored as clock times.
+- **Time** is stored in UTC (`timestamptz`) and shown in the timezone of `config/practice.php`: Aruba, four hours behind UTC, without summer time. "Today" is today on Aruba. `App\Support\PracticeClock` turns one into the other. Opening hours are clock times on Aruba, so they are stored as clock times.
 - **Money** is `decimal(8,2)` in Aruban florin (AWG), handled as text in PHP, never as a float.
 - **Ids** in addresses are UUIDs, so an id says nothing about how many there are and can't be guessed. Staff logins keep the framework's number.
 

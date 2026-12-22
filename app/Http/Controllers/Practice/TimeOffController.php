@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Practice;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\TimeOffRequest;
 use App\Models\Scheduling\TimeOff;
-use Carbon\CarbonImmutable;
+use App\Support\PracticeClock;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
@@ -16,11 +16,9 @@ class TimeOffController extends Controller
 {
     public function store(TimeOffRequest $request): RedirectResponse
     {
-        $utc = fn (string $time) => CarbonImmutable::parse($time, config('practice.timezone'))->utc();
-
         TimeOff::create([
-            'starts_at' => $utc($request->validated('starts_at')),
-            'ends_at' => $utc($request->validated('ends_at')),
+            'starts_at' => PracticeClock::utc($request->validated('starts_at')),
+            'ends_at' => PracticeClock::utc($request->validated('ends_at')),
             'note' => $request->validated('note'),
         ]);
 
