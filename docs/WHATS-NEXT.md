@@ -1,0 +1,31 @@
+# What's next
+
+Where the work stands. Read this first, and keep it true: it is what the next chat starts from. The whole plan is in [ROADMAP.md](ROADMAP.md).
+
+## State
+
+- **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
+- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, and services as the first full slice. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Live:** nothing. There is no real data anywhere.
+
+## Waiting on the owner
+
+1. **The order:** the site first, then booking, then clients, then the dossier (question O1 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow from it, one at a time.
+2. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
+3. **Create `main`** from the work branch and make it the default.
+4. **Rename the repository** to `metafysio`: the practice is called MetaFysio, and the repository misses its F. GitHub keeps the old address working. Then `composer.json` and [README.md](../README.md) get the new name.
+5. **The practitioner's questions** that decide what goes live first: P3 (languages), P4 (web address and name), P5 (services and prices), P7 (what may be promised), P16 (logo).
+
+## Up next
+
+The first ready cards, in this order. They don't depend on the answers above.
+
+1. `headers`, `texts`, `home`, `specialties`: [design/site.md](design/site.md#cards)
+2. `hours`, `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
+
+## Recently done
+
+The newest ten; older ones are in the git history.
+
+- 2026-12-22: **The base.** Laravel 13 with Inertia and Vue, cleaned up; site, practice and login; services from the database to the screen; tests that hold the rules; one script that readies a cloud session; checks on every push.
+- 2026-12-22: **The documents.** Everything known about the practice, the law, AZV, the design and the plan, so that no other source is needed.

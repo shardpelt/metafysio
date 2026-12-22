@@ -24,6 +24,6 @@ Don't propose these again. Format: `- date: idea. Why. (who)`
 
 ## Lessons
 
-Mistakes that cost a round of repair and that no test can catch. What a test can catch becomes a test ([codestyle.md](../codestyle.md)). Format: `- date: what happened. Lesson: the rule.`
+What we learned the hard way, when no test could have warned us. If one could, write the test instead ([codestyle.md](../codestyle.md#8-tests)). Format: `- date: what happened. Lesson: the rule.`
 
 None yet.

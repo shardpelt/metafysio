@@ -51,7 +51,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | **Records** | audit log, export, erasure | Designed, M2 and M4 |
 | **Insurance** | AZV: approvals and claims | Not designed, M6 |
 
-An area is a folder name: `App\Models\<Area>`, `App\Actions\<Area>`, and the same in `database/factories`. The folder appears with its first class; there are no empty ones.
+An area is a folder name: `App\Models\<Area>`, `App\Enums\<Area>`, `App\Actions\<Area>`, and the same in `database/factories`. The folder appears with its first class; there are no empty ones.
 
 ## Who may know about what
 
@@ -132,7 +132,7 @@ Designed tables, with what is special about each. Common to all: a UUID, `timest
 The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the order is in [ROADMAP.md](ROADMAP.md).
 
 - **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts with a key of their own, `RECORDS_KEY`, through `Model::encryptUsing()`. `APP_KEY` can then be replaced (with `APP_PREVIOUS_KEYS`) without touching a dossier.
-- **Audit log.** Changes are logged where they are made, in the action. Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it.
+- **Audit log.** Changes are logged by the models themselves, through one trait on every model that holds personal data, so a new action can't forget it (and a bulk `update()` on such a model, which skips it, is not allowed). Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it either.
 - **Roles** on `users`: practitioner (everything), reception (calendar and contact details, no dossier), owner (settings and texts, no patient data). Someone who leaves is switched off, never removed: the audit log points to them.
 - **Lock.** After some minutes without a touch the practice side asks for the passkey or password again, on the server too, without losing what was typed.
 - **Tablet.** A note is saved to the server while typing. Nothing about a patient is kept in the browser's storage. What can be tapped is at least 44 pixels high.

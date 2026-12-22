@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Middleware\RequireSecondFactor;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Route as Routes;
+
+/** @return Collection<int, Route> */
+function allRoutes(): Collection
+{
+    return collect(Routes::getRoutes()->getRoutes());
+}
+
+function hasLogin(Route $route): bool
+{
+    return array_intersect($route->gatherMiddleware(), ['auth', 'auth:web']) !== [];
+}
+
+test('only the site and these routes are open to everyone', function () {
+    $open = allRoutes()
+        ->reject(hasLogin(...))
+        ->map(fn (Route $route) => $route->getName() ?? $route->uri())
+        ->reject(fn (string $name) => str_starts_with($name, 'site.'))
+        ->sort()->values()->all();
+
+    // A route joins this list on purpose, never because a test failed.
+    expect($open)->toBe([
+        'home',
+        'login',
+        'login.store',
+        'passkey.login',
+        'passkey.login-options',
+        'password.email',
+        'password.request',
+        'password.reset',
+        'password.update',
+        'two-factor.login',
+        'two-factor.login.store',
+        'up',
+        'well-known.passkeys',
+    ]);
+});
+
+test('everything of the practice needs a login and a second factor', function () {
+    $practice = allRoutes()->filter(fn (Route $route) => str_starts_with($route->uri(), 'practice'));
+
+    expect($practice)->not->toBeEmpty();
+
+    foreach ($practice as $route) {
+        expect(hasLogin($route) && in_array(RequireSecondFactor::class, $route->gatherMiddleware()))->toBeTrue($route->uri());
+    }
+});
