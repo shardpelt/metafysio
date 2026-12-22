@@ -57,6 +57,6 @@
             </x-site.section>
         @endif
 
-        <x-site.contact />
+        <x-site.contact :$openingHours />
     </div>
 </x-site.layout>

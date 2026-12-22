@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers\Practice;
+
+use App\Actions\Scheduling\SaveOpeningHours;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Practice\OpeningHoursRequest;
+use App\Models\Scheduling\OpeningHour;
+use App\Models\Scheduling\TimeOff;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * When the practice can be booked: the week, and on the same page the time off that goes before it.
+ */
+class OpeningHoursController extends Controller
+{
+    public function edit(): Response
+    {
+        $local = fn (CarbonImmutable $time) => $time->setTimezone(config('practice.timezone'))->isoFormat('ddd D MMM YYYY, HH:mm');
+
+        return Inertia::render('practice/hours/Edit', [
+            'hours' => OpeningHour::query()->listed()->get(['weekday', 'opens_at', 'closes_at']),
+            'timeOff' => TimeOff::query()->coming()->get()->map(fn (TimeOff $timeOff) => [
+                'id' => $timeOff->id,
+                'from' => $local($timeOff->starts_at),
+                'until' => $local($timeOff->ends_at),
+                'note' => $timeOff->note,
+            ]),
+        ]);
+    }
+
+    public function update(OpeningHoursRequest $request, SaveOpeningHours $save): RedirectResponse
+    {
+        $save->handle($request->validated('hours', []));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Opening hours saved.')]);
+
+        return to_route('practice.hours.edit');
+    }
+}

@@ -1,6 +1,6 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed, not built.** When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed;** built so far: the opening hours and time off. When a part is built, this page says how it works now, and its card goes.
 
 It keeps health data, so it goes live only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it.
 
@@ -43,6 +43,8 @@ A start is free when all of this is true:
 - it touches no time off and no appointment that isn't cancelled. Ending at ten and starting at ten is not touching.
 
 The three numbers are in `config/practice.php` until the practice wants to change them itself; its own numbers are question P6 in [QUESTIONS.md](../QUESTIONS.md). Opening hours are clock times on Aruba; the comparison is done in UTC.
+
+**Opening hours and time off** are one screen for staff (built). The week is saved as a whole; a day can have several stretches, with a break between them. Time off is typed as the clock on Aruba says, whole days unless a time is changed, and has a note that only staff see. The site shows the same week in its contact part, so there is one place to change the hours. It doesn't show time off.
 
 ## Two people, one time
 
@@ -114,22 +116,6 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 ## Cards
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). In this order; a finished card is deleted here.
-
-### hours: opening hours and time off
-
-- **Tier** medium. **Risk** low.
-- **Asked:** "Availability should be automatic from his schedule."
-- **Read first:** the Service slice ([codestyle.md](../codestyle.md#2-the-example-to-copy)); "Time, money, ids" in [ARCHITECTURE.md](../ARCHITECTURE.md#time-money-ids).
-- **Design:**
-  - `opening_hours`: UUID, `weekday` (small integer, 1 is Monday, 7 is Sunday), `opens_at` and `closes_at` (`time`), `timestampsTz`. Checks in the table: weekday from 1 to 7, closing after opening. Model `App\Models\Scheduling\OpeningHour`.
-  - `time_off`: UUID, `starts_at`, `ends_at` (`timestampTz`), `note` (nullable), `timestampsTz`. Check: the end after the start. Model `App\Models\Scheduling\TimeOff` with `$table = 'time_off'`.
-  - One page, `practice/hours/Edit.vue`: per weekday its blocks (from, until), with buttons to add and remove one; under it the coming time off, with a form to add and a button to remove.
-  - `PUT practice/hours` sends the whole week. `OpeningHoursRequest` refuses a block that ends before it starts and two that overlap on one day. The action `App\Actions\Scheduling\SaveOpeningHours` replaces all rows in one transaction.
-  - Time off is typed in Aruba time and stored in UTC: `POST practice/time-off`, `DELETE practice/time-off/{timeOff}`.
-  - The contact part of the home page shows this week instead of the text `contact.hours`, which goes from `config/texts.php`: one place for the hours.
-  - Seeder: Monday to Friday, 8:00 to 12:00 and 13:00 to 17:00.
-- **Tests:** a week is saved and shown again; the two refusals; time off typed as 09:00 is stored as 13:00 UTC.
-- **Commit:** `scheduling: opening hours and time off`
 
 ### records-key: a key of its own for health data
 

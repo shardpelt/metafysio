@@ -29,7 +29,7 @@ Copy services. The files are listed in [codestyle.md](codestyle.md#2-the-example
 2. Copy `lang/nl.json` to `lang/pap.json` and translate the right-hand side. Someone who speaks it reads all of it on the page, not in the file.
 3. The practice adds its own texts (services and so on) in the edit screens. Until then those show in the main language.
 
-Good to know: few phones are set to Papiamento, so visitors don't land there by themselves. An ad links to `/pap/…` directly. Dates are known in Papiamento; amounts are written as `AWG 1120.50`.
+Good to know: few phones are set to Papiamento, so visitors don't land there by themselves. An ad links to `/pap/…` directly. Carbon knows the days and months in Papiamento, but in the spelling of Curaçao (`djaluna`, `desèmber`); Aruba writes `dialuna` and `december`, so give it ours in `AppServiceProvider`: `Carbon\Translator::get('pap')->setTranslations(['weekdays' => […], 'months' => […]])`, Sunday first. Amounts are written as `AWG 1120.50`.
 
 ## Add an email
 

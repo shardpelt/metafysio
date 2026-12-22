@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Requests\Practice;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class TimeOffRequest extends FormRequest
+{
+    /**
+     * Get the validation rules that apply to the request. Times are those of the clock on Aruba.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
+            'note' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'date_format' => __('Fill in a day and a time.'),
+            'ends_at.after' => __('The end must be later than the start.'),
+        ];
+    }
+}

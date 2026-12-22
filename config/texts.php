@@ -35,7 +35,6 @@ return [
         'whatsapp' => ['label' => 'WhatsApp number', 'max' => 20, 'default' => '', 'format' => 'phone'],
         'email' => ['label' => 'Email', 'max' => 100, 'default' => '', 'format' => 'email'],
         'address' => ['label' => 'Address', 'max' => 200, 'default' => '', 'multiline' => true],
-        'hours' => ['label' => 'Opening hours', 'max' => 200, 'default' => '', 'multiline' => true],
     ],
 
 ];

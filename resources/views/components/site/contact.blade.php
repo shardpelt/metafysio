@@ -1,8 +1,10 @@
+@props(['openingHours'])
+
 {{-- A line that the practice left empty isn't shown, and neither is the whole part when all are. --}}
 @php
     $lines = array_filter([
         [__('Address'), $texts['contact.address'], null],
-        [__('Opening hours'), $texts['contact.hours'], null],
+        [__('Opening hours'), $openingHours, null],
         [__('Phone'), $texts['contact.phone'], 'tel:+'.Str::numbers($texts['contact.phone'])],
         ['WhatsApp', $texts['contact.whatsapp'], 'https://wa.me/'.Str::numbers($texts['contact.whatsapp'])],
         [__('Email'), $texts['contact.email'], 'mailto:'.$texts['contact.email']],

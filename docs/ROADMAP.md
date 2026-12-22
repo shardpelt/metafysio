@@ -28,7 +28,7 @@ The mockup made real, in every language, with a page for each ad. Call and Whats
 | `logo` | The final logo, and the practice can replace it itself | S | medium | waits | P16. No SVG upload, because an SVG can carry a script |
 | `hosting` | Server, deploying, web address, HTTPS, a check from outside | L | large | waits | O6, P4. What it needs: [ARCHITECTURE.md](ARCHITECTURE.md#production-designed) |
 
-**Gate: before the site is live.** `hosting`, `error-pages`, the privacy page, every promise on the site confirmed by the practitioner (P7), and the practice's own phone, address and hours filled in on Texts.
+**Gate: before the site is live.** `hosting`, `error-pages`, the privacy page, every promise on the site confirmed by the practitioner (P7), and the practice's own phone, address and opening hours filled in.
 
 ## M2. Booking
 
@@ -36,10 +36,9 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `hours` | Opening hours and time off | M | medium | ready | |
 | `records-key` | A key of its own for health data | S | medium | ready | Review by large |
 | `appointments` | Appointments that can't overlap | S | medium | ready | After `records-key` |
-| `slots` | Work out the free times | S | medium | ready | After `hours`, `appointments` |
+| `slots` | Work out the free times | S | medium | ready | After `appointments` |
 | `booking-form` | From a service to an appointment, without an account | M | large | ready | After `slots` |
 | `booking-mails` | Confirmation to both, calendar file, a link to move or cancel | M | medium | brief | The deadline (P6); what the signed page shows. Rules: [design/booking.md](design/booking.md#emails) |
 | `calendar` | Day and week for the practice; by phone, next visit, move, cancel, attended, missed | L | large | brief | How a week looks on a tablet; draw it ourselves or use a package |

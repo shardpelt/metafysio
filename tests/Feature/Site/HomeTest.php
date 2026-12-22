@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Content\Text;
+use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 
 test('a visitor goes to the site in their own language', function (string $languages, string $url) {
@@ -39,6 +40,18 @@ test('what the practice has not filled in is not on the page', function () {
 
     Text::create(['key' => 'contact.address', 'value' => ['en' => 'Example Street 1']]);
     $this->get('/en')->assertSee('Contact')->assertSee('Example Street 1')->assertDontSee('Opening hours');
+});
+
+test('the opening hours are those of the week that staff made, in the notation of the language', function () {
+    foreach ([[1, '08:00', '12:00'], [1, '13:00', '17:00'], [2, '08:00', '12:00'], [2, '13:00', '17:00'], [4, '08:00', '12:00'], [5, '08:00', '12:00']] as [$weekday, $from, $until]) {
+        OpeningHour::create(['weekday' => $weekday, 'opens_at' => $from, 'closes_at' => $until]);
+    }
+
+    // Without the characters that keep a range on one line.
+    $page = fn (string $url) => str_replace(["\u{A0}", "\u{2060}"], [' ', ''], $this->get($url)->getContent());
+
+    expect($page('/en'))->toContain("Monday – Tuesday: 8:00 AM–12:00 PM, 1:00 PM–5:00 PM\nThursday – Friday: 8:00 AM–12:00 PM<");
+    expect($page('/nl'))->toContain("Maandag – dinsdag: 08:00–12:00, 13:00–17:00\nDonderdag – vrijdag: 08:00–12:00<");
 });
 
 test('published services are listed, with a price in the local notation', function () {

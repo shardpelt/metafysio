@@ -26,6 +26,6 @@
         @endif
 
         <x-site.steps />
-        <x-site.contact />
+        <x-site.contact :$openingHours />
     </div>
 </x-site.layout>

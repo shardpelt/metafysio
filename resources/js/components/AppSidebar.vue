@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { CalendarDays, FileText, HeartPulse, Tag } from '@lucide/vue';
+import { CalendarDays, Clock, FileText, HeartPulse, Tag } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -14,6 +14,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { today } from '@/routes/practice';
+import { edit as hours } from '@/routes/practice/hours';
 import { index as services } from '@/routes/practice/services';
 import { index as specialties } from '@/routes/practice/specialties';
 import { index as texts } from '@/routes/practice/texts';
@@ -21,6 +22,7 @@ import type { NavItem } from '@/types';
 
 const navItems: NavItem[] = [
     { title: 'Today', href: today(), icon: CalendarDays },
+    { title: 'Opening hours', href: hours(), icon: Clock },
     { title: 'Services', href: services(), icon: Tag },
     { title: 'Specialties', href: specialties(), icon: HeartPulse },
     { title: 'Texts', href: texts(), icon: FileText },

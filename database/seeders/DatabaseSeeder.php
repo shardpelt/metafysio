@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
+use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -28,9 +29,13 @@ class DatabaseSeeder extends Seeder
             'whatsapp' => ['en' => '+297 000 0000'],
             'email' => ['en' => 'practice@example.com'],
             'address' => ['en' => "Example Street 1\nOranjestad", 'nl' => "Voorbeeldstraat 1\nOranjestad"],
-            'hours' => ['en' => 'Mon–Fri · 8:00–17:00', 'nl' => 'ma–vr · 8:00–17:00'],
         ] as $name => $value) {
             Text::create(['key' => "contact.{$name}", 'value' => $value]);
+        }
+
+        foreach (range(1, 5) as $weekday) {
+            OpeningHour::create(['weekday' => $weekday, 'opens_at' => '08:00', 'closes_at' => '12:00']);
+            OpeningHour::create(['weekday' => $weekday, 'opens_at' => '13:00', 'closes_at' => '17:00']);
         }
 
         $services = Service::factory()->createMany([
