@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\PostgresConnection;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Date;
@@ -16,6 +18,14 @@ use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        Connection::resolverFor('pgsql', fn (...$arguments) => new PostgresConnection(...$arguments));
+    }
+
     /**
      * Bootstrap any application services.
      */

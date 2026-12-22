@@ -56,7 +56,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 | `lock` | A tablet left alone locks itself, and after logging out the back button shows nothing | S | medium | brief | After how many minutes. Inertia keeps the data of pages in the browser's history: turn on its encryption, clear it on logout, and send `no-store` |
 | `backups` | Every day, encrypted, at a second company, gone within 60 days; a restore that was tried | M | large | waits | O6 |
 | `mail-service` | A mail service in the EU, and the domain's records for it | S | medium | waits | O6, P4 |
-| `error-reports` | Errors reach the owner without anyone's data in them | S | medium | brief | Which service, or only an email. PostgreSQL's `DETAIL` line is filtered |
+| `error-reports` | Errors reach the owner without anyone's data in them | S | medium | brief | Which service, or only an email |
 | `updates` | A fixed moment to update packages; warnings about unsafe ones | S | small | brief | Dependabot is on for GitHub's own actions only |
 | `agreement` | Processing agreement between the practice and the owner; record of processing | | | waits | L1 |
 | `breach` | One page: what to do when data leaked, who calls whom, how fast | S | large | waits | L1 |

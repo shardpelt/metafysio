@@ -99,7 +99,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Defaults are those of the live site,** so forgetting a setting is safe: sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
 - **The browser helps.** `App\Http\Middleware\SecurityHeaders` tells it on every answer what our pages never do: run a script, load from another host, sit in someone else's frame, ask for the camera or the place. Only the layout for staff makes a nonce, and with it its own scripts may run. While Vite's development server runs, this policy is off.
 - **Health data has a key of its own,** `RECORDS_KEY` ([adr/0006](adr/0006-notes-keep-every-version.md)). Every `encrypted` cast of a model uses it, so nobody can pick the wrong one, and `APP_KEY` can be replaced (with `APP_PREVIOUS_KEYS`) without touching a record. Without it the app works, but nothing encrypted can be saved. The second factor of staff stays with `APP_KEY`.
-- **No values in errors.** The values of a failed query are masked in its message (a test holds this). PostgreSQL's own `DETAIL` line can still quote one, so error reports need a filter (see Production).
+- **No values in errors.** The values of a failed query are masked in its message, and what PostgreSQL quotes itself, up to the whole row that it refused, is taken off in `App\Support\PostgresConnection` (a test holds both).
 - **Nothing is lost silently in development:** strict models turn a dropped field or a query per row into an error.
 - **Search engines stay out** until the app runs in production.
 
@@ -148,7 +148,7 @@ Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUE
 - Encrypted backups every day, at a second company, gone within 60 days. A restore is tried before going live and then regularly.
 - Keys (`APP_KEY`, `RECORDS_KEY`, the backup key) in two places outside the server.
 - A mail service with servers in the EU and a processing agreement, such as Postmark, Mailgun or Resend (check where each keeps its data). No tracking of opens or clicks. SPF, DKIM and DMARC set up for the domain.
-- Error reports without personal data, and access logs without what comes after the `?`.
+- Error reports without personal data, and access logs without what comes after the `?`. PostgreSQL keeps a log of its own, which quotes refused rows: `log_error_verbosity = terse`. PHP leaves the arguments of functions out of an error's trace: `zend.exception_ignore_args = On`.
 - A check from outside on `/up`, and an alarm when a backup or the queue stops.
 - Deploying is one command, or happens by itself after the checks pass on `main`.
 
