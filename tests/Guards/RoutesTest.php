@@ -41,6 +41,12 @@ test('only the site and these routes are open to everyone', function () {
     ]);
 });
 
+test('the site only answers questions, because it has no session to protect a form with', function () {
+    $site = allRoutes()->filter(fn (Route $route) => str_starts_with($route->getName() ?? '', 'site.'));
+
+    expect($site->flatMap(fn (Route $route) => $route->methods())->unique()->values()->all())->toBe(['GET', 'HEAD']);
+});
+
 test('everything of the practice needs a login and a second factor', function () {
     $practice = allRoutes()->filter(fn (Route $route) => str_starts_with($route->uri(), 'practice'));
 

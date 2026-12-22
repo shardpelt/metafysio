@@ -34,7 +34,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 
 Each surface has one route file, required from `routes/web.php`, which also gives the group its middleware and its name prefix (`site.`, `practice.`).
 
-- **Site and Booking are two surfaces** although they look like one: the site keeps nothing about anyone and could be cached whole; booking takes personal data.
+- **Site and Booking are two surfaces** although they look like one. The site keeps nothing about anyone: it has no session, leaves no cookie, and only answers `GET` (tests hold this). Booking takes personal data, and every form for visitors belongs to it.
 - **`/`** sends a visitor to the site in their own language. Every page of the site exists once per language, under `/{locale}`.
 
 ## Areas

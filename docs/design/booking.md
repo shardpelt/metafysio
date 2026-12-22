@@ -165,7 +165,7 @@ What the parts of a card mean, and the checks and stop rules that hold for every
 - **Tier** large, or medium with a review by large. **Risk** high: the first form that takes personal data from the public. **After** `slots`.
 - **Asked:** "Works without login (barbershop style)."
 - **Design:**
-  - `routes/booking.php`, required from `routes/web.php` inside the language group, names `booking.`: `GET book` (services), `GET book/{service}` (times), `GET book/{service}/details?start=…`, `POST book/{service}`, `GET appointments/{appointment}` (confirmation; signed).
+  - `routes/booking.php`, required from `routes/web.php` with the same language prefix as the site but with a session, names `booking.`: `GET book` (services), `GET book/{service}` (times), `GET book/{service}/details?start=…`, `POST book/{service}`, `GET appointments/{appointment}` (confirmation; signed).
   - Controllers in `App\Http\Controllers\Booking`, pages in `resources/views/site/booking/`, in the site's layout.
   - `BookingRequest`: `starts_at` must be one of `FindFreeSlots`; under 18 on the day of the visit needs the guardian; a filled hidden field answers as if all went well and stores nothing.
   - The action `App\Actions\Scheduling\BookAppointment`, `handle(Service $service, CarbonImmutable $startsAt, array $details): Appointment`: copies length and price, inserts, and turns PostgreSQL's `23P01` into `App\Exceptions\TimeTaken`. Staff's calendar uses the same action later.

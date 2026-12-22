@@ -21,6 +21,10 @@ test('the page is in the language of its address and links to the other one', fu
         ->assertSee(url('/en'));
 });
 
+test('reading the site leaves no cookie', function (string $url) {
+    expect($this->get($url)->headers->getCookies())->toBe([]);
+})->with(['/', '/en']);
+
 test('published services are listed, with a price in the local notation', function () {
     Service::factory()->create(['name' => ['en' => 'First visit', 'nl' => 'Eerste afspraak'], 'minutes' => 45, 'price' => 120.5]);
     Service::factory()->unpublished()->create(['name' => ['en' => 'Not yet offered']]);

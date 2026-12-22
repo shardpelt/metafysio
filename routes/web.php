@@ -1,22 +1,34 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireSecondFactor;
 use App\Http\Middleware\SetLocale;
 use App\Support\Languages;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // One file per surface: who is looking decides what the page may reach (docs/ARCHITECTURE.md).
 
-Route::get('/', fn (Request $request) => to_route('site.home', [
-    'locale' => $request->getPreferredLanguage(Languages::codes()),
-]))->name('home');
+// Reading the site needs no session, so it leaves no cookie. A form does need one: its route goes elsewhere.
+Route::withoutMiddleware([
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+    HandleInertiaRequests::class,
+])->group(function () {
+    Route::get('/', fn (Request $request) => to_route('site.home', [
+        'locale' => $request->getPreferredLanguage(Languages::codes()),
+    ]))->name('home');
 
-Route::prefix('{locale}')
-    ->whereIn('locale', Languages::codes())
-    ->middleware(SetLocale::class)
-    ->name('site.')
-    ->group(__DIR__.'/site.php');
+    Route::prefix('{locale}')
+        ->whereIn('locale', Languages::codes())
+        ->middleware(SetLocale::class)
+        ->name('site.')
+        ->group(__DIR__.'/site.php');
+});
 
 Route::prefix('practice')
     ->middleware(['auth', RequireSecondFactor::class])

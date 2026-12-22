@@ -80,7 +80,7 @@ The practice wants to bring people in through Facebook ads. That works without g
 - **No Meta pixel, no Google Analytics, no embedded maps, videos or fonts from elsewhere.** They tell another company who looked at a page about which complaint. The Swedish regulator fined two pharmacies 37 and 8 million kronor for sending such data to Meta through the pixel ([IMY](https://www.imy.se/en/news/administrative-fines-against-apoteket-and-apohem-for-transferring-personal-data-to-meta/)). A test keeps them out ([adr/0005](adr/0005-no-ad-trackers.md)).
 - **It costs little:** Meta limits what health sites may send it for ads anyway ([Search Engine Land](https://searchengineland.com/meta-ads-restrictions-health-wellness-campaigns-453094)).
 - **We count ourselves:** the link in an ad carries a campaign code, which is stored with the appointment. Facebook adds its own `fbclid` to links; it points to one person, so we don't store it, and the server's access log leaves out what comes after the `?`.
-- **No cookie banner,** because the only cookie is the one a form needs.
+- **No cookie banner:** reading the site leaves no cookie at all, and booking uses only the one its form needs.
 - **What an ad may say:** an ad may not suggest that the reader has a condition ([Meta's rules](https://transparency.meta.com/policies/ad-standards/objectionable-content/privacy-violations-personal-attributes/)). "We treat back pain" is fine, "Do you have back pain?" is not.
 - **WhatsApp** is fine for a question. The link opens an empty chat or a neutral sentence, never the visitor's complaint filled in by us.
 
