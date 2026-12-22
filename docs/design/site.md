@@ -41,7 +41,7 @@ Changed:
 | Teal text | `teal-strong` | Readable in sunlight |
 | A moving band of words | Left out | It made the page wider than a phone's screen, and it moves without saying much |
 | English, with a few words of Dutch and Papiamento | Every text in every language | Who the ads are for |
-| "What we fix", "results last longer than the session", "24h reply on bookings" | Stand-ins until the practitioner confirms them (P7 in [QUESTIONS.md](../QUESTIONS.md)) | It is a promise about health, made in the practitioner's name |
+| "What we fix", "results last longer than the session", "24h reply on bookings" | Left out until the practitioner confirms them; the other words are stand-ins too (P7 in [QUESTIONS.md](../QUESTIONS.md)) | It is a promise about health, made in the practitioner's name |
 
 ## What the logo still needs
 
@@ -57,12 +57,14 @@ For whoever finishes it (P16):
 
 | Page | Address | State |
 |---|---|---|
-| Home | `/{locale}` | Built: headline and services. The rest: card `home` |
+| Home | `/{locale}` | Built, except what we treat: card `specialties` |
 | Specialty | `/{locale}/specialties/{slug}` | Card `specialties` |
 | Booking | `/{locale}/book/…` | [booking.md](booking.md) |
 | Privacy, grievance procedure, rules for cancelling | `/{locale}/privacy` and so on | Wait for texts (L5, P6) |
 
-**Home,** from top to bottom: headline with the Book button; what we treat; how it goes, in three steps; the way we work; services and prices; address, hours and contact.
+**Home,** from top to bottom: headline with the Book button; what we treat; how it goes, in three steps; the way we work; services and prices; address, hours and contact. What the practice left empty isn't there: without a phone number there is no Call button, and without any way to reach the practice no Book button.
+
+**Book** goes where `components/site/book-button.blade.php` says, on every page: to WhatsApp with a neutral message, or else to the phone, until people can book here.
 
 **A specialty** is where an ad lands, so it stands on its own:
 
@@ -75,7 +77,7 @@ For whoever finishes it (P16):
 ## Rules for every public page
 
 - No script, and nothing from another host. (a test holds this)
-- Light: the first view of the home page is about 64 KB, sent compressed. Keep it under 100 KB; a photo is loaded only when it comes into view.
+- Light: the home page is about 67 KB, sent compressed, of which 48 KB is the font. Keep it under 100 KB; a photo is loaded only when it comes into view.
 - One main button per page.
 - Works from 320 pixels wide. What can be tapped is 44 pixels high. Text has a contrast of at least 4.5 to 1.
 - A title and a description of its own, and a picture for when the link is shared.
@@ -97,24 +99,9 @@ How to add one: [recipes.md](../recipes.md#add-a-text-the-practice-can-edit).
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). A finished card is deleted here.
 
-### home: the whole home page
-
-- **Tier** medium. **Risk** low.
-- **Asked:** "landing page that shows off the clinic, what he does and offers"; "the site should really be built around booking".
-- **Read first:** the mockup in a browser, at the width of a phone and of a computer; "Pages" and "Rules for every public page" above.
-- **Design:**
-  - Sections in `resources/views/site/home.blade.php`, in the order of "Home" above. A section longer than some 40 lines becomes `resources/views/components/site/<name>.blade.php`.
-  - New texts in `config/texts.php`, with the mockup's words as defaults: group `home` (the three steps, the way we work with its four facts) and group `contact` (address, phone, WhatsApp number, email, hours as text). An empty contact text hides its line or button.
-  - `components/site/book-button.blade.php`: the one place that knows where Book goes. Until there is booking: `https://wa.me/<number>?text=` and a neutral sentence ("Hello, I would like to make an appointment."), or `tel:` when there is no WhatsApp number.
-  - `components/site/bar.blade.php`: the bar at the bottom, only on a phone: Call and Book. It respects the phone's own bottom edge (`env(safe-area-inset-bottom)`).
-- **Don't:** no animation, no moving band, no counters, no photo from a stock library.
-- **Tests:** the Book button's address with and without a WhatsApp number; an empty address shows no empty line.
-- **Done when:** at 320, 390 and 1280 pixels nothing sticks out sideways, in every language.
-- **Commit:** `site: the home page`
-
 ### specialties: a page per thing we treat
 
-- **Tier** medium. **Risk** low. **After** `home`.
+- **Tier** medium. **Risk** low.
 - **Asked:** "link people to it from Facebook ads".
 - **Read first:** the Service slice; "A specialty" above; "Ads and Facebook" in [privacy-and-law.md](../privacy-and-law.md#ads-and-facebook).
 - **Design:**

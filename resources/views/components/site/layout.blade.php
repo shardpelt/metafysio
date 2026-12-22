@@ -5,7 +5,7 @@
 <html lang="{{ app()->getLocale() }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>{{ $title }}</title>
         <meta name="description" content="{{ $description }}">
         @unless (app()->isProduction())
@@ -21,14 +21,14 @@
         @fonts
         @vite('resources/css/app.css')
     </head>
-    <body class="font-sans antialiased">
+    <body class="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] font-sans antialiased">
         <header class="border-b">
             <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
                 <a href="{{ route('site.home') }}" class="flex min-h-11 items-center gap-2 text-xl font-black tracking-tight" translate="no">
                     <img src="/mark.svg" alt="" width="36" height="36">
                     <x-site.wordmark />
                 </a>
-                <nav aria-label="{{ __('Language') }}" class="flex">
+                <nav aria-label="{{ __('Language') }}" class="ml-auto flex">
                     @foreach (config('practice.locales') as $code => $language)
                         <a
                             href="{{ route(Route::currentRouteName(), [...Route::current()->parameters(), 'locale' => $code]) }}"
@@ -40,13 +40,18 @@
                         >{{ $code }}</a>
                     @endforeach
                 </nav>
+                <x-site.book-button class="hidden bg-primary text-primary-foreground md:flex" />
             </div>
         </header>
 
         <main>{{ $slot }}</main>
 
-        <footer class="mx-auto max-w-5xl px-5 py-10 text-sm text-muted-foreground">
+        {{-- Room below it on a phone, for the bar. --}}
+        <footer class="mx-auto max-w-5xl px-5 pt-10 pb-32 text-sm text-muted-foreground md:pb-10">
             © {{ now()->year }} {{ config('app.name') }} · Aruba
+            <span lang="pap" class="block">Bon bini. Bon kuido.</span>
         </footer>
+
+        <x-site.bar />
     </body>
 </html>

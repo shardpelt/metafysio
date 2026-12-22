@@ -38,6 +38,7 @@ class TextController extends Controller
                 'label' => $text['label'],
                 'max' => $text['max'],
                 'multiline' => $text['multiline'] ?? false,
+                'format' => $text['format'] ?? null,
                 'value' => $current["{$group}.{$name}"],
             ])->values(),
         ]);

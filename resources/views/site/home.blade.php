@@ -1,7 +1,4 @@
-<x-site.layout
-    :title="config('app.name').' · '.__('Physiotherapy in Aruba')"
-    :description="$texts['home.introduction']"
->
+<x-site.layout :title="config('app.name').' · '.__('Physiotherapy in Aruba')" :description="$texts['home.introduction']">
     <div class="mx-auto max-w-5xl px-5">
         <section class="grid items-center gap-10 py-12 md:grid-cols-[3fr_2fr] md:py-20">
             <div>
@@ -10,31 +7,51 @@
                     {{ $texts['home.headline'] }}
                     <span class="block w-fit bg-linear-to-r from-teal-strong to-mint-strong bg-clip-text text-transparent">{{ $texts['home.headline_end'] }}</span>
                 </h1>
-                <p class="mt-5 max-w-[36ch] text-lg text-muted-foreground">
-                    {{ $texts['home.introduction'] }}
-                </p>
+                <p class="mt-5 max-w-[36ch] text-lg text-muted-foreground">{{ $texts['home.introduction'] }}</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <x-site.book-button class="flex bg-primary text-primary-foreground" />
+                    @if ($services->isNotEmpty())
+                        <a href="#services" class="flex min-h-12 items-center rounded-xl border border-foreground px-6 font-semibold">{{ __('Services and prices') }}</a>
+                    @endif
+                </div>
             </div>
             <img src="/mark.svg" alt="" width="300" height="300" class="mx-auto w-3/4 max-w-xs">
         </section>
 
+        <x-site.section id="steps" :title="__('How it works')">
+            <ol class="mt-6 grid gap-3 md:grid-cols-3">
+                @foreach ([
+                    [$texts['steps.first'], $texts['steps.first_text']],
+                    [$texts['steps.second'], $texts['steps.second_text']],
+                    [$texts['steps.third'], $texts['steps.third_text']],
+                ] as [$title, $text])
+                    <li class="flex gap-4 rounded-2xl border bg-card p-6">
+                        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-teal to-mint font-black">{{ $loop->iteration }}</span>
+                        <div>
+                            <h3 class="text-xl font-semibold tracking-tight">{{ $title }}</h3>
+                            <p class="mt-1 text-muted-foreground">{{ $text }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        </x-site.section>
+
+        <x-site.section id="method" :title="$texts['method.title']" class="my-6 rounded-3xl bg-foreground px-6 text-background md:px-12">
+            <p class="mt-5 max-w-[60ch] text-lg text-background/75">{{ $texts['method.text'] }}</p>
+            <ul class="mt-8 grid gap-6 sm:grid-cols-3">
+                @foreach (preg_split('/\s*\R\s*/', trim($texts['method.facts'])) as $fact)
+                    <li class="border-t-2 border-teal pt-3 text-background/75">
+                        <span class="block text-5xl leading-none font-black tracking-tighter text-background">{{ Str::before($fact, ' ') }}</span>
+                        {{ Str::after($fact, ' ') }}
+                    </li>
+                @endforeach
+            </ul>
+        </x-site.section>
+
         @if ($services->isNotEmpty())
-            <section aria-labelledby="services" class="py-10">
-                <h2 id="services" class="text-3xl font-black tracking-tight uppercase md:text-4xl">{{ __('Services') }}</h2>
-                <ul class="mt-6 grid gap-3 md:grid-cols-2">
-                    @foreach ($services as $service)
-                        <li class="rounded-2xl border bg-card p-6">
-                            <h3 class="text-xl font-semibold tracking-tight">{{ $service->name }}</h3>
-                            <p class="mt-1 text-muted-foreground">{{ $service->description }}</p>
-                            <p class="mt-4 text-sm font-semibold">
-                                {{ __(':minutes min', ['minutes' => $service->minutes]) }}
-                                @if ($service->price !== null)
-                                    · {{ Number::currency($service->price) }}
-                                @endif
-                            </p>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
+            <x-site.services :$services />
         @endif
+
+        <x-site.contact />
     </div>
 </x-site.layout>

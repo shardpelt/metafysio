@@ -47,6 +47,17 @@ test('a mistake is refused', function (array $change, string $field) {
     'a language the site does not have' => [['headline' => ['xx' => '?']], 'headline'],
 ]);
 
+test('a phone number needs its country code and is the same in every language', function () {
+    $update = route('practice.texts.update', 'contact');
+
+    $this->put($update, ['phone' => ['en' => '560 1234']])->assertSessionHasErrors('phone.en');
+    $this->put($update, ['phone' => ['en' => '+31 (0)6 1234 5678']])->assertSessionHasErrors('phone.en');
+    $this->put($update, ['phone' => ['nl' => '+297 560 1234']])->assertSessionHasErrors('phone');
+    $this->put($update, ['phone' => ['en' => '+297 560 1234']])->assertSessionHasNoErrors();
+
+    $this->get('/nl')->assertSee('+297 560 1234');
+});
+
 test('only the groups of the config exist', function (string $group) {
     $this->get("/practice/texts/{$group}/edit")->assertNotFound();
     $this->put("/practice/texts/{$group}", [])->assertNotFound();

@@ -20,13 +20,14 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 The first ready cards, in this order. They don't depend on the answers above.
 
-1. `home`, `specialties`: [design/site.md](design/site.md#cards)
+1. `specialties`: [design/site.md](design/site.md#cards)
 2. `hours`, `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **The home page.** The mockup made real: steps, way of working, services and prices, contact, and Call and Book at the bottom of a phone. Book opens WhatsApp until there is booking.
 - 2026-12-22: **Texts.** The practice rewrites the headline and introduction itself, per language; an emptied field gets our text back.
 - 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.
 - 2026-12-22: **The base.** Laravel 13 with Inertia and Vue, cleaned up; site, practice and login; services from the database to the screen; tests that hold the rules; one script that readies a cloud session; checks on every push.

@@ -7,6 +7,8 @@ export type SiteText = {
     label: string;
     max: number;
     multiline: boolean;
+    /** One field instead of one per language: these are the same in all of them. */
+    format: 'phone' | 'email' | null;
     /** What visitors see now. */
     value: TranslatedText;
 };

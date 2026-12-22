@@ -19,7 +19,7 @@ Copy services. The files are listed in [codestyle.md](codestyle.md#2-the-example
 
 ## Add a text the practice can edit
 
-1. A line in `config/texts.php`, in its group: name, label, maximum length, our English text. `'multiline' => true` for more than one line. A new group gets its own screen by itself.
+1. A line in `config/texts.php`, in its group: name, label, maximum length, our English text (or `''` for what only the practice knows; then the page leaves it out while it is empty). `'multiline' => true` for more than one line, `'format'` for a phone number or an email address. A new group gets its own screen by itself.
 2. On the page: `{{ $texts['group.name'] }}`.
 3. Its translation in `lang/nl.json`, unless our text is empty.
 

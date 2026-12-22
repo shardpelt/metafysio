@@ -48,7 +48,7 @@ class Text extends Model
     /**
      * The texts that exist, from config/texts.php.
      *
-     * @return array<string, array<string, array{label: string, max: int, default: string, multiline?: bool}>> group => name => text
+     * @return array<string, array<string, array{label: string, max: int, default: string, multiline?: bool, format?: string}>> group => name => text
      */
     public static function editable(): array
     {

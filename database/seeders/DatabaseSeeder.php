@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Content\Text;
 use App\Models\Scheduling\Service;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -20,6 +21,16 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test Practitioner',
             'email' => 'practice@example.com',
         ]);
+
+        foreach ([
+            'phone' => ['en' => '+297 000 0000'],
+            'whatsapp' => ['en' => '+297 000 0000'],
+            'email' => ['en' => 'practice@example.com'],
+            'address' => ['en' => "Example Street 1\nOranjestad", 'nl' => "Voorbeeldstraat 1\nOranjestad"],
+            'hours' => ['en' => 'Mon–Fri · 8:00–17:00', 'nl' => 'ma–vr · 8:00–17:00'],
+        ] as $name => $value) {
+            Text::create(['key' => "contact.{$name}", 'value' => $value]);
+        }
 
         Service::factory()->createMany([
             [
