@@ -120,4 +120,41 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 
 ## Cards
 
-None ready. The next ones are in [ROADMAP.md](../ROADMAP.md) under M2; they need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.
+Ready to build, in this order. The other rows of [ROADMAP.md](../ROADMAP.md) under M2 need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.
+
+### change-appointment: the booker moves or cancels it
+
+- **Tier** medium. **Risk** high: whoever has the link can change someone's appointment. **After** nothing.
+- **Asked:** a link to move or cancel, on the page that the link opens; the deadline, which the form shows too.
+- **Read first:** `app/Http/Controllers/Booking/AppointmentController.php`, `app/Actions/Scheduling/`, `resources/views/site/booking/`, `tests/Feature/Booking/BookingTest.php`.
+- **Design:**
+  - The deadline is `practice.booking.change_hours`, 24 hours before the visit, until P6 is answered. `Appointment::deadline()` works it out. The form shows it with what was chosen; when it has passed already, it says that changing goes by phone.
+  - `AppointmentController` gets `edit` (choose another time), `update` (move) and `destroy` (cancel), next to `show`: `GET /appointments/{appointment}/edit`, `PUT` and `DELETE /appointments/{appointment}`. All four sit behind one signature, which leaves out the host (an email is written by a worker that only knows `APP_URL`) and the parameter `start`. `App\Support\AppointmentLink` makes these addresses, because the emails need them too.
+  - Never on opening a link: programs that check emails open every link in them. Cancelling is a button inside a `<details>`, moving is a page that shows the old and the new time with one button.
+  - Moving keeps the appointment, its length and its price, also when the service changed. It offers the same free times as booking, and the appointment itself is not in its own way: `FindFreeSlots::handle(int $minutes, ?Appointment $moving = null)`.
+  - `App\Actions\Scheduling\MoveAppointment` and `CancelAppointment`. What `BookAppointment` does with PostgreSQL's refusal is shared by all.
+  - A cancelled appointment keeps its page: it says so, with Book. After the deadline the page has no buttons and says to call. A second tap changes nothing and shows the same page.
+  - At most 3 moves an hour per appointment, because each one sends an email. The page then says what the form says after too many bookings.
+- **Don't:** ask for a reason; tell on the page who comes; let a cancelled one be booked again.
+- **Tests:** moved, also to a time that overlaps its old one; the length stays when the service changed; cancelled, and its time is free again; a second tap; too late; a time taken in between; without a signature, and with that of another appointment; while booking is closed; the limit; in Dutch.
+- **Done when:** someone with only the link moves and then cancels an appointment on a phone, without a script.
+- **Commit:** `booking: let the booker move or cancel through the link`
+
+### booking-mails: emails about an appointment
+
+- **Tier** medium. **Risk** high: emails leave the building. **After** change-appointment.
+- **Asked:** confirmation to both, a calendar file, a link to move or cancel.
+- **Read first:** "Emails" above, [recipes.md](../recipes.md#add-an-email), `app/Actions/Scheduling/`, [privacy-and-law.md](../privacy-and-law.md#what-patient-data-needs).
+- **Design:**
+  - `App\Mail\AppointmentMail` to the booker and `App\Mail\PracticeNotice` to the practice, each for booked, moved and cancelled (`App\Enums\Scheduling\AppointmentChange`). The actions of the calendar send them, so staff get the same later. Who left no email address gets none.
+  - The practice's address is `contact.email` of Texts; without it there is no notice. It is also where an answer to the booker's email goes.
+  - The address is worked out when the email is sent, not when it is queued, so that the queue holds nothing about a person.
+  - Numbers and links follow the language of the email by themselves: on Laravel's `LocaleUpdated`.
+  - The booker's email says day, hour, length, price, address, until when it can be changed, and has a button to its page. Not the service, and not who comes. It has a calendar file with it, unless it is cancelled; the page has the same file at `/appointments/{appointment}/calendar`.
+  - The calendar file (`App\Support\CalendarFile`) says only the name of the practice, the time and the address, because people share their calendar. Its id is that of the appointment, so a moved one replaces the old one.
+  - What a mail server answers often quotes the address. So the error is replaced by one that doesn't, before it reaches the log or `failed_jobs`.
+  - Five tries in about an hour and a half. Then `appointments.mail_failed_at` is set, and Today shows the day, the hour, the name and the phone number of whoever has to be called, until the visit starts or a later email gets through.
+- **Don't:** remote images, counting who opens it, an email to someone else than these two.
+- **Tests:** what each of the six says and never says, also in Dutch; what the queue holds; a refused email; the calendar file, with a comma and two lines in the address; the button in the email opens the page.
+- **Done when:** a booking, a move and a cancellation in the browser give six emails in Mailpit, and the button in one of them works.
+- **Commit:** `booking: email the booker and the practice`

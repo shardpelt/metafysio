@@ -18,10 +18,10 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-No card is ready. These rows of [ROADMAP.md](ROADMAP.md) don't depend on the answers above. In this order: write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+None of these depends on the answers above. In this order:
 
-1. `booking-mails`
-2. `calendar`: with these two, booking works for the practice too
+1. `change-appointment`, then `booking-mails`: their cards are in [design/booking.md](design/booking.md#cards).
+2. `calendar` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it. With this one, booking works for the practice too.
 
 ## Recently done
 
