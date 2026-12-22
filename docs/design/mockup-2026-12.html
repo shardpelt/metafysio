@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MetaFysio — Physiotherapy in Aruba</title>
+<style>
+:root{--bg:#f6f8f7;--fg:#0b0d0d;--mut:#55605f;--card:#fff;--line:#dfe6e4;--teal:#5fa8b3;--mint:#8fc4a8;--ink:#0b0d0d;--on-ink:#f6f8f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0c0c;--fg:#f2f6f5;--mut:#9aa8a6;--card:#131717;--line:#232a2a;--ink:#f2f6f5;--on-ink:#0a0c0c}}
+:root[data-theme="dark"]{--bg:#0a0c0c;--fg:#f2f6f5;--mut:#9aa8a6;--card:#131717;--line:#232a2a;--ink:#f2f6f5;--on-ink:#0a0c0c}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Arial,system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:84px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;letter-spacing:-.5px;font-size:20px;text-decoration:none;color:var(--fg)}
+.logo b{color:var(--teal)}
+.tog{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:8px 14px;font-weight:700;font-size:12px;letter-spacing:1px}
+section{padding:56px 20px}
+.hero{padding-top:36px;position:relative}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--mut)}
+h1{font-size:clamp(46px,15vw,84px);line-height:.92;font-weight:900;letter-spacing:-3px;text-transform:uppercase;margin:20px 0}
+h1 span{background:linear-gradient(120deg,var(--teal),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:17px;max-width:34ch}
+.btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;font-weight:800;font-size:15px;padding:16px 24px;border-radius:14px;background:var(--ink);color:var(--on-ink);border:0}
+.btn.alt{background:transparent;color:var(--fg);border:1.5px solid var(--fg)}
+.blob{position:relative;margin:38px auto 0;width:min(300px,80%);aspect-ratio:1;filter:drop-shadow(0 30px 40px rgba(95,168,179,.3))}
+.blob svg{width:100%;height:100%;overflow:visible}
+.float{animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.float,.mq div{animation:none!important}}
+.mq{overflow:hidden;background:var(--ink);color:var(--on-ink);padding:14px 0;transform:rotate(-1.5deg);margin:10px -10px}
+.mq div{display:flex;gap:30px;white-space:nowrap;width:max-content;font-weight:900;text-transform:uppercase;letter-spacing:1px;animation:mq 22s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+h2{font-size:38px;font-weight:900;letter-spacing:-1.5px;line-height:1;text-transform:uppercase;margin:14px 0 24px}
+.grid{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.card .n{font-size:12px;font-weight:800;color:var(--teal);letter-spacing:2px}
+.card h3{font-size:22px;margin:8px 0 6px;letter-spacing:-.5px}
+.card p{color:var(--mut);font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-top:3px solid var(--teal);padding-top:10px}
+.stat b{font-size:42px;font-weight:900;letter-spacing:-2px;display:block;line-height:1}
+.stat span{color:var(--mut);font-size:13px}
+.steps{counter-reset:s;display:grid;gap:0}
+.step{padding:20px 0 20px 58px;border-bottom:1px solid var(--line);position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:18px;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--mint));color:#0b0d0d;font-weight:900;display:grid;place-items:center}
+.step h3{font-size:19px}.step p{color:var(--mut);font-size:15px}
+.dark{background:var(--ink);color:var(--on-ink);border-radius:28px;margin:0 12px;padding:40px 22px}
+.dark .tag{border-color:rgba(128,128,128,.4);color:inherit}
+.q{font-size:24px;font-weight:800;letter-spacing:-.8px;line-height:1.2;margin:16px 0}
+form{display:grid;gap:12px}
+label{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:15px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);margin-top:6px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+.info{display:grid;gap:10px;margin-top:26px;color:var(--mut);font-size:15px}
+.info b{color:var(--fg)}
+footer{padding:30px 20px 10px;color:var(--mut);font-size:13px;text-align:center}
+.bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:25;display:flex;gap:8px;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.bar a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:14px;padding:14px 8px;border-radius:13px;color:var(--fg)}
+.bar a.go{background:linear-gradient(120deg,var(--teal),var(--mint));color:#0b0d0d;flex:1.6}
+.rv{opacity:0;transform:translateY(22px);transition:.7s}.rv.in{opacity:1;transform:none}
+@media (min-width:760px){body{max-width:760px;margin:auto}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#top">META<b>FYSIO</b></a>
+<button class="tog" id="tog" aria-label="Toggle theme">THEME</button>
+</header>
+
+<section class="hero" id="top">
+<span class="tag">Fysioterapie · Aruba</span>
+<h1>Move<br>beyond<br><span>pain.</span></h1>
+<p class="lead">Mind, spine and movement, treated as one system. Modern physiotherapy on the One Happy Island.</p>
+<div class="btns">
+<a class="btn" href="#book">Book a session</a>
+<a class="btn alt" href="#services">What we treat</a>
+</div>
+<div class="blob float">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa8b3"/><stop offset="1" stop-color="#8fc4a8"/></linearGradient></defs>
+<path d="M40 90C60 20 170 10 250 70c45 36 20 140-30 190-50 45-150 50-185-15C15 205 25 140 40 90Z" fill="url(#g)"/>
+<path d="M95 285c-5-60 0-95 25-115 12-8 20-14 22-30h16c2 16 10 22 22 30 25 20 30 55 25 115Z" fill="#fff" stroke="#0b0d0d" stroke-width="5"/>
+<circle cx="150" cy="100" r="40" fill="#fff" stroke="#0b0d0d" stroke-width="5"/>
+<circle cx="150" cy="100" r="28" fill="#cfe3e6"/>
+<path d="M150 74v52M130 90c10-8 14 6 4 8M170 90c-10-8-14 6-4 8M132 112c8 6 14-2 8-8M168 112c-8 6-14-2-8-8" stroke="#0b0d0d" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g fill="#0b0d0d"><rect x="143" y="150" width="14" height="10" rx="3"/><rect x="143" y="168" width="14" height="10" rx="3"/><rect x="143" y="186" width="14" height="10" rx="3"/><rect x="143" y="204" width="14" height="10" rx="3"/><rect x="143" y="222" width="14" height="10" rx="3"/><rect x="143" y="240" width="14" height="10" rx="3"/><rect x="143" y="258" width="14" height="10" rx="3"/></g>
+</svg>
+</div>
+</section>
+
+<div class="mq" aria-hidden="true"><div>
+<span>Back &amp; neck</span><span>✦</span><span>Sports injuries</span><span>✦</span><span>Neuro rehab</span><span>✦</span><span>Post-surgery</span><span>✦</span><span>Manual therapy</span><span>✦</span>
+<span>Back &amp; neck</span><span>✦</span><span>Sports injuries</span><span>✦</span><span>Neuro rehab</span><span>✦</span><span>Post-surgery</span><span>✦</span><span>Manual therapy</span><span>✦</span>
+</div></div>
+
+<section id="about" class="rv">
+<span class="tag">The method</span>
+<h2>Brain. Spine. Body.</h2>
+<p class="lead" style="max-width:none">“Meta” means beyond. We look past the sore spot to the nervous system driving it, then rebuild how you move, so results last longer than the session.</p>
+<div class="stats" style="margin-top:28px">
+<div class="stat"><b>1:1</b><span>Personal treatment</span></div>
+<div class="stat"><b>360°</b><span>Whole-body approach</span></div>
+<div class="stat"><b>0</b><span>Cookie-cutter plans</span></div>
+<div class="stat"><b>24h</b><span>Reply on bookings</span></div>
+</div>
+</section>
+
+<section id="services" class="rv">
+<span class="tag">Services</span>
+<h2>What we fix</h2>
+<div class="grid">
+<div class="card"><span class="n">01</span><h3>Back &amp; Neck</h3><p>Desk pain, stiff mornings, slipped discs. Targeted manual work plus strength.</p></div>
+<div class="card"><span class="n">02</span><h3>Sports Rehab</h3><p>Runners, divers, windsurfers, gym rats. Back to your sport, stronger.</p></div>
+<div class="card"><span class="n">03</span><h3>Neuro Therapy</h3><p>Stroke, nerve issues and balance. Retrain the brain–body connection.</p></div>
+<div class="card"><span class="n">04</span><h3>Post-Surgery</h3><p>Guided recovery after knee, hip, shoulder and spine procedures.</p></div>
+<div class="card"><span class="n">05</span><h3>Manual &amp; Dry Needling</h3><p>Hands-on release for tension, trigger points and joint mobility.</p></div>
+<div class="card"><span class="n">06</span><h3>Movement Coaching</h3><p>Posture, breathing and programs you can do anywhere on the island.</p></div>
+</div>
+</section>
+
+<section class="dark rv">
+<span class="tag">Why Meta</span>
+<p class="q">“Pain is a signal, not a sentence. We read it, then rewrite it.”</p>
+<p style="opacity:.7;font-size:15px">Evidence-based techniques. Clear plans. Honest progress tracking at every visit.</p>
+</section>
+
+<section id="how" class="rv">
+<span class="tag">How it works</span>
+<h2>Three steps</h2>
+<div class="steps">
+<div class="step"><h3>Book</h3><p>Pick a time in 30 seconds via WhatsApp.</p></div>
+<div class="step"><h3>Assess</h3><p>Full movement and nerve screening, no guesswork.</p></div>
+<div class="step"><h3>Rebuild</h3><p>Hands-on treatment plus a plan that fits your life.</p></div>
+</div>
+</section>
+
+<section id="book" class="rv">
+<span class="tag">Book</span>
+<h2>Start moving</h2>
+<form id="f">
+<div><label for="n">Name</label><input id="n" placeholder="Your name" required></div>
+<div><label for="s">I need help with</label>
+<select id="s"><option>Back &amp; neck</option><option>Sports injury</option><option>Neuro therapy</option><option>Post-surgery</option><option>Something else</option></select></div>
+<div><label for="m">Message</label><textarea id="m" rows="3" placeholder="Tell us what’s going on"></textarea></div>
+<button class="btn" type="submit">Send via WhatsApp</button>
+</form>
+<div class="info">
+<div><b>Location</b><br>Aruba (add your address)</div>
+<div><b>Hours</b><br>Mon–Fri · 8:00–17:00</div>
+<div><b>Phone</b><br>+297 000 0000</div>
+</div>
+</section>
+
+<footer>© 2026 MetaFysio · Aruba<br>Bon bini. Bon kuido.</footer>
+
+<nav class="bar">
+<a href="tel:+2970000000">Call</a>
+<a class="go" href="#book">Book now</a>
+<a href="#services">Services</a>
+</nav>
+
+<script>
+var r=document.documentElement;
+document.getElementById('tog').onclick=function(){
+var d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+r.setAttribute('data-theme',d?'light':'dark');};
+var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+document.getElementById('f').onsubmit=function(e){e.preventDefault();
+var t='Hi MetaFysio, I’m '+document.getElementById('n').value+'. I need help with: '+document.getElementById('s').value+'. '+document.getElementById('m').value;
+window.open('https://wa.me/2970000000?text='+encodeURIComponent(t),'_blank');};
+</script>
+</body>
+</html>

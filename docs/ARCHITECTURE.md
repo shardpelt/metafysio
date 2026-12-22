@@ -1,0 +1,166 @@
+# Architecture
+
+How the app is built. **Built** parts are in the code today. **Designed** parts are the plan that the next features follow; they are marked, and move over when they are built. Why the big choices were made is in [adr/](adr/README.md); how code is written is in [codestyle.md](codestyle.md).
+
+## At a glance
+
+One Laravel 13 app on PHP 8.5, with PostgreSQL 18 and Redis. Visitors get plain pages from Blade. Staff get an Inertia 3 app in Vue 3.5 and TypeScript, styled with Tailwind 4 and shadcn-vue components. No separate API, no second service.
+
+```mermaid
+flowchart LR
+    visitor([Visitor, booker]) --> site["Site and Booking<br/>/{locale}/…<br/>Blade, no script"]
+    staff([Staff]) --> practice["Practice<br/>/practice/…<br/>Inertia and Vue"]
+    site --> public["Content · Scheduling"]
+    practice --> public
+    practice --> private["Patients · Intake · Dossier<br/>Records · Insurance"]
+    public --> db[(PostgreSQL)]
+    private --> db
+    public -.->|queue in Redis| mail[Emails]
+```
+
+Built today: the home page of the site, the practice's login with a second factor, its page for today, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
+
+## Surfaces
+
+A surface is a part of the app for one kind of person. Who is looking decides what a page may reach, so routes, controllers and pages are split by surface first.
+
+| Surface | For | Address | Made with | Controllers | State |
+|---|---|---|---|---|---|
+| **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home |
+| **Booking** | everyone | `/{locale}/book/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Designed: [design/booking.md](design/booking.md) |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, services |
+| **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
+| **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
+
+Each surface has one route file, required from `routes/web.php`, which also gives the group its middleware and its name prefix (`site.`, `practice.`).
+
+- **Site and Booking are two surfaces** although they look like one: the site keeps nothing about anyone and could be cached whole; booking takes personal data.
+- **`/`** sends a visitor to the site in their own language. Every page of the site exists once per language, under `/{locale}`.
+
+## Areas
+
+An area is a subject. Models, enums and actions are grouped by area, because one subject shows up on several surfaces: a service is read by the site, by booking and by the practice.
+
+| Area | Holds | State |
+|---|---|---|
+| **Content** | specialties, the practice's own texts and details | Designed, M1 |
+| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services |
+| **Patients** | patients and guardians | Designed, M3 |
+| **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
+| **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
+| **Records** | audit log, export, erasure | Designed, M2 and M4 |
+| **Insurance** | AZV: approvals and claims | Not designed, M6 |
+
+An area is a folder name: `App\Models\<Area>`, `App\Actions\<Area>`, and the same in `database/factories`. The folder appears with its first class; there are no empty ones.
+
+## Who may know about what
+
+These lines are held by `tests/Guards/ArchTest.php`, also for areas that don't exist yet.
+
+- The **Site** never uses Patients, Intake, Dossier or Records.
+- **Booking** never uses Patients, Dossier or Records. It can store an answer, not look someone up ([adr/0004](adr/0004-a-booking-is-not-a-patient.md)).
+- **Mail and notifications** never use Intake or Dossier.
+- **Models and actions** never use anything of the web layer (`App\Http`), so a command or a queued job can use them too.
+
+`tests/Guards/RoutesTest.php` adds that every address outside the site needs a login, except a fixed list, and that everything under `/practice` needs the second factor.
+
+## One request, through the layers
+
+Changing a service, as built:
+
+1. `routes/practice.php` names the route. The group in `routes/web.php` asks for a login and `RequireSecondFactor`.
+2. `App\Http\Requests\Practice\ServiceRequest` checks the input. A controller only sees `validated()`.
+3. `App\Http\Controllers\Practice\ServiceController` saves the one model and answers with a redirect and a toast.
+4. `App\Models\Scheduling\Service` knows its casts and its scopes (`published`, `listed`).
+5. The page `resources/js/pages/practice/services/Edit.vue` posts with Inertia's `<Form>` and the typed route functions that Wayfinder generates.
+6. `App\Http\Controllers\Site\HomeController` reads the same model for `resources/views/site/home.blade.php`.
+
+When a step does more than save one model (two models, a transaction, an email, an audit line, a rule of the practice), it moves out of the controller into an **action**: `App\Actions\<Area>\<VerbNoun>` with one public method `handle()`. There are none yet; booking brings the first.
+
+## Texts and languages
+
+- `config/practice.php` lists the site's languages. The first is the main one: every text must have it, and it is shown where a translation is missing.
+- **Texts of the code** (labels, buttons) are English in `__('…')` and translated in `lang/<code>.json`. A test finds a text without a translation, and a translation without a text.
+- **Texts of the practice** (a service's name) are `App\Support\TranslatedText`: one `jsonb` column with a text per language. Printed, it is the visitor's language. As an array it is all of them, which `TranslatedInput.vue` edits.
+- `App\Http\Middleware\SetLocale` sets the language from the address, also for numbers and for links on the page.
+- The practice side is in English until the practitioner says otherwise (question P17 in [QUESTIONS.md](QUESTIONS.md)).
+
+## Time, money, ids
+
+- **Time** is stored in UTC (`timestamptz`) and shown in the timezone of `config/practice.php`: Aruba, four hours behind UTC, without summer time. "Today" is today on Aruba. Opening hours are clock times on Aruba, so they are stored as clock times.
+- **Money** is `decimal(8,2)` in Aruban florin (AWG), handled as text in PHP, never as a float.
+- **Ids** in addresses are UUIDs, so an id says nothing about how many there are and can't be guessed. Staff logins keep the framework's number.
+
+## Security, as built
+
+- **Staff only.** Nobody can sign up; staff logins are made by hand ([recipes.md](recipes.md#make-a-staff-login)).
+- **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
+- **Defaults are those of the live site,** so forgetting a setting is safe: sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
+- **No values in errors.** The values of a failed query are masked in its message (a test holds this). PostgreSQL's own `DETAIL` line can still quote one, so error reports need a filter (see Production).
+- **Nothing is lost silently in development:** strict models turn a dropped field or a query per row into an error.
+- **Search engines stay out** until the app runs in production.
+
+## Data model
+
+Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+
+Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
+
+| Table | Comes in | Holds | Rules |
+|---|---|---|---|
+| `texts` | M1 | The practice's version of a text on the site, by key | Without a row the default from the code shows ([design/site.md](design/site.md#texts-the-practice-edits)) |
+| `specialties` | M1 | Name, summary, text, address (slug), the service its Book button opens, order | Unpublished until the practice publishes it |
+| `opening_hours` | M2 | Weekday, from, until | Several per day make a break; no overlap in a day |
+| `time_off` | M2 | From, until, a note for staff | |
+| `appointments` | M2 | Service, start, end, status, price, who comes, how to reach the booker, guardian, language, campaign, answers (encrypted) | Length and price are copied at booking. **PostgreSQL itself refuses two that overlap** ([design/booking.md](design/booking.md#two-people-one-time)). Later: the patient, empty until staff links one |
+| `booking_questions` | M2 | Service, question, kind, options, required, order | The question's text is copied along with the answer |
+| `audit_entries` | M2 | Who, when, what (looked, made, changed, exported, erased), which record | Ids and names of fields, never contents. The database refuses to change or remove one |
+| `patients` | M3 | Name, date of birth, contact, language, guardian | Names and dates stay readable for search |
+| `questionnaires`, `questionnaire_versions` | M3 | Questions, follow-ups and flag rules of one version | A version that was answered never changes |
+| `intakes` | M3 | Which version, answers (encrypted), flags with the text of their rule | Belongs to an appointment, and through it to a patient |
+| `complaints` | M4 | Region, name | The practice's list. Hidden, not removed |
+| `episodes` | M4 | Patient, complaint, side, opened, closed, referral, diagnosis (encrypted), approved visits | Used visits are counted, not stored |
+| `notes`, `note_revisions` | M4 | A note per visit; its text (encrypted), author and time per revision | Revisions are only added ([adr/0006](adr/0006-notes-keep-every-version.md)) |
+| `erasures` | M4 | Ids of what was erased, when, by whom | Applied again after a backup is restored |
+| `accounts` | M5 | Patient, email | Apart from `users`: a patient can never become staff by a mistake in a role |
+
+- **Regions** of the body are a fixed list in code (an enum), because each one is a shape in the drawing. **Complaints** are data, because the practitioner changes them.
+- **A second practitioner** would add who treats to opening hours, time off, appointments and the no-overlap rule. That is one migration with today's practitioner as the default, so it isn't prepared.
+
+## Patient data, designed
+
+The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the order is in [ROADMAP.md](ROADMAP.md).
+
+- **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts with a key of their own, `RECORDS_KEY`, through `Model::encryptUsing()`. `APP_KEY` can then be replaced (with `APP_PREVIOUS_KEYS`) without touching a dossier.
+- **Audit log.** Changes are logged where they are made, in the action. Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it.
+- **Roles** on `users`: practitioner (everything), reception (calendar and contact details, no dossier), owner (settings and texts, no patient data). Someone who leaves is switched off, never removed: the audit log points to them.
+- **Lock.** After some minutes without a touch the practice side asks for the passkey or password again, on the server too, without losing what was typed.
+- **Tablet.** A note is saved to the server while typing. Nothing about a patient is kept in the browser's storage. What can be tapped is at least 44 pixels high.
+- **Late notes.** A note has the time of the visit next to the time of writing.
+- **Queued jobs carry ids,** not texts, because the queue is stored and failed jobs are kept.
+
+## Production, designed
+
+Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUESTIONS.md](QUESTIONS.md)):
+
+- One server in the EU, running the app, a queue worker, the scheduler, PostgreSQL and Redis from Docker images, with an encrypted disk. Only the web server is reachable from outside.
+- Redis keeps its data on disk, because the queue and the sessions are in it.
+- Encrypted backups every day, at a second company, gone within 60 days. A restore is tried before going live and then regularly.
+- Keys (`APP_KEY`, `RECORDS_KEY`, the backup key) in two places outside the server.
+- A mail service with servers in the EU and a processing agreement, such as Postmark, Mailgun or Resend (check where each keeps its data). No tracking of opens or clicks. SPF, DKIM and DMARC set up for the domain.
+- Error reports without personal data, and access logs without what comes after the `?`.
+- A check from outside on `/up`, and an alarm when a backup or the queue stops.
+- Deploying is one command, or happens by itself after the checks pass on `main`.
+
+## Tests and checks
+
+- `tests/Feature`: what each page does, by surface. Against a real PostgreSQL, because constraints and `jsonb` matter here.
+- `tests/Guards`: rules of the project as tests: who may know about what, open addresses, translations, file size, scripts on public pages, and that these documents are complete and their links work.
+- `composer ci:check` runs everything: formatting and lint of the front end, types, Pint, PHPStan (level 7), all tests. GitHub runs it on every push.
+- There are no tests in a browser yet. What only shows in a browser is looked at by hand ([recipes.md](recipes.md#look-at-a-page-without-a-screen)).
+
+## Development environment
+
+- **On your own machine:** Laravel Sail, from `compose.yaml` ([README.md](../README.md)).
+- **In a cloud session, and in CI:** `tools/cloud-setup.sh` installs PHP, starts PostgreSQL, Redis and Mailpit, and fills the database.
+- `database/seeders/DatabaseSeeder.php` makes a staff login and three services. It refuses to run in production.
