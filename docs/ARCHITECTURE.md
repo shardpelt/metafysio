@@ -18,7 +18,7 @@ flowchart LR
     public -.->|queue in Redis| mail[Emails]
 ```
 
-Built today: the home page of the site, the practice's login with a second factor, its page for today, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
+Built today: the home page of the site and a page per specialty, the practice's login with a second factor, its page for today, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
 
 ## Surfaces
 
@@ -26,9 +26,9 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 
 | Surface | For | Address | Made with | Controllers | State |
 |---|---|---|---|---|---|
-| **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home |
+| **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties |
 | **Booking** | everyone | `/{locale}/book/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Designed: [design/booking.md](design/booking.md) |
-| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, services, texts |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, services, specialties, texts |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
@@ -43,7 +43,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 
 | Area | Holds | State |
 |---|---|---|
-| **Content** | the practice's own texts, specialties | Built: texts |
+| **Content** | the practice's own texts, specialties | Built |
 | **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
@@ -104,13 +104,12 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, `texts` (only what the practice changed, by key), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
 Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
 
 | Table | Comes in | Holds | Rules |
 |---|---|---|---|
-| `specialties` | M1 | Name, summary, text, address (slug), the service its Book button opens, order | Unpublished until the practice publishes it |
 | `opening_hours` | M2 | Weekday, from, until | Several per day make a break; no overlap in a day |
 | `time_off` | M2 | From, until, a note for staff | |
 | `appointments` | M2 | Service, start, end, status, price, who comes, how to reach the booker, guardian, language, campaign, answers (encrypted) | Length and price are copied at booking. **PostgreSQL itself refuses two that overlap** ([design/booking.md](design/booking.md#two-people-one-time)). Later: the patient, empty until staff links one |

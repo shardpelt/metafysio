@@ -152,6 +152,7 @@
         button:not([role='checkbox']),
         [data-slot='button'],
         input:not([type='checkbox'], [type='radio']),
+        select,
         textarea {
             min-height: 2.75rem;
         }

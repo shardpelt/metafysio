@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Content\Specialty;
 use App\Models\Content\Text;
 use App\Models\Scheduling\Service;
 use App\Models\User;
@@ -32,7 +33,7 @@ class DatabaseSeeder extends Seeder
             Text::create(['key' => "contact.{$name}", 'value' => $value]);
         }
 
-        Service::factory()->createMany([
+        $services = Service::factory()->createMany([
             [
                 'name' => ['en' => 'First visit', 'nl' => 'Eerste afspraak'],
                 'description' => [
@@ -58,5 +59,25 @@ class DatabaseSeeder extends Seeder
                 'is_published' => false,
             ],
         ]);
+
+        // The six of the mockup (docs/design/mockup-2026-12.html).
+        foreach ([
+            ['Back & neck', 'Desk pain, stiff mornings, slipped discs. Targeted manual work plus strength.', 'Rug & nek', 'Pijn van het bureau, stijve ochtenden, een hernia. Gerichte behandeling en kracht.'],
+            ['Sports rehab', 'Runners, divers, windsurfers, gym rats. Back to your sport, stronger.', 'Sportrevalidatie', 'Hardlopers, duikers, windsurfers, krachtsporters. Sterker terug naar je sport.'],
+            ['Neuro therapy', 'Stroke, nerve issues and balance. Retrain the brain–body connection.', 'Neurotherapie', 'Beroerte, zenuwklachten en evenwicht. Train de verbinding tussen brein en lichaam.'],
+            ['Post-surgery', 'Guided recovery after knee, hip, shoulder and spine procedures.', 'Na een operatie', 'Begeleid herstel na een operatie aan knie, heup, schouder of rug.'],
+            ['Manual & dry needling', 'Hands-on release for tension, trigger points and joint mobility.', 'Manueel & dry needling', 'Behandeling met de handen van spanning, triggerpoints en stijve gewrichten.'],
+            ['Movement coaching', 'Posture, breathing and programs you can do anywhere on the island.', 'Bewegingscoaching', 'Houding, ademhaling en oefeningen die je overal op het eiland kunt doen.'],
+        ] as $i => [$name, $summary, $naam, $samenvatting]) {
+            Specialty::factory()->for($services->first())->create([
+                'name' => ['en' => $name, 'nl' => $naam],
+                'summary' => ['en' => $summary, 'nl' => $samenvatting],
+                'body' => [
+                    'en' => "This is where the practice explains what it does about it, in a few sentences.\n\nA second paragraph can say what helps, and how long it usually takes.",
+                    'nl' => "Hier legt de praktijk in een paar zinnen uit wat ze eraan doet.\n\nEen tweede alinea kan vertellen wat helpt, en hoe lang het meestal duurt.",
+                ],
+                'position' => $i + 1,
+            ]);
+        }
     }
 }

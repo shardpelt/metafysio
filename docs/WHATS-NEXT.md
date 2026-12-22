@@ -5,7 +5,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
-- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, services as the first full slice, and the texts of the site. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, services as the first full slice, the texts of the site, and a page for each specialty. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Live:** nothing. There is no real data anywhere.
 
 ## Waiting on the owner
@@ -20,13 +20,13 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 The first ready cards, in this order. They don't depend on the answers above.
 
-1. `specialties`: [design/site.md](design/site.md#cards)
-2. `hours`, `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
+1. `hours`, `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **Specialties.** A page for each thing the practice treats, with the price of a first visit and Book in the first view on a phone. Made for ads to link to; the practice writes them and copies the address.
 - 2026-12-22: **The home page.** The mockup made real: steps, way of working, services and prices, contact, and Call and Book at the bottom of a phone. Book opens WhatsApp until there is booking.
 - 2026-12-22: **Texts.** The practice rewrites the headline and introduction itself, per language; an emptied field gets our text back.
 - 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.

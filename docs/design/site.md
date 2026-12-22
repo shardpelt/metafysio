@@ -1,6 +1,6 @@
 # The site: look and pages
 
-What the public site looks like, which pages it has and why, and the task cards that build it. Why it runs no script is in [adr/0002](../adr/0002-public-pages-without-javascript.md); why it is built around booking in [adr/0003](../adr/0003-booking-first.md).
+What the public site looks like, which pages it has and why, and the cards of what comes next. Why it runs no script is in [adr/0002](../adr/0002-public-pages-without-javascript.md); why it is built around booking in [adr/0003](../adr/0003-booking-first.md).
 
 ## Where the look comes from
 
@@ -57,8 +57,8 @@ For whoever finishes it (P16):
 
 | Page | Address | State |
 |---|---|---|
-| Home | `/{locale}` | Built, except what we treat: card `specialties` |
-| Specialty | `/{locale}/specialties/{slug}` | Card `specialties` |
+| Home | `/{locale}` | Built |
+| Specialty | `/{locale}/specialties/{slug}` | Built |
 | Booking | `/{locale}/book/…` | [booking.md](booking.md) |
 | Privacy, grievance procedure, rules for cancelling | `/{locale}/privacy` and so on | Wait for texts (L5, P6) |
 
@@ -73,6 +73,8 @@ For whoever finishes it (P16):
 3. What a first visit costs and how long it takes, with the Book button. On a phone these are in view without much scrolling.
 4. What happens in a first visit.
 5. Where the practice is.
+
+The practice writes the first two (name, summary, text) under **Specialties**, picks the visit whose price is shown, and copies the page's address for the ad from there. The address is made once from the first name in the main language and stays when the name changes, because ads keep pointing to it. For the same reason a specialty can be hidden but not removed. The example data has the mockup's six.
 
 ## Rules for every public page
 
@@ -97,18 +99,4 @@ How to add one: [recipes.md](../recipes.md#add-a-text-the-practice-can-edit).
 
 ## Cards
 
-What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). A finished card is deleted here.
-
-### specialties: a page per thing we treat
-
-- **Tier** medium. **Risk** low.
-- **Asked:** "link people to it from Facebook ads".
-- **Read first:** the Service slice; "A specialty" above; "Ads and Facebook" in [privacy-and-law.md](../privacy-and-law.md#ads-and-facebook).
-- **Design:**
-  - Table `specialties`: UUID, `slug` (unique), `name`, `summary`, `body` (`jsonb` texts), `service_id` (what its Book button opens; may be empty), `position` (small integer), `is_published` (default false), `timestampsTz`. Model `App\Models\Content\Specialty` with the scopes `published` and `listed` (by position).
-  - Practice: a list and a form like those of services. The slug is made from the English name on the first save and stays the same after, because ads point to it.
-  - Site: `Route::get('specialties/{specialty:slug}', …)->name('specialties.show')`, controller `App\Http\Controllers\Site\SpecialtyController`. An unpublished one is not found. `body` is plain text; an empty line starts a paragraph.
-  - Home shows the published ones as cards, under "What we treat".
-  - The seeder gets the mockup's six, in English and Dutch.
-- **Tests:** published shows, unpublished is a 404; the slug survives a change of name; the language menu keeps the visitor on the same specialty.
-- **Commit:** `site: a page for each specialty`
+None ready. The next ones are in [ROADMAP.md](../ROADMAP.md) under M1; they need an answer or a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.

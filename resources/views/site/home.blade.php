@@ -18,23 +18,22 @@
             <img src="/mark.svg" alt="" width="300" height="300" class="mx-auto w-3/4 max-w-xs">
         </section>
 
-        <x-site.section id="steps" :title="__('How it works')">
-            <ol class="mt-6 grid gap-3 md:grid-cols-3">
-                @foreach ([
-                    [$texts['steps.first'], $texts['steps.first_text']],
-                    [$texts['steps.second'], $texts['steps.second_text']],
-                    [$texts['steps.third'], $texts['steps.third_text']],
-                ] as [$title, $text])
-                    <li class="flex gap-4 rounded-2xl border bg-card p-6">
-                        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-teal to-mint font-black">{{ $loop->iteration }}</span>
-                        <div>
-                            <h3 class="text-xl font-semibold tracking-tight">{{ $title }}</h3>
-                            <p class="mt-1 text-muted-foreground">{{ $text }}</p>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        </x-site.section>
+        @if ($specialties->isNotEmpty())
+            <x-site.section id="specialties" :title="__('What we treat')">
+                <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($specialties as $specialty)
+                        <li class="grid">
+                            <a href="{{ route('site.specialties.show', $specialty) }}" class="rounded-2xl border bg-card p-6 hover:border-foreground">
+                                <h3 class="text-xl font-semibold tracking-tight">{{ $specialty->name }}</h3>
+                                <p class="mt-1 text-muted-foreground">{{ $specialty->summary }}</p>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-site.section>
+        @endif
+
+        <x-site.steps />
 
         <x-site.section id="method" :title="$texts['method.title']" class="my-6 rounded-3xl bg-foreground px-6 text-background md:px-12">
             <p class="mt-5 max-w-[60ch] text-lg text-background/75">{{ $texts['method.text'] }}</p>
@@ -49,7 +48,13 @@
         </x-site.section>
 
         @if ($services->isNotEmpty())
-            <x-site.services :$services />
+            <x-site.section id="services" :title="__('Services and prices')">
+                <ul class="mt-6 grid gap-3 md:grid-cols-2">
+                    @foreach ($services as $service)
+                        <li class="grid"><x-site.service :$service /></li>
+                    @endforeach
+                </ul>
+            </x-site.section>
         @endif
 
         <x-site.contact />

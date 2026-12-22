@@ -167,7 +167,7 @@ What the parts of a card mean, and the checks and stop rules that hold for every
 - **Asked:** "Works without login (barbershop style)."
 - **Design:**
   - `routes/booking.php`, required from `routes/web.php` with the same language prefix as the site but with a session, names `booking.`: `GET book` (services), `GET book/{service}` (times), `GET book/{service}/details?start=…`, `POST book/{service}`, `GET appointments/{appointment}` (confirmation; signed).
-  - Controllers in `App\Http\Controllers\Booking`, pages in `resources/views/site/booking/`, in the site's layout. The Book button (`resources/views/components/site/book-button.blade.php`) now goes to `book`, and the text of step 1 in `config/texts.php` says so.
+  - Controllers in `App\Http\Controllers\Booking`, pages in `resources/views/site/booking/`, in the site's layout. The Book button (`resources/views/components/site/book-button.blade.php`) now goes to `book`, or on a specialty's page straight to the times of its service, and the text of step 1 in `config/texts.php` says so.
   - `BookingRequest`: `starts_at` must be one of `FindFreeSlots`; under 18 on the day of the visit needs the guardian; a filled hidden field answers as if all went well and stores nothing.
   - The action `App\Actions\Scheduling\BookAppointment`, `handle(Service $service, CarbonImmutable $startsAt, array $details): Appointment`: copies length and price, inserts, and turns PostgreSQL's `23P01` into `App\Exceptions\TimeTaken`. Staff's calendar uses the same action later.
   - Limits on the `POST`: 5 per hour per email address, 30 per hour per internet address. Not lower, because many phones on one mobile network share an address.
