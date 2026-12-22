@@ -1,17 +1,18 @@
 name: tests
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
+on: push
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
@@ -23,6 +24,7 @@ jobs:
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.5'
+          extensions: bcmath, gd, intl, pgsql, redis, zip
           tools: composer:v2
           coverage: none
 
@@ -31,8 +33,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Setup Application
-        run: composer setup
+      - name: Setup application
+        run: tools/cloud-setup.sh
 
-      - name: Run CI Checks
+      - name: Run checks
         run: composer ci:check
