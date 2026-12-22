@@ -4,9 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
+use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 use App\Models\User;
+use App\Support\PracticeClock;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -64,6 +66,13 @@ class DatabaseSeeder extends Seeder
                 'is_published' => false,
             ],
         ]);
+
+        // This week and the next, within the opening hours.
+        $monday = PracticeClock::now()->startOfWeek();
+
+        foreach ([[0, '09:00'], [1, '10:30'], [3, '14:00'], [4, '08:00'], [7, '08:30'], [8, '13:00'], [9, '15:30']] as $i => [$day, $time]) {
+            Appointment::factory()->for($services[$i % 2])->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
+        }
 
         // The six of the mockup (docs/design/mockup-2026-12.html).
         foreach ([

@@ -1,6 +1,6 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed;** built so far: the opening hours and time off. When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed;** built so far: the opening hours, time off, and the table of appointments. When a part is built, this page says how it works now, and its card goes.
 
 It keeps health data, so it goes live only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it.
 
@@ -59,7 +59,7 @@ ALTER TABLE appointments ADD CONSTRAINT appointments_do_not_overlap
 EXCLUDE USING gist (tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled');
 ```
 
-Tried on PostgreSQL 18: two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "Someone just took this time" above the hours that are left, and what was typed is still there.
+This third layer is built: two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "Someone just took this time" above the hours that are left, and what was typed is still there.
 
 No time is held while someone fills in the form. If that turns out to disappoint people, hold it for ten minutes then.
 
@@ -81,9 +81,9 @@ Length and price are copied from the service when it is booked, so a later chang
 | Name and date of birth of who comes | To call someone in, and to know whether a guardian has to agree |
 | Email and phone of the booker | Confirmation; a call when the practitioner is ill |
 | Guardian's name and phone, under 18 | The law ([privacy-and-law.md](../privacy-and-law.md)) |
-| Answers to the practice's questions, encrypted | So the practitioner can prepare. Each with the question as it was then |
+| Answers to the practice's questions, encrypted | So the practitioner can prepare. Each with the question as it was then. The column comes with `booking-questions` |
 | Language | Emails in the same language |
-| Campaign code | Counting |
+| Campaign code | Counting. The column comes with `campaigns` |
 
 Not asked: address, gender, identity number, insurer, doctor. The dossier asks for what it needs, when it needs it.
 
@@ -117,21 +117,9 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). In this order; a finished card is deleted here.
 
-### appointments: the appointment, never two at once
-
-- **Tier** medium. **Risk** medium.
-- **Asked:** "Date picker that only shows days with free slots, then the free hours."
-- **Design:**
-  - The enum `App\Enums\Scheduling\AppointmentStatus`: `Booked`, `Cancelled`, `Attended`, `Missed`, stored as lower-case text.
-  - `appointments`: UUID; `service_id`; `starts_at`, `ends_at` (`timestampTz`); `status`; `price` (`decimal(8,2)`, nullable); `name`; `date_of_birth` (nullable); `email` (nullable); `phone` (nullable); `guardian_name`, `guardian_phone` (nullable); `locale`; `campaign` (40 characters, nullable); `answers` (`text`, cast `encrypted:array`, a list of question and answer); `timestampsTz`. An index on `starts_at`, and the constraint from "Two people, one time".
-  - Model `App\Models\Scheduling\Appointment`, `@property`s documented, with the scope `standing`: not cancelled. `answers`, `email` and `phone` are `#[Hidden]`, so a page gets them only when it asks for them by name.
-  - A factory with the states `cancelled` and `at(string $localTime)`. The seeder makes a few for this week and the next, with made-up people.
-- **Tests:** an overlap is refused by the database, touching is fine, a cancelled one frees the time; answers are unreadable in the table.
-- **Commit:** `scheduling: appointments that can't overlap`
-
 ### slots: free times
 
-- **Tier** medium. **Risk** medium. **After** `hours` and `appointments`.
+- **Tier** medium. **Risk** medium.
 - **Design:**
   - `config/practice.php`: `booking` with `step_minutes` 15, `notice_hours` 4, `days_ahead` 60.
   - `App\Actions\Scheduling\FindFreeSlots`, `handle(Service $service): array`: from the local date (`Y-m-d`) to a list of `CarbonImmutable` starts, in order; a day without room is not in it. Three queries whatever the number of days: opening hours, time off, appointments.

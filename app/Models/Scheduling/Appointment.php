@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Models\Scheduling;
+
+use App\Enums\Scheduling\AppointmentStatus;
+use Carbon\CarbonImmutable;
+use Database\Factories\Scheduling\AppointmentFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * One service, at one time, for one person. PostgreSQL refuses two that overlap.
+ *
+ * Who comes is what was typed in the form, not a patient (docs/adr/0004). What says something about a person is
+ * hidden: a page gets it field by field, or not at all.
+ *
+ * @property string $id
+ * @property string $service_id
+ * @property CarbonImmutable $starts_at
+ * @property CarbonImmutable $ends_at copied from the service's length when it was booked
+ * @property AppointmentStatus $status
+ * @property string|null $price copied from the service when it was booked
+ * @property string $name of who comes
+ * @property CarbonImmutable|null $date_of_birth
+ * @property string|null $email of the booker, who may be someone else
+ * @property string|null $phone
+ * @property string|null $guardian_name for someone under 18
+ * @property string|null $guardian_phone
+ * @property string $locale the language of the emails
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Service $service
+ */
+#[Fillable(['service_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'locale'])]
+#[Hidden(['name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone'])]
+class Appointment extends Model
+{
+    /** @use HasFactory<AppointmentFactory> */
+    use HasFactory, HasUuids;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'immutable_datetime',
+            'ends_at' => 'immutable_datetime',
+            'status' => AppointmentStatus::class,
+            'price' => 'decimal:2',
+            'date_of_birth' => 'immutable_date:Y-m-d',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Service, $this>
+     */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * Appointments that keep their time.
+     *
+     * @param  Builder<Appointment>  $query
+     */
+    #[Scope]
+    protected function standing(Builder $query): void
+    {
+        $query->where('status', '!=', AppointmentStatus::Cancelled);
+    }
+}

@@ -53,10 +53,12 @@ Nothing real goes in before the parts it needs are there. **Built** is in the co
 | What | State |
 |---|---|
 | Staff log in with a second factor; no one can sign up | Built |
-| Sessions encrypted; errors and logs without the values of a query | Built |
+| Sessions encrypted; errors and logs without the values of a query, or the row that the database refused | Built |
 | The public site and booking can't reach patient records, emails carry no health information (tests hold this) | Built, for what exists |
-| HTTPS only; security headers | Site |
-| Health answers and clinical text encrypted with a key of their own, kept outside the server too | Before the first real booking |
+| Security headers | Built |
+| HTTPS only | With the server |
+| Health answers and clinical text encrypted with a key of their own | The key is built; nothing uses it yet |
+| That key kept in two places outside the server | Before the first real booking |
 | Audit log: who looked at or changed what | Before the first real booking |
 | Encrypted daily backups elsewhere, expiring within 60 days, and a restore that was really tried | Before the first real booking |
 | Roles: the owner's login doesn't open patient data | Before the first real booking |

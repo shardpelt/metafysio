@@ -44,7 +44,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | Area | Holds | State |
 |---|---|---|
 | **Content** | the practice's own texts, specialties | Built |
-| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off |
+| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, the table of appointments |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
 | **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
@@ -105,14 +105,15 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (weekday 1 is Monday; saved as a whole week), `time_off`, and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (weekday 1 is Monday; saved as a whole week), `time_off`, `appointments` (below), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+
+**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Later it gets the patient, empty until staff links one.
 
 Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
 
 | Table | Comes in | Holds | Rules |
 |---|---|---|---|
-| `appointments` | M2 | Service, start, end, status, price, who comes, how to reach the booker, guardian, language, campaign, answers (encrypted) | Length and price are copied at booking. **PostgreSQL itself refuses two that overlap** ([design/booking.md](design/booking.md#two-people-one-time)). Later: the patient, empty until staff links one |
-| `booking_questions` | M2 | Service, question, kind, options, required, order | The question's text is copied along with the answer |
+| `booking_questions` | M2 | Service, question, kind, options, required, order | The answers are kept on the appointment, encrypted, each with the text of its question |
 | `audit_entries` | M2 | Who, when, what (looked, made, changed, exported, erased), which record | Ids and names of fields, never contents. The database refuses to change or remove one |
 | `patients` | M3 | Name, date of birth, contact, language, guardian | Names and dates stay readable for search |
 | `questionnaires`, `questionnaire_versions` | M3 | Questions, follow-ups and flag rules of one version | A version that was answered never changes |

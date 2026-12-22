@@ -36,13 +36,12 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `appointments` | Appointments that can't overlap | S | medium | ready | |
-| `slots` | Work out the free times | S | medium | ready | After `appointments` |
+| `slots` | Work out the free times | S | medium | ready | |
 | `booking-form` | From a service to an appointment, without an account | M | large | ready | After `slots` |
 | `booking-mails` | Confirmation to both, calendar file, a link to move or cancel | M | medium | brief | The deadline (P6); what the signed page shows. Rules: [design/booking.md](design/booking.md#emails) |
 | `calendar` | Day and week for the practice; by phone, next visit, move, cancel, attended, missed | L | large | brief | How a week looks on a tablet; draw it ourselves or use a package |
-| `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8) |
-| `campaigns` | How many appointments each ad brought | S | medium | brief | Where the code lives between two pages: in the address, not in a cookie |
+| `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |
+| `campaigns` | How many appointments each ad brought | S | medium | brief | Where the code lives between two pages: in the address, not in a cookie. Adds `campaign` to appointments: 40 characters |
 | `reminders` | An email the day before | S | medium | brief | Worked out by the schedule, sent once |
 | `messages` | The contact form, kept in the practice side | S | medium | brief | The email only says that there is a message. It is a form, so its route is one of Booking's |
 | `clear-bookings` | Remove bookings that never led to a visit | S | medium | waits | L3 |
