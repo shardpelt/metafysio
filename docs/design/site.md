@@ -95,21 +95,6 @@ The practitioner changes the site's texts without us. Lists (services, specialti
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). A finished card is deleted here.
 
-### headers: security headers
-
-- **Tier** medium. **Risk** medium: a policy that is too strict breaks the practice side.
-- **Asked:** "Encryption, HTTPS everywhere."
-- **Why:** the browser then refuses scripts, frames and hosts that we never use, which matters most where people type about their health.
-- **Read first:** `bootstrap/app.php`, `resources/views/app.blade.php`, `resources/views/components/site/layout.blade.php`.
-- **Design:**
-  - `App\Http\Middleware\SecurityHeaders`, last in the `web` group.
-  - Always: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(), geolocation=(), microphone=()`. Over HTTPS also `Strict-Transport-Security: max-age=31536000`.
-  - `Content-Security-Policy` with a nonce from `Vite::useCspNonce()`, called before the page is made. Public pages (route names that start with `site.` or `booking.`): `default-src 'none'`, own styles, fonts, images and forms, no script at all. All others: `default-src 'self'` and scripts with the nonce; styles may be inline, because the components set them.
-  - The inline script and style in `app.blade.php` get the nonce. While Vite's development server runs (`Vite::isRunningHot()`), leave the policy out.
-- **Tests:** `tests/Feature/SecurityHeadersTest.php`: the home page's policy has no `script-src`; the login page's has a nonce that is also in the page.
-- **Done when:** a walk through login, today, services and settings shows no error in the browser's console ([recipes.md](../recipes.md#look-at-a-page-without-a-screen)).
-- **Commit:** `app: headers that tell the browser what we never do`
-
 ### texts: texts the practice edits
 
 - **Tier** medium. **Risk** low.

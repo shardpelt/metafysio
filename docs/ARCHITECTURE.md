@@ -96,6 +96,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Staff only.** Nobody can sign up; staff logins are made by hand ([recipes.md](recipes.md#make-a-staff-login)).
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
 - **Defaults are those of the live site,** so forgetting a setting is safe: sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
+- **The browser helps.** `App\Http\Middleware\SecurityHeaders` tells it on every answer what our pages never do: run a script, load from another host, sit in someone else's frame, ask for the camera or the place. Only the layout for staff makes a nonce, and with it its own scripts may run. While Vite's development server runs, this policy is off.
 - **No values in errors.** The values of a failed query are masked in its message (a test holds this). PostgreSQL's own `DETAIL` line can still quote one, so error reports need a filter (see Production).
 - **Nothing is lost silently in development:** strict models turn a dropped field or a query per row into an error.
 - **Search engines stay out** until the app runs in production.
@@ -144,6 +145,7 @@ The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the orde
 Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUESTIONS.md](QUESTIONS.md)):
 
 - One server in the EU, running the app, a queue worker, the scheduler, PostgreSQL and Redis from Docker images, with an encrypted disk. Only the web server is reachable from outside.
+- What handles HTTPS in front of the app is a trusted proxy for the app. Otherwise it thinks everything is plain HTTP, and its links, cookies and HTTPS header are wrong. The files it serves itself get `nosniff` there.
 - Redis keeps its data on disk, because the queue and the sessions are in it.
 - Encrypted backups every day, at a second company, gone within 60 days. A restore is tried before going live and then regularly.
 - Keys (`APP_KEY`, `RECORDS_KEY`, the backup key) in two places outside the server.

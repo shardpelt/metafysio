@@ -20,12 +20,13 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 The first ready cards, in this order. They don't depend on the answers above.
 
-1. `headers`, `texts`, `home`, `specialties`: [design/site.md](design/site.md#cards)
+1. `texts`, `home`, `specialties`: [design/site.md](design/site.md#cards)
 2. `hours`, `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.
 - 2026-12-22: **The base.** Laravel 13 with Inertia and Vue, cleaned up; site, practice and login; services from the database to the screen; tests that hold the rules; one script that readies a cloud session; checks on every push.
 - 2026-12-22: **The documents.** Everything known about the practice, the law, AZV, the design and the plan, so that no other source is needed.

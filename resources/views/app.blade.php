@@ -4,8 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
+        {{-- Inline script to detect system dark mode preference and apply it immediately.
+             Making the nonce here lets this page run scripts, and Vite puts it on the rest (SecurityHeaders). --}}
+        <script nonce="{{ Vite::useCspNonce() }}">
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 

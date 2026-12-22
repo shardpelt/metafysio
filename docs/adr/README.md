@@ -26,4 +26,4 @@ Don't propose these again. Format: `- date: idea. Why. (who)`
 
 What we learned the hard way, when no test could have warned us. If one could, write the test instead ([codestyle.md](../codestyle.md#8-tests)). Format: `- date: what happened. Lesson: the rule.`
 
-None yet.
+- 2026-12-22: the checks on GitHub had failed twice while a session called them green. It had looked at the newest run, which was GitHub's own update run. Lesson: look at the run named `tests`, for the commit you pushed (`gh api 'repos/<owner>/<name>/actions/workflows/tests.yml/runs?per_page=1'`).
