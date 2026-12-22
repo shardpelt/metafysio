@@ -75,6 +75,8 @@ Changing a service, as built:
 5. The page `resources/js/pages/practice/services/Edit.vue` posts with Inertia's `<Form>` and the typed route functions that Wayfinder generates.
 6. `App\Http\Controllers\Site\HomeController` reads the same model for `resources/views/site/home.blade.php`.
 
+When a request of a page for staff fails, `resources/js/lib/failureToast.ts` says so in a toast and the page stays, with what was typed in it. An address that is opened as a whole gets the error page of the site ([design/site.md](design/site.md#pages)).
+
 When a step does more than save one model (two models, a transaction, an email, an audit line, a rule of the practice), it moves out of the controller into an **action**: `App\Actions\<Area>\<VerbNoun>` with one public method `handle()`. For example `App\Actions\Scheduling\SaveOpeningHours`.
 
 ## Texts and languages

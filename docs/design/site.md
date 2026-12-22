@@ -63,6 +63,7 @@ For whoever finishes it (P16):
 | Specialty | `/{locale}/specialties/{slug}` | Built |
 | Booking | `/{locale}/book/…` | Built: [booking.md](booking.md) |
 | Privacy, grievance procedure, rules for cancelling | `/{locale}/privacy` and so on | Wait for texts (L5, P6) |
+| Something isn't there, or went wrong | any | Built |
 
 **Home,** from top to bottom: headline with the Book button; what we treat; how it goes, in three steps; the way we work; services and prices; address, hours and contact. What the practice left empty isn't there: without a phone number there is no Call button.
 
@@ -77,6 +78,8 @@ For whoever finishes it (P16):
 5. Where the practice is.
 
 The practice writes the first two (name, summary, text) under **Specialties**, picks the visit whose price is shown, and copies the page's address for the ad from there. The address is made once from the first name in the main language and stays when the name changes, because ads keep pointing to it. For the same reason a specialty can be hidden but not removed. The example data has the mockup's six.
+
+**When something isn't there or went wrong,** `resources/views/errors/minimal.blade.php` fills the page: what is the matter in one sentence, Book, the way home, and how to reach the practice. Ads and old links outlive the pages they point to, so this page has to keep someone who came to book. It is in the language of the address, or else of the browser, and it also works when the database is what broke: then without Book and contact. It never shows the message of the error itself. Staff get the same page, with the way back to the practice.
 
 ## Rules for every public page
 

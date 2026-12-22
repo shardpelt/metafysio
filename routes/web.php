@@ -20,9 +20,7 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
     HandleInertiaRequests::class,
 ])->group(function () {
-    Route::get('/', fn (Request $request) => to_route('site.home', [
-        'locale' => $request->getPreferredLanguage(Languages::codes()),
-    ]))->name('home');
+    Route::get('/', fn (Request $request) => to_route('site.home', ['locale' => Languages::of($request)]))->name('home');
 
     Route::prefix('{locale}')
         ->whereIn('locale', Languages::codes())

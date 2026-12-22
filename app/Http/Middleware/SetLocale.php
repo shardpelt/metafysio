@@ -2,10 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Languages;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Number;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,11 +19,7 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->route('locale');
-
-        app()->setLocale($locale);
-        Number::useLocale($locale);
-        URL::defaults(['locale' => $locale]);
+        Languages::switchTo($request->route('locale'));
 
         // Controllers get their own parameters only, not the language first.
         $request->route()->forgetParameter('locale');

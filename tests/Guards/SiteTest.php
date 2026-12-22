@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\File;
 
 test('the public site runs no script and loads nothing from another host', function () {
-    $views = collect(['site', 'components'])
+    $views = collect(['site', 'components', 'errors'])
         ->flatMap(fn (string $folder) => File::allFiles(resource_path("views/{$folder}")))
         ->map(fn (SplFileInfo $file) => $file->getPathname());
 

@@ -20,14 +20,14 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 No card is ready. These rows of [ROADMAP.md](ROADMAP.md) don't depend on the answers above. In this order: write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `error-pages`: the last thing before the site can go live that waits for nobody
-2. `booking-mails`
-3. `calendar`: with these two, booking works for the practice too
+1. `booking-mails`
+2. `calendar`: with these two, booking works for the practice too
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **Error pages.** An old link or a mistake of ours shows a page in the visitor's language, with Book and the phone number. Staff keep what they typed when saving fails.
 - 2026-12-22: **Booking.** A visitor chooses a service, a day and a time and fills in one form, without an account and without a script. Two people never get the same time. Focus and errors are now easy to see on every page.
 - 2026-12-22: **Appointments and free times.** PostgreSQL itself refuses two that overlap; what is free follows from the opening hours, time off and appointments. On the way: an error no longer quotes the row that the database refused, which would have put a person in the log.
 - 2026-12-22: **A key of its own for health data.** `RECORDS_KEY` in `.env`; an `.env` made before today needs one (`php artisan key:generate --show`).
@@ -37,4 +37,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-22: **Texts.** The practice rewrites the headline and introduction itself, per language; an emptied field gets our text back.
 - 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.
 - 2026-12-22: **The base.** Laravel 13 with Inertia and Vue, cleaned up; site, practice and login; services from the database to the screen; tests that hold the rules; one script that readies a cloud session; checks on every push.
-- 2026-12-22: **The documents.** Everything known about the practice, the law, AZV, the design and the plan, so that no other source is needed.

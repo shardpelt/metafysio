@@ -1,4 +1,6 @@
-@props(['title', 'description' => null, 'languages' => null])
+{{-- Book in reach, in the header and in the bar: on the site, but not while booking, where a Book button next to the
+     form's own would throw away what was typed. --}}
+@props(['title', 'description' => null, 'languages' => null, 'bar' => Route::is('site.*')])
 
 @php
     // This page in every language. One whose address holds more than its route's parameters brings its own list.
@@ -50,7 +52,7 @@
                         >{{ $code }}</a>
                     @endforeach
                 </nav>
-                @if (Route::is('site.*'))
+                @if ($bar)
                     <x-site.book-button class="hidden bg-primary text-primary-foreground md:flex" />
                 @endif
             </div>
@@ -64,8 +66,7 @@
             <span lang="pap" class="block">Bon bini. Bon kuido.</span>
         </footer>
 
-        {{-- Not while booking: a Book button next to the form's own would throw away what was typed. --}}
-        @if (Route::is('site.*'))
+        @if ($bar)
             <x-site.bar />
         @endif
     </body>

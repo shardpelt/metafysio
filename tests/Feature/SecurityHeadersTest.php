@@ -21,6 +21,13 @@ test('an error page has the headers too', function () {
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 });
 
+test('the page during an update has the headers too', function () {
+    config(['app.maintenance' => ['driver' => 'cache', 'store' => 'array']]);
+    app()->maintenanceMode()->activate([]);
+
+    $this->get('/en')->assertServiceUnavailable()->assertHeader('Content-Security-Policy');
+});
+
 test('a browser that came over HTTPS stays on it', function () {
     $this->get('https://localhost/en')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
     $this->get('http://localhost/en')->assertHeaderMissing('Strict-Transport-Security');

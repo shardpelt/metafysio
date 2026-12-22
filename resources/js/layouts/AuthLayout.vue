@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Toaster } from '@/components/ui/sonner';
 import { home } from '@/routes';
 
 defineProps<{
@@ -27,5 +28,6 @@ defineProps<{
             </div>
             <slot />
         </div>
+        <Toaster />
     </div>
 </template>
