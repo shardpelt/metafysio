@@ -1,4 +1,4 @@
-{{-- Placeholder texts from the first mockup (docs/design/README.md); the practice will write its own. --}}
+{{-- Placeholder texts from the first mockup (docs/design/site.md); the practice will write its own. --}}
 <x-site.layout
     :title="config('app.name').' · '.__('Physiotherapy in Aruba')"
     :description="__('Mind, spine and movement, treated as one system. Modern physiotherapy in Aruba.')"
@@ -20,7 +20,7 @@
 
         @if ($services->isNotEmpty())
             <section aria-labelledby="services" class="py-10">
-                <h2 id="services" class="text-3xl font-black tracking-tight uppercase md:text-4xl">{{ __('Treatments') }}</h2>
+                <h2 id="services" class="text-3xl font-black tracking-tight uppercase md:text-4xl">{{ __('Services') }}</h2>
                 <ul class="mt-6 grid gap-3 md:grid-cols-2">
                     @foreach ($services as $service)
                         <li class="rounded-2xl border bg-card p-6">
