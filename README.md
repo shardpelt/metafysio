@@ -21,7 +21,11 @@ cp .env.example .env && ./vendor/bin/sail up -d
 ```
 
 ```bash
-./vendor/bin/sail artisan key:generate && ./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail artisan key:generate && echo "RECORDS_KEY=$(./vendor/bin/sail artisan key:generate --show)" >> .env
+```
+
+```bash
+./vendor/bin/sail artisan migrate --seed
 ```
 
 ```bash

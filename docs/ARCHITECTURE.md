@@ -98,6 +98,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
 - **Defaults are those of the live site,** so forgetting a setting is safe: sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
 - **The browser helps.** `App\Http\Middleware\SecurityHeaders` tells it on every answer what our pages never do: run a script, load from another host, sit in someone else's frame, ask for the camera or the place. Only the layout for staff makes a nonce, and with it its own scripts may run. While Vite's development server runs, this policy is off.
+- **Health data has a key of its own,** `RECORDS_KEY` ([adr/0006](adr/0006-notes-keep-every-version.md)). Every `encrypted` cast of a model uses it, so nobody can pick the wrong one, and `APP_KEY` can be replaced (with `APP_PREVIOUS_KEYS`) without touching a record. Without it the app works, but nothing encrypted can be saved. The second factor of staff stays with `APP_KEY`.
 - **No values in errors.** The values of a failed query are masked in its message (a test holds this). PostgreSQL's own `DETAIL` line can still quote one, so error reports need a filter (see Production).
 - **Nothing is lost silently in development:** strict models turn a dropped field or a query per row into an error.
 - **Search engines stay out** until the app runs in production.
@@ -129,7 +130,7 @@ Designed tables, with what is special about each. Common to all: a UUID, `timest
 
 The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the order is in [ROADMAP.md](ROADMAP.md).
 
-- **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts with a key of their own, `RECORDS_KEY`, through `Model::encryptUsing()`. `APP_KEY` can then be replaced (with `APP_PREVIOUS_KEYS`) without touching a dossier.
+- **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts, and so the key of "Security, as built".
 - **Audit log.** Changes are logged by the models themselves, through one trait on every model that holds personal data, so a new action can't forget it (and a bulk `update()` on such a model, which skips it, is not allowed). Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it either.
 - **Roles** on `users`: practitioner (everything), reception (calendar and contact details, no dossier), owner (settings and texts, no patient data). Someone who leaves is switched off, never removed: the audit log points to them.
 - **Lock.** After some minutes without a touch the practice side asks for the passkey or password again, on the server too, without losing what was typed.

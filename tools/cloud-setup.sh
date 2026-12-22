@@ -31,6 +31,7 @@ npm ci --no-audit --no-fund
 docker compose up -d --wait pgsql redis mailpit
 
 grep -q '^APP_KEY=.' .env || php artisan key:generate
+grep -q '^RECORDS_KEY=.' .env || echo "RECORDS_KEY=$(php artisan key:generate --show)" >>.env
 php artisan migrate:fresh --seed
 npm run build
 

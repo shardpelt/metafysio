@@ -36,8 +36,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `records-key` | A key of its own for health data | S | medium | ready | Review by large |
-| `appointments` | Appointments that can't overlap | S | medium | ready | After `records-key` |
+| `appointments` | Appointments that can't overlap | S | medium | ready | |
 | `slots` | Work out the free times | S | medium | ready | After `appointments` |
 | `booking-form` | From a service to an appointment, without an account | M | large | ready | After `slots` |
 | `booking-mails` | Confirmation to both, calendar file, a link to move or cancel | M | medium | brief | The deadline (P6); what the signed page shows. Rules: [design/booking.md](design/booking.md#emails) |

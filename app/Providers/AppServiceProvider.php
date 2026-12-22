@@ -4,11 +4,15 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Fortify;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,6 +22,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->encryptRecords();
+    }
+
+    /**
+     * What a model encrypts is health data, and has a key of its own, so that APP_KEY can be replaced
+     * without touching a record. The key is looked for when something is encrypted, not at the start:
+     * without it the rest of the app works, and nothing is saved with the wrong key.
+     */
+    protected function encryptRecords(): void
+    {
+        Model::encryptUsing(proxy(Encrypter::class, function () {
+            $key = config('practice.records_key') ?: throw new RuntimeException(
+                'RECORDS_KEY is empty. Make a key with "php artisan key:generate --show" and put it in .env.',
+            );
+
+            return new Encrypter(base64_decode(Str::after($key, 'base64:')), config('app.cipher'));
+        }));
+
+        // Fortify follows the models, but the second factor of staff is no health data.
+        Fortify::encryptUsing(proxy(Encrypter::class, fn () => app('encrypter')));
     }
 
     /**

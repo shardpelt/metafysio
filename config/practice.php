@@ -14,4 +14,7 @@ return [
 
     'currency' => 'AWG',
 
+    // Encrypts health data, apart from APP_KEY (docs/adr/0006).
+    'records_key' => env('RECORDS_KEY'),
+
 ];

@@ -20,12 +20,13 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 The first ready cards, in this order. They don't depend on the answers above.
 
-1. `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
+1. `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **A key of its own for health data.** `RECORDS_KEY` in `.env`; an `.env` made before today needs one (`php artisan key:generate --show`).
 - 2026-12-22: **Opening hours and time off.** One screen for the week and the days that nobody can book. The site shows the same hours.
 - 2026-12-22: **Specialties.** A page for each thing the practice treats, with the price of a first visit and Book in the first view on a phone. Made for ads to link to; the practice writes them and copies the address.
 - 2026-12-22: **The home page.** The mockup made real: steps, way of working, services and prices, contact, and Call and Book at the bottom of a phone. Book opens WhatsApp until there is booking.

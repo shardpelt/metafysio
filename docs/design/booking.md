@@ -117,18 +117,9 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). In this order; a finished card is deleted here.
 
-### records-key: a key of its own for health data
-
-- **Tier** medium. **Risk** high: a mistake here makes records unreadable.
-- **Asked:** "Encryption."
-- **Read first:** [adr/0006](../adr/0006-notes-keep-every-version.md).
-- **Design:** `RECORDS_KEY` in `.env`, read in `config/practice.php` as `records_key`. In `AppServiceProvider`: `Model::encryptUsing(…)` with an `Illuminate\Encryption\Encrypter` made from it, so every `encrypted` cast uses it. No key means an error when something is encrypted, never a silent fall back to `APP_KEY`. `.env.example` says how to make one (`php artisan key:generate --show`); `tools/cloud-setup.sh` makes one; `phpunit.xml` has a fixed one.
-- **Tests:** what is stored can't be read with `APP_KEY`; without a key saving fails with a message that says what to do.
-- **Commit:** `records: health data has a key of its own`
-
 ### appointments: the appointment, never two at once
 
-- **Tier** medium. **Risk** medium. **After** `records-key`.
+- **Tier** medium. **Risk** medium.
 - **Asked:** "Date picker that only shows days with free slots, then the free hours."
 - **Design:**
   - The enum `App\Enums\Scheduling\AppointmentStatus`: `Booked`, `Cancelled`, `Attended`, `Missed`, stored as lower-case text.
