@@ -21,7 +21,7 @@ The mockup made real, in every language, with a page for each ad. Call and Whats
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `legal-pages` | Privacy, grievance procedure, rules for cancelling | S | medium | waits | L5, P6. The practice edits them on Texts |
+| `legal-pages` | Privacy, grievance procedure, rules for cancelling | S | medium | waits | L5, P6. The practice edits them on Texts. The booking form links to the privacy page |
 | `sharing` | A picture and texts for when a link is shared; a site map; the data search engines use for a local business | S | medium | brief | Which picture; address and hours come from the practice's texts. The structured data is a `<script>` of plain data, so the test for scripts gets one exception |
 | `error-pages` | Our own page when something isn't there or goes wrong, with a way back and the phone number | S | medium | brief | Ads outlive the pages they point to. In the visitor's language when the address has one. Also what staff see when a request fails, which Inertia now shows in a frame |
 | `languages` | Papiamento, Spanish | S | small | waits | P3 |
@@ -36,8 +36,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `booking-form` | From a service to an appointment, without an account | M | large | ready | |
-| `booking-mails` | Confirmation to both, calendar file, a link to move or cancel | M | medium | brief | The deadline (P6); what the signed page shows. Rules: [design/booking.md](design/booking.md#emails) |
+| `booking-mails` | Confirmation to both, calendar file, a link to move or cancel | M | medium | brief | The deadline (P6), which the form shows too; moving and cancelling from the page that the link opens. Rules: [design/booking.md](design/booking.md#emails) |
 | `calendar` | Day and week for the practice; by phone, next visit, move, cancel, attended, missed | L | large | brief | How a week looks on a tablet; draw it ourselves or use a package |
 | `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |
 | `campaigns` | How many appointments each ad brought | S | medium | brief | Where the code lives between two pages: in the address, not in a cookie. Adds `campaign` to appointments: 40 characters |
@@ -45,7 +44,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 | `messages` | The contact form, kept in the practice side | S | medium | brief | The email only says that there is a message. It is a form, so its route is one of Booking's |
 | `clear-bookings` | Remove bookings that never led to a visit | S | medium | waits | L3 |
 
-**Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)).
+**Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)). Booking stays closed until everything here and `booking-mails` and `calendar` are done; then the owner opens it with `BOOKING_OPEN=true` in the `.env` of the live site.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|

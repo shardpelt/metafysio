@@ -4,10 +4,11 @@ use App\Support\Languages;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 
-/** @return Collection<int, string> everything in the public pages that the pattern catches */
+/** @return Collection<int, string> everything in the public pages, and the answers of their form, that the pattern catches */
 function findInSite(string $pattern): Collection
 {
-    return collect([...File::allFiles(resource_path('views/site')), ...File::allFiles(resource_path('views/components/site'))])
+    return collect([resource_path('views/site'), resource_path('views/components/site'), app_path('Http/Requests/Booking')])
+        ->flatMap(fn (string $folder) => File::allFiles($folder))
         ->flatMap(function (SplFileInfo $file) use ($pattern) {
             preg_match_all($pattern, File::get($file->getPathname()), $found);
 

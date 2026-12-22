@@ -14,8 +14,11 @@ return [
 
     'currency' => 'AWG',
 
-    // Which starts are free: docs/design/booking.md, "Free times".
     'booking' => [
+        // Closed until everything is there that real appointments need: docs/ROADMAP.md, the gate of M2.
+        'open' => (bool) env('BOOKING_OPEN', false),
+
+        // Which starts are free: docs/design/booking.md, "Free times".
         'step_minutes' => 15,
         'notice_hours' => 4,
         'days_ahead' => 60,

@@ -82,11 +82,11 @@
     --muted-foreground: #55605f;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --destructive: oklch(0.55 0.235 27.325);
+    --destructive-foreground: oklch(0.55 0.235 27.325);
     --border: #dfe6e4;
     --input: #dfe6e4;
-    --ring: oklch(0.87 0 0);
+    --ring: #2b7a86;
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
@@ -122,7 +122,7 @@
     --destructive-foreground: oklch(0.637 0.237 25.331);
     --border: #232a2a;
     --input: #232a2a;
-    --ring: oklch(0.439 0 0);
+    --ring: #5fa8b3;
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
@@ -140,11 +140,18 @@
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border outline-ring;
     }
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Whoever has no mouse must see where they are. The components for staff draw their own ring. */
+    :focus-visible {
+        outline-width: 3px;
+        outline-style: solid;
+        outline-offset: 2px;
     }
 
     /* Staff tap this standing up, on a tablet, and visitors on a phone. */

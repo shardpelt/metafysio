@@ -1,5 +1,3 @@
-@props(['openingHours'])
-
 {{-- A line that the practice left empty isn't shown, and neither is the whole part when all are. --}}
 @php
     $lines = array_filter([

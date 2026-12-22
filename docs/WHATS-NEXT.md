@@ -5,8 +5,8 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
-- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, and the opening hours. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
-- **Live:** nothing. There is no real data anywhere.
+- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the opening hours, and booking from a service to the confirmation on the screen. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Waiting on the owner
 
@@ -18,16 +18,18 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-The first ready cards, in this order. They don't depend on the answers above.
+No card is ready. These rows of [ROADMAP.md](ROADMAP.md) don't depend on the answers above. In this order: write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `booking-form`: [design/booking.md](design/booking.md#cards)
+1. `error-pages`: the last thing before the site can go live that waits for nobody
+2. `booking-mails`
+3. `calendar`: with these two, booking works for the practice too
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-22: **Free times.** Worked out from the opening hours, time off and appointments. No page shows them yet.
-- 2026-12-22: **Appointments.** The table, with the rule that two never overlap in PostgreSQL itself. Nothing makes one yet. On the way: an error no longer quotes the row that the database refused, which would have put a person in the log.
+- 2026-12-22: **Booking.** A visitor chooses a service, a day and a time and fills in one form, without an account and without a script. Two people never get the same time. Focus and errors are now easy to see on every page.
+- 2026-12-22: **Appointments and free times.** PostgreSQL itself refuses two that overlap; what is free follows from the opening hours, time off and appointments. On the way: an error no longer quotes the row that the database refused, which would have put a person in the log.
 - 2026-12-22: **A key of its own for health data.** `RECORDS_KEY` in `.env`; an `.env` made before today needs one (`php artisan key:generate --show`).
 - 2026-12-22: **Opening hours and time off.** One screen for the week and the days that nobody can book. The site shows the same hours.
 - 2026-12-22: **Specialties.** A page for each thing the practice treats, with the price of a first visit and Book in the first view on a phone. Made for ads to link to; the practice writes them and copies the address.

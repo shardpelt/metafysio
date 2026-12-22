@@ -31,6 +31,12 @@ Route::withoutMiddleware([
         ->group(__DIR__.'/site.php');
 });
 
+Route::prefix('{locale}')
+    ->whereIn('locale', Languages::codes())
+    ->middleware([SetLocale::class, ShareTexts::class])
+    ->name('booking.')
+    ->group(__DIR__.'/booking.php');
+
 Route::prefix('practice')
     ->middleware(['auth', RequireSecondFactor::class])
     ->name('practice.')

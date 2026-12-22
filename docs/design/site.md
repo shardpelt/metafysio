@@ -27,6 +27,8 @@ The colours are in `resources/css/app.css`. The mockup's two brand colours are t
 | `mint-strong` | `#3f8f6d` | large text only | 3.7 to 1 |
 | `foreground` | `#0b0d0d` | text; on `teal` it reaches 7.2 to 1, on `mint` 9.9 to 1 | |
 | `muted-foreground` | `#55605f` | text that matters less | |
+| `destructive` | a red | what went wrong | 5.0 to 1 |
+| `ring` | `teal-strong` | the ring around what has the focus | 4.7 to 1 |
 
 ## What we keep from the mockup, and what we change
 
@@ -59,12 +61,12 @@ For whoever finishes it (P16):
 |---|---|---|
 | Home | `/{locale}` | Built |
 | Specialty | `/{locale}/specialties/{slug}` | Built |
-| Booking | `/{locale}/book/…` | [booking.md](booking.md) |
+| Booking | `/{locale}/book/…` | Built: [booking.md](booking.md) |
 | Privacy, grievance procedure, rules for cancelling | `/{locale}/privacy` and so on | Wait for texts (L5, P6) |
 
-**Home,** from top to bottom: headline with the Book button; what we treat; how it goes, in three steps; the way we work; services and prices; address, hours and contact. What the practice left empty isn't there: without a phone number there is no Call button, and without any way to reach the practice no Book button.
+**Home,** from top to bottom: headline with the Book button; what we treat; how it goes, in three steps; the way we work; services and prices; address, hours and contact. What the practice left empty isn't there: without a phone number there is no Call button.
 
-**Book** goes where `components/site/book-button.blade.php` says, on every page: to WhatsApp with a neutral message, or else to the phone, until people can book here.
+**Book** goes where `components/site/book-button.blade.php` says: to the list of services, or on a specialty's page straight to the times of its service. While booking is closed ([booking.md](booking.md)) it opens WhatsApp with a neutral message, or else the phone; when the practice has neither, there is no Book button.
 
 **A specialty** is where an ad lands, so it stands on its own:
 
@@ -81,7 +83,7 @@ The practice writes the first two (name, summary, text) under **Specialties**, p
 - No script, and nothing from another host. (a test holds this)
 - Light: the home page is about 67 KB, sent compressed, of which 48 KB is the font. Keep it under 100 KB; a photo is loaded only when it comes into view.
 - One main button per page.
-- Works from 320 pixels wide. What can be tapped is 44 pixels high. Text has a contrast of at least 4.5 to 1.
+- Works from 320 pixels wide. What can be tapped is 44 pixels high. Text has a contrast of at least 4.5 to 1. What has the focus has a ring around it, which `resources/css/app.css` draws by itself.
 - A title and a description of its own, and a picture for when the link is shared.
 - Every text in every language of the site. (a test holds this for `__('…')`)
 - Only promises that the practitioner confirmed.

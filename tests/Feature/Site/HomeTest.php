@@ -27,7 +27,9 @@ test('reading the site leaves no cookie', function (string $url) {
     expect($this->get($url)->headers->getCookies())->toBe([]);
 })->with(['/', '/en']);
 
-test('Book opens WhatsApp with a neutral message, or calls when there is no number for it', function () {
+test('until people can book here, Book opens WhatsApp with a neutral message, or calls when there is no number for it', function () {
+    config(['practice.booking.open' => false]);
+
     Text::create(['key' => 'contact.phone', 'value' => ['en' => '+297 560 1234']]);
     $this->get('/en')->assertSee('href="tel:+2975601234"', escape: false)->assertDontSee('wa.me');
 
@@ -36,6 +38,8 @@ test('Book opens WhatsApp with a neutral message, or calls when there is no numb
 });
 
 test('what the practice has not filled in is not on the page', function () {
+    config(['practice.booking.open' => false]);
+
     $this->get('/en')->assertDontSee('Book a session')->assertDontSee('Contact')->assertDontSee('tel:');
 
     Text::create(['key' => 'contact.address', 'value' => ['en' => 'Example Street 1']]);

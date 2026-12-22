@@ -17,7 +17,7 @@ return [
 
     'steps' => [
         'first' => ['label' => 'Step 1', 'max' => 30, 'default' => 'Book'],
-        'first_text' => ['label' => 'Step 1, explained', 'max' => 160, 'default' => 'Send a message or call, and we find a time that suits you.', 'multiline' => true],
+        'first_text' => ['label' => 'Step 1, explained', 'max' => 160, 'default' => 'Choose a time that suits you. You need no account.', 'multiline' => true],
         'second' => ['label' => 'Step 2', 'max' => 30, 'default' => 'Assess'],
         'second_text' => ['label' => 'Step 2, explained', 'max' => 160, 'default' => 'Full movement and nerve screening, no guesswork.', 'multiline' => true],
         'third' => ['label' => 'Step 3', 'max' => 30, 'default' => 'Rebuild'],

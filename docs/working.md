@@ -14,7 +14,7 @@ A new chat starts from the repository's default branch; [WHATS-NEXT.md](WHATS-NE
 
 | You want | Type |
 |---|---|
-| To go on | "Build the first ready card of docs/ROADMAP.md" |
+| To go on | "Do the first thing under 'Up next' in docs/WHATS-NEXT.md" |
 | To know where things stand | "Where do we stand? Read docs/WHATS-NEXT.md. Five lines, and start with what waits on me" |
 | To answer what is open | "Go through the owner's questions in docs/QUESTIONS.md with me, one at a time, each with your advice. Write every answer where it belongs" |
 | To ask the practitioner | "Make a message for the practitioner out of the questions in docs/QUESTIONS.md that block the next milestone. Ask me for the language first" |

@@ -1,8 +1,8 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed;** built so far: the opening hours, time off, the table of appointments, and working out the free times. When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; the practice's calendar, the emails and the practice's own questions are **designed**. When a part is built, this page says how it works now, and its card goes.
 
-It keeps health data, so it goes live only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it.
+It keeps health data, so it opens only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it. Until then `BOOKING_OPEN` is missing from the live site's `.env`: the pages for booking answer 404, and the Book button opens WhatsApp or calls. Someone who has an appointment keeps its page. In development it is on.
 
 ## What has to be true
 
@@ -20,7 +20,11 @@ It keeps health data, so it goes live only after the safety work that [ROADMAP.m
 5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The link in the email moves or cancels the appointment.
 6. **Reminder** by email the day before.
 
-All of it works without a script. A choice is a link or a radio button, and what depends on a choice (the hours of a day, the guardian) is shown with CSS. The server checks everything again.
+Steps 2 to 5 are built. Not yet in them: the campaign code, the deadline for cancelling, the practice's questions and the privacy link on the form, the email and the calendar file. Each comes with its own row of the roadmap.
+
+All of it works without a script. A choice is a link, and what depends on a choice (the hours of a day, the guardian) opens with a `<details>`. The server checks everything again: when the date of birth says under 18, the form comes back with the guardian's part open. The pages of booking have no Book button of their own, because tapping it would throw away what was typed.
+
+**In the code:** `routes/booking.php`, the controllers in `App\Http\Controllers\Booking`, their pages in `resources/views/site/booking/`. `BookingRequest` checks the form. `App\Actions\Scheduling\BookAppointment` copies length and price, stores the appointment, and throws `App\Exceptions\TimeTaken` when PostgreSQL says that it overlaps; the calendar for staff will use the same action.
 
 ## For the practice
 
@@ -51,7 +55,7 @@ The three numbers are in `config/practice.php`, under `booking`, until the pract
 Between looking and booking someone else may take the hour. Three layers:
 
 1. The page shows only free starts.
-2. The form's check asks for the free starts again.
+2. When the form arrives, the free starts are worked out again.
 3. PostgreSQL refuses an appointment that overlaps another. This one also holds when two requests arrive at the same moment, and for staff:
 
 ```sql
@@ -59,7 +63,7 @@ ALTER TABLE appointments ADD CONSTRAINT appointments_do_not_overlap
 EXCLUDE USING gist (tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled');
 ```
 
-This third layer is built: two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "Someone just took this time" above the hours that are left, and what was typed is still there.
+Two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "That time is no longer free" above the hours that are left, and what was typed is still there. Tried with six requests at the same moment: one appointment, five who choose again.
 
 No time is held while someone fills in the form. If that turns out to disappoint people, hold it for ten minutes then.
 
@@ -96,18 +100,19 @@ A booking that never led to a treatment is removed six months after its date (qu
 | Confirmation, move, cancellation, reminder | booker | Day, hour, address, length, price, the link | Answers. The subject doesn't name the service, because a phone shows subjects on its lock screen |
 | New, moved or cancelled appointment | practice | Day, hour, and a link to the calendar | Name, answers |
 
-The link in an email is signed and works until the visit starts. It opens a page with the day, the hour and the address, and nothing about the person. Emails go through the queue, in the booker's language, and a failed one shows on the practice's page for today.
+The link in an email is signed and works until the visit starts. It opens the page of step 5 (built): the day, the hour, the service, the price and the address, and nothing about the person, because whoever has the link can open it. Emails go through the queue, in the booker's language, and a failed one shows on the practice's page for today.
 
 ## Cases to get right
 
 - **The email address has a typo.** The confirmation on the screen has everything, and the phone number of the practice. Staff see the phone number that was given.
 - **Someone books for a child or a partner.** The form asks who comes, and separately how to reach you.
 - **The same person books twice.** Allowed, and both show in the calendar. The app says nothing about the first one to the booker.
-- **The button is tapped twice.** The second request overlaps the first and is refused by the database; if name, start and email are equal, it shows the first one's confirmation.
+- **The button is tapped twice.** The second request waits for the first, and when start, name and email are equal it shows the same confirmation. Only in the same browser: someone else who types those details reads that the time is taken, and nothing more.
 - **A service is hidden or changed** while someone fills in the form: hidden means it can't be booked any more, and a new length is checked again.
 - **Someone books from another timezone:** always Aruba time, and it says so.
 - **The practitioner is ill:** time off for today, then call or email from the list of appointments in the way.
-- **A robot fills in the form:** a hidden field that people don't see, and limits per hour. A code by email only if that turns out not to be enough.
+- **A robot fills in the form:** a field that people don't see. Who fills it in is refused in words, not in silence, because a browser that fills in forms can do it for a person too.
+- **Someone fills the calendar, or another person's inbox:** at most 5 appointments an hour per email address and 30 per internet address, not lower, because many phones on a mobile network share one. Only appointments that were made count. It isn't Laravel's own middleware: that one answers how many attempts are left, and so tells whether an email address was used. A code by email only if this turns out not to be enough.
 
 ## Left out on purpose
 
@@ -115,19 +120,4 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 
 ## Cards
 
-What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). In this order; a finished card is deleted here.
-
-### booking-form: from a service to an appointment
-
-- **Tier** large, or medium with a review by large. **Risk** high: the first form that takes personal data from the public. 
-- **Asked:** "Works without login (barbershop style)."
-- **Design:**
-  - `routes/booking.php`, required from `routes/web.php` with the same language prefix as the site but with a session, names `booking.`: `GET book` (services), `GET book/{service}` (times), `GET book/{service}/details?start=…`, `POST book/{service}`, `GET appointments/{appointment}` (confirmation; signed).
-  - Controllers in `App\Http\Controllers\Booking`, pages in `resources/views/site/booking/`, in the site's layout. The Book button (`resources/views/components/site/book-button.blade.php`) now goes to `book`, or on a specialty's page straight to the times of its service, and the text of step 1 in `config/texts.php` says so.
-  - `BookingRequest`: `starts_at` must be one of `FindFreeSlots`; under 18 on the day of the visit needs the guardian; a filled hidden field answers as if all went well and stores nothing.
-  - The action `App\Actions\Scheduling\BookAppointment`, `handle(Service $service, CarbonImmutable $startsAt, array $details): Appointment`: copies length and price, inserts, and turns PostgreSQL's `23P01` into `App\Exceptions\TimeTaken`. Staff's calendar uses the same action later.
-  - Limits on the `POST`: 5 per hour per email address, 30 per hour per internet address. Not lower, because many phones on one mobile network share an address.
-  - `tests/Guards/RoutesTest.php`: names that start with `booking.` are open to everyone, like `site.`.
-- **Tests:** the whole path; each refusal; the time is taken between looking and booking; the page says the same to someone who is a patient already (later, when there are patients).
-- **Done when:** the path works on a phone's screen in a browser with JavaScript switched off, in every language.
-- **Commit:** `booking: book a free time without an account`
+None ready. The next ones are in [ROADMAP.md](../ROADMAP.md) under M2; they need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.

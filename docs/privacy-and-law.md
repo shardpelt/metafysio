@@ -56,6 +56,8 @@ Nothing real goes in before the parts it needs are there. **Built** is in the co
 | Sessions encrypted; errors and logs without the values of a query, or the row that the database refused | Built |
 | The public site and booking can't reach patient records, emails carry no health information (tests hold this) | Built, for what exists |
 | Security headers | Built |
+| Booking closed on the live site until the parts below are there | Built |
+| A guardian who agrees for someone under 18; nothing in the form that a visit doesn't need | Built |
 | HTTPS only | With the server |
 | Health answers and clinical text encrypted with a key of their own | The key is built; nothing uses it yet |
 | That key kept in two places outside the server | Before the first real booking |
@@ -82,7 +84,7 @@ The practice wants to bring people in through Facebook ads. That works without g
 - **No Meta pixel, no Google Analytics, no embedded maps, videos or fonts from elsewhere.** They tell another company who looked at a page about which complaint. The Swedish regulator fined two pharmacies 37 and 8 million kronor for sending such data to Meta through the pixel ([IMY](https://www.imy.se/en/news/administrative-fines-against-apoteket-and-apohem-for-transferring-personal-data-to-meta/)). A test keeps them out ([adr/0005](adr/0005-no-ad-trackers.md)).
 - **It costs little:** Meta limits what health sites may send it for ads anyway ([Search Engine Land](https://searchengineland.com/meta-ads-restrictions-health-wellness-campaigns-453094)).
 - **We count ourselves:** the link in an ad carries a campaign code, which is stored with the appointment. Facebook adds its own `fbclid` to links; it points to one person, so we don't store it, and the server's access log leaves out what comes after the `?`.
-- **No cookie banner:** reading the site leaves no cookie at all, and booking uses only the one its form needs.
+- **No cookie banner:** reading the site leaves no cookie at all, and booking uses only the two that keep its form safe: the session, and a token against other sites.
 - **What an ad may say:** an ad may not suggest that the reader has a condition ([Meta's rules](https://transparency.meta.com/policies/ad-standards/objectionable-content/privacy-violations-personal-attributes/)). "We treat back pain" is fine, "Do you have back pain?" is not.
 - **WhatsApp** is fine for a question. The link opens an empty chat or a neutral sentence, never the visitor's complaint filled in by us.
 

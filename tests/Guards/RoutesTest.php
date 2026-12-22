@@ -4,6 +4,7 @@ use App\Http\Middleware\RequireSecondFactor;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route as Routes;
+use Illuminate\Support\Str;
 
 /** @return Collection<int, Route> */
 function allRoutes(): Collection
@@ -16,11 +17,11 @@ function hasLogin(Route $route): bool
     return array_intersect($route->gatherMiddleware(), ['auth', 'auth:web']) !== [];
 }
 
-test('only the site and these routes are open to everyone', function () {
+test('only the site, booking and these routes are open to everyone', function () {
     $open = allRoutes()
         ->reject(hasLogin(...))
         ->map(fn (Route $route) => $route->getName() ?? $route->uri())
-        ->reject(fn (string $name) => str_starts_with($name, 'site.'))
+        ->reject(fn (string $name) => Str::startsWith($name, ['site.', 'booking.']))
         ->sort()->values()->all();
 
     // A route joins this list on purpose, never because a test failed.

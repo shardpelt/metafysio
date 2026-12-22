@@ -18,7 +18,7 @@ flowchart LR
     public -.->|queue in Redis| mail[Emails]
 ```
 
-Built today: the home page of the site and a page per specialty, the practice's login with a second factor, its page for today, its opening hours and time off, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
+Built today: the home page of the site and a page per specialty, booking from a service to the confirmation on the screen, the practice's login with a second factor, its page for today, its opening hours and time off, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
 
 ## Surfaces
 
@@ -27,14 +27,14 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 | Surface | For | Address | Made with | Controllers | State |
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties |
-| **Booking** | everyone | `/{locale}/book/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Designed: [design/booking.md](design/booking.md) |
+| **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation ([design/booking.md](design/booking.md)). Closed on the live site |
 | **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, opening hours and time off, services, specialties, texts |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
-Each surface has one route file, required from `routes/web.php`, which also gives the group its middleware and its name prefix (`site.`, `practice.`).
+Each surface has one route file, required from `routes/web.php`, which also gives the group its middleware and its name prefix (`site.`, `booking.`, `practice.`).
 
-- **Site and Booking are two surfaces** although they look like one. The site keeps nothing about anyone: it has no session, leaves no cookie, and only answers `GET` (tests hold this). Booking takes personal data, and every form for visitors belongs to it.
+- **Site and Booking are two surfaces** although they look like one. The site keeps nothing about anyone: it has no session, leaves no cookie, and only answers `GET` (tests hold this). Booking takes personal data, and every form for visitors belongs to it. It opens later than the site, so without `BOOKING_OPEN` its pages don't exist (`App\Http\Middleware\BookingIsOpen`).
 - **`/`** sends a visitor to the site in their own language. Every page of the site exists once per language, under `/{locale}`.
 
 ## Areas
@@ -44,7 +44,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | Area | Holds | State |
 |---|---|---|
 | **Content** | the practice's own texts, specialties | Built |
-| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, the table of appointments, free times |
+| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, free times, appointments made by visitors |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
 | **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
@@ -62,7 +62,7 @@ These lines are held by `tests/Guards/ArchTest.php`, also for areas that don't e
 - **Mail and notifications** never use Intake or Dossier.
 - **Models and actions** never use anything of the web layer (`App\Http`), so a command or a queued job can use them too.
 
-`tests/Guards/RoutesTest.php` adds that every address outside the site needs a login, except a fixed list, and that everything under `/practice` needs the second factor.
+`tests/Guards/RoutesTest.php` adds that every address outside the site and booking needs a login, except a fixed list, and that everything under `/practice` needs the second factor.
 
 ## One request, through the layers
 
@@ -82,7 +82,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - `config/practice.php` lists the site's languages. The first is the main one: every text must have it, and it is shown where a translation is missing.
 - **Texts of the code** (labels, buttons) are English in `__('…')` and translated in `lang/<code>.json`. A test finds a text without a translation, and a translation without a text.
 - **Texts of the practice** (a service's name) are `App\Support\TranslatedText`: one `jsonb` column with a text per language. Printed, it is the visitor's language. As an array it is all of them, which `TranslatedInput.vue` edits.
-- **Loose texts of the site** (the headline, the address) have our own version in `config/texts.php`, and the practice's in the table `texts`. `App\Http\Middleware\ShareTexts` gives them to every public page as `$texts['group.name']` ([design/site.md](design/site.md#texts-the-practice-edits)).
+- **Loose texts of the site** (the headline, the address) have our own version in `config/texts.php`, and the practice's in the table `texts`. `App\Http\Middleware\ShareTexts` gives them to every public page as `$texts['group.name']`, and the opening hours as `$openingHours` ([design/site.md](design/site.md#texts-the-practice-edits)).
 - `App\Http\Middleware\SetLocale` sets the language from the address, also for numbers and for links on the page.
 - The practice side is in English until the practitioner says otherwise (question P17 in [QUESTIONS.md](QUESTIONS.md)).
 
@@ -96,7 +96,8 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 - **Staff only.** Nobody can sign up; staff logins are made by hand ([recipes.md](recipes.md#make-a-staff-login)).
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
-- **Defaults are those of the live site,** so forgetting a setting is safe: sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
+- **Defaults are those of the live site,** so forgetting a setting is safe: booking closed, sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
+- **The form for everyone** answers nothing about anyone else, also not in its headers, and has limits against robots ([design/booking.md](design/booking.md#cases-to-get-right)).
 - **The browser helps.** `App\Http\Middleware\SecurityHeaders` tells it on every answer what our pages never do: run a script, load from another host, sit in someone else's frame, ask for the camera or the place. Only the layout for staff makes a nonce, and with it its own scripts may run. While Vite's development server runs, this policy is off.
 - **Health data has a key of its own,** `RECORDS_KEY` ([adr/0006](adr/0006-notes-keep-every-version.md)). Every `encrypted` cast of a model uses it, so nobody can pick the wrong one, and `APP_KEY` can be replaced (with `APP_PREVIOUS_KEYS`) without touching a record. Without it the app works, but nothing encrypted can be saved. The second factor of staff stays with `APP_KEY`.
 - **No values in errors.** The values of a failed query are masked in its message, and what PostgreSQL quotes itself, up to the whole row that it refused, is taken off in `App\Support\PostgresConnection` (a test holds both).
@@ -144,7 +145,7 @@ The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the orde
 Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUESTIONS.md](QUESTIONS.md)):
 
 - One server in the EU, running the app, a queue worker, the scheduler, PostgreSQL and Redis from Docker images, with an encrypted disk. Only the web server is reachable from outside.
-- What handles HTTPS in front of the app is a trusted proxy for the app. Otherwise it thinks everything is plain HTTP, and its links, cookies and HTTPS header are wrong. The files it serves itself get `nosniff` there.
+- What handles HTTPS in front of the app is a trusted proxy for the app. Otherwise it thinks everything is plain HTTP, and its links, cookies and HTTPS header are wrong. The files it serves itself get `nosniff` there. It compresses pages: the one with all free times is 460 KB of text and 9 KB compressed.
 - Redis keeps its data on disk, because the queue and the sessions are in it.
 - Encrypted backups every day, at a second company, gone within 60 days. A restore is tried before going live and then regularly.
 - Keys (`APP_KEY`, `RECORDS_KEY`, the backup key) in two places outside the server.

@@ -10,7 +10,7 @@
 
             @if ($specialty->service?->is_published)
                 <x-site.service :service="$specialty->service">
-                    <x-site.book-button class="mt-5 flex bg-primary text-primary-foreground" />
+                    <x-site.book-button :service="$specialty->service" class="mt-5 flex bg-primary text-primary-foreground" />
                 </x-site.service>
             @else
                 <x-site.book-button class="flex w-fit bg-primary text-primary-foreground" />
@@ -26,6 +26,6 @@
         @endif
 
         <x-site.steps />
-        <x-site.contact :$openingHours />
+        <x-site.contact />
     </div>
 </x-site.layout>

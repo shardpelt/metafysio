@@ -1,4 +1,11 @@
-@props(['title', 'description'])
+@props(['title', 'description' => null, 'languages' => null])
+
+@php
+    // This page in every language. One whose address holds more than its route's parameters brings its own list.
+    $languages ??= Arr::map(config('practice.locales'), fn (string $language, string $code) => route(
+        Route::currentRouteName(), [...Route::current()->parameters(), 'locale' => $code],
+    ));
+@endphp
 
 {{-- Every public page. No JavaScript: people arrive from an ad, often inside the Facebook app on a slow connection. --}}
 <!DOCTYPE html>
@@ -7,13 +14,16 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>{{ $title }}</title>
-        <meta name="description" content="{{ $description }}">
-        @unless (app()->isProduction())
+        @if ($description)
+            <meta name="description" content="{{ $description }}">
+        @endif
+        {{-- Of booking, only the first page is one to find: the others change by the hour. --}}
+        @unless (app()->isProduction() && Route::is('site.*', 'booking.services.index'))
             <meta name="robots" content="noindex">
         @endunless
 
-        @foreach (config('practice.locales') as $code => $language)
-            <link rel="alternate" hreflang="{{ $code }}" href="{{ route(Route::currentRouteName(), [...Route::current()->parameters(), 'locale' => $code]) }}">
+        @foreach ($languages as $code => $address)
+            <link rel="alternate" hreflang="{{ $code }}" href="{{ $address }}">
         @endforeach
         <link rel="alternate" hreflang="x-default" href="{{ route('home') }}">
 
@@ -31,7 +41,7 @@
                 <nav aria-label="{{ __('Language') }}" class="ml-auto flex">
                     @foreach (config('practice.locales') as $code => $language)
                         <a
-                            href="{{ route(Route::currentRouteName(), [...Route::current()->parameters(), 'locale' => $code]) }}"
+                            href="{{ $languages[$code] }}"
                             lang="{{ $code }}"
                             hreflang="{{ $code }}"
                             aria-label="{{ $language }}"
@@ -40,7 +50,9 @@
                         >{{ $code }}</a>
                     @endforeach
                 </nav>
-                <x-site.book-button class="hidden bg-primary text-primary-foreground md:flex" />
+                @if (Route::is('site.*'))
+                    <x-site.book-button class="hidden bg-primary text-primary-foreground md:flex" />
+                @endif
             </div>
         </header>
 
@@ -52,6 +64,9 @@
             <span lang="pap" class="block">Bon bini. Bon kuido.</span>
         </footer>
 
-        <x-site.bar />
+        {{-- Not while booking: a Book button next to the form's own would throw away what was typed. --}}
+        @if (Route::is('site.*'))
+            <x-site.bar />
+        @endif
     </body>
 </html>
