@@ -146,4 +146,14 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Staff tap this standing up, on a tablet, and visitors on a phone. */
+    @media (pointer: coarse) {
+        button:not([role='checkbox']),
+        [data-slot='button'],
+        input:not([type='checkbox'], [type='radio']),
+        textarea {
+            min-height: 2.75rem;
+        }
+    }
 }

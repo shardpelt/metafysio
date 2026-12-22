@@ -60,7 +60,7 @@ What a surface and an area are, and which may use which, is in [ARCHITECTURE.md]
 - Addresses come from Wayfinder (`@/routes/…`), never typed out. (review)
 - A form is Inertia's `<Form>`; its errors show under the field with `InputError`. (review)
 - A link from the practice side to the public site is a plain `<a>`. Inertia can't open a page made by Blade. (review)
-- What can be tapped is at least 44 pixels high (`min-h-11`, `size="lg"`). Most of this is used on a tablet, standing up. (review)
+- What can be tapped is at least 44 pixels high. Most of this is used on a tablet, standing up. On a touch screen `resources/css/app.css` does that for fields and buttons; any other link needs `min-h-11`. (review)
 - Colours come from the theme's names (`bg-card`, `text-muted-foreground`), not from values. (review)
 - Nothing about a patient in `localStorage`, `sessionStorage` or a cookie. (review)
 
