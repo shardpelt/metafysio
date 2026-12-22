@@ -1,14 +1,31 @@
 <script setup lang="ts">
-import AuthLayout from '@/layouts/auth/AuthSimpleLayout.vue';
+import { home } from '@/routes';
 
-const { title = '', description = '' } = defineProps<{
+defineProps<{
     title?: string;
     description?: string;
 }>();
 </script>
 
 <template>
-    <AuthLayout :title="title" :description="description">
-        <slot />
-    </AuthLayout>
+    <div
+        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+    >
+        <div class="flex w-full max-w-sm flex-col gap-8">
+            <div class="flex flex-col items-center gap-4">
+                <!-- A plain link: the site is Blade, which an Inertia visit can't open. -->
+                <a :href="home().url">
+                    <img src="/mark.svg" alt="" class="size-14" />
+                    <span class="sr-only">{{ $page.props.name }}</span>
+                </a>
+                <div class="space-y-2 text-center">
+                    <h1 class="text-xl font-medium">{{ title }}</h1>
+                    <p class="text-center text-sm text-muted-foreground">
+                        {{ description }}
+                    </p>
+                </div>
+            </div>
+            <slot />
+        </div>
+    </div>
 </template>

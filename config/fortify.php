@@ -73,7 +73,10 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    'home' => '/practice',
+
+    // Not the site: that is Blade, which an Inertia request can't open.
+    'redirects' => ['logout' => '/login'],
 
     /*
     |--------------------------------------------------------------------------

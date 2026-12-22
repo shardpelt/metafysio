@@ -2,15 +2,22 @@
 
 namespace Tests;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
-    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
+    protected function setUp(): void
     {
-        if (! Features::enabled($feature)) {
-            $this->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
-        }
+        parent::setUp();
+
+        // A page added since the last build is not in Vite's manifest, and tests need no built frontend.
+        $this->withoutVite();
+    }
+
+    /** Someone of the practice, past both factors. */
+    protected function actingAsStaff(): static
+    {
+        return $this->actingAs(User::factory()->withTwoFactor()->create());
     }
 }

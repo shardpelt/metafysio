@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models\Scheduling;
+
+use App\Support\TranslatedText;
+use Database\Factories\Scheduling\ServiceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * What a visitor can book: a first visit, a follow-up, a shockwave session.
+ *
+ * @property string $id
+ * @property TranslatedText $name
+ * @property TranslatedText $description
+ * @property int $minutes
+ * @property string|null $price in the practice's currency; empty means the price is not shown
+ * @property bool $is_published
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['name', 'description', 'minutes', 'price', 'is_published'])]
+class Service extends Model
+{
+    /** @use HasFactory<ServiceFactory> */
+    use HasFactory, HasUuids;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'name' => TranslatedText::class,
+            'description' => TranslatedText::class,
+            'price' => 'decimal:2',
+            'is_published' => 'boolean',
+        ];
+    }
+
+    /**
+     * Services the public may see.
+     *
+     * @param  Builder<Service>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('is_published', true);
+    }
+
+    /**
+     * The order of every list of services.
+     *
+     * @param  Builder<Service>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
+    }
+}

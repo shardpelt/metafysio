@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // No ready-made download URLs: files here are served by a controller, behind the login.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

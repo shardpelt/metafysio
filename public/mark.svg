@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Placeholder from the first mockup, until the logo is final (docs/design/README.md). -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa8b3"/><stop offset="1" stop-color="#8fc4a8"/></linearGradient></defs>
+  <path d="M40 90C60 20 170 10 250 70c45 36 20 140-30 190-50 45-150 50-185-15C15 205 25 140 40 90Z" fill="url(#g)"/>
+  <path d="M95 285c-5-60 0-95 25-115 12-8 20-14 22-30h16c2 16 10 22 22 30 25 20 30 55 25 115Z" fill="#fff" stroke="#0b0d0d" stroke-width="5"/>
+  <circle cx="150" cy="100" r="40" fill="#fff" stroke="#0b0d0d" stroke-width="5"/>
+  <circle cx="150" cy="100" r="28" fill="#cfe3e6"/>
+  <path d="M150 74v52M130 90c10-8 14 6 4 8M170 90c-10-8-14 6-4 8M132 112c8 6 14-2 8-8M168 112c-8 6-14-2-8-8" stroke="#0b0d0d" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g fill="#0b0d0d"><rect x="143" y="150" width="14" height="10" rx="3"/><rect x="143" y="168" width="14" height="10" rx="3"/><rect x="143" y="186" width="14" height="10" rx="3"/><rect x="143" y="204" width="14" height="10" rx="3"/><rect x="143" y="222" width="14" height="10" rx="3"/><rect x="143" y="240" width="14" height="10" rx="3"/><rect x="143" y="258" width="14" height="10" rx="3"/></g>
+</svg>

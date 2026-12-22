@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
+import { usePage } from '@inertiajs/vue3';
+import AppSidebar from '@/components/AppSidebar.vue';
+import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/sonner';
 import type { BreadcrumbItem } from '@/types';
 
-const { breadcrumbs = [] } = defineProps<{
+defineProps<{
     breadcrumbs?: BreadcrumbItem[];
 }>();
+
+const isOpen = usePage().props.sidebarOpen;
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <slot />
-    </AppLayout>
+    <SidebarProvider :default-open="isOpen">
+        <AppSidebar />
+        <SidebarInset class="min-w-0 overflow-x-clip">
+            <AppSidebarHeader :breadcrumbs="breadcrumbs" />
+            <slot />
+        </SidebarInset>
+        <Toaster />
+    </SidebarProvider>
 </template>
