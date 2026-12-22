@@ -14,6 +14,13 @@ return [
 
     'currency' => 'AWG',
 
+    // Which starts are free: docs/design/booking.md, "Free times".
+    'booking' => [
+        'step_minutes' => 15,
+        'notice_hours' => 4,
+        'days_ahead' => 60,
+    ],
+
     // Encrypts health data, apart from APP_KEY (docs/adr/0006).
     'records_key' => env('RECORDS_KEY'),
 

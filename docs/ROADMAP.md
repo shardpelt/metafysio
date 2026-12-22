@@ -36,8 +36,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `slots` | Work out the free times | S | medium | ready | |
-| `booking-form` | From a service to an appointment, without an account | M | large | ready | After `slots` |
+| `booking-form` | From a service to an appointment, without an account | M | large | ready | |
 | `booking-mails` | Confirmation to both, calendar file, a link to move or cancel | M | medium | brief | The deadline (P6); what the signed page shows. Rules: [design/booking.md](design/booking.md#emails) |
 | `calendar` | Day and week for the practice; by phone, next visit, move, cancel, attended, missed | L | large | brief | How a week looks on a tablet; draw it ourselves or use a package |
 | `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |

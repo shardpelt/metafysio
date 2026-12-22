@@ -1,6 +1,6 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed;** built so far: the opening hours, time off, and the table of appointments. When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. **Designed;** built so far: the opening hours, time off, the table of appointments, and working out the free times. When a part is built, this page says how it works now, and its card goes.
 
 It keeps health data, so it goes live only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it.
 
@@ -33,7 +33,7 @@ All of it works without a script. A choice is a link or a radio button, and what
 
 ## Free times
 
-Worked out when someone looks, never stored.
+Worked out when someone looks, never stored: `App\Actions\Scheduling\FindFreeSlots` (built).
 
 A start is free when all of this is true:
 
@@ -42,7 +42,7 @@ A start is free when all of this is true:
 - it is at least 4 hours from now, and at most 60 days ahead;
 - it touches no time off and no appointment that isn't cancelled. Ending at ten and starting at ten is not touching.
 
-The three numbers are in `config/practice.php` until the practice wants to change them itself; its own numbers are question P6 in [QUESTIONS.md](../QUESTIONS.md). Opening hours are clock times on Aruba; the comparison is done in UTC.
+The three numbers are in `config/practice.php`, under `booking`, until the practice wants to change them itself; its own numbers are question P6 in [QUESTIONS.md](../QUESTIONS.md). Opening hours are clock times on Aruba; the comparison is done in UTC.
 
 **Opening hours and time off** are one screen for staff (built). The week is saved as a whole; a day can have several stretches, with a break between them. Time off is typed as the clock on Aruba says, whole days unless a time is changed, and has a note that only staff see. The site shows the same week in its contact part, so there is one place to change the hours. It doesn't show time off.
 
@@ -117,18 +117,9 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). In this order; a finished card is deleted here.
 
-### slots: free times
-
-- **Tier** medium. **Risk** medium.
-- **Design:**
-  - `config/practice.php`: `booking` with `step_minutes` 15, `notice_hours` 4, `days_ahead` 60.
-  - `App\Actions\Scheduling\FindFreeSlots`, `handle(Service $service): array`: from the local date (`Y-m-d`) to a list of `CarbonImmutable` starts, in order; a day without room is not in it. Three queries whatever the number of days: opening hours, time off, appointments.
-- **Tests:** one dataset with a row per rule of "Free times", at a fixed moment: before opening, over lunch, the last start that fits, too soon, too far, against an appointment, against a cancelled one, in time off that starts halfway a block, a day that is full.
-- **Commit:** `scheduling: work out the free times`
-
 ### booking-form: from a service to an appointment
 
-- **Tier** large, or medium with a review by large. **Risk** high: the first form that takes personal data from the public. **After** `slots`.
+- **Tier** large, or medium with a review by large. **Risk** high: the first form that takes personal data from the public. 
 - **Asked:** "Works without login (barbershop style)."
 - **Design:**
   - `routes/booking.php`, required from `routes/web.php` with the same language prefix as the site but with a session, names `booking.`: `GET book` (services), `GET book/{service}` (times), `GET book/{service}/details?start=…`, `POST book/{service}`, `GET appointments/{appointment}` (confirmation; signed).
