@@ -3,7 +3,7 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { google } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -11,8 +11,10 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
+            // Fetched while building and served by ourselves: a visitor never asks Google.
+            // Not bunny(): with it a browser loads each weight twice, as woff2 and as woff.
             fonts: [
-                bunny('Inter', {
+                google('Inter', {
                     weights: [400, 500, 600, 900],
                 }),
             ],
