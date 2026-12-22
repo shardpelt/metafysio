@@ -1,5 +1,4 @@
-/** Language code => text. A language without a text is missing. */
-export type TranslatedText = Record<string, string | undefined>;
+import type { TranslatedText } from './content';
 
 export type Service = {
     id: string;

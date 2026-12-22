@@ -5,7 +5,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
-- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, and services as the first full slice. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, services as the first full slice, and the texts of the site. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Live:** nothing. There is no real data anywhere.
 
 ## Waiting on the owner
@@ -20,13 +20,14 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 The first ready cards, in this order. They don't depend on the answers above.
 
-1. `texts`, `home`, `specialties`: [design/site.md](design/site.md#cards)
+1. `home`, `specialties`: [design/site.md](design/site.md#cards)
 2. `hours`, `records-key`, `appointments`, `slots`, `booking-form`: [design/booking.md](design/booking.md#cards)
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **Texts.** The practice rewrites the headline and introduction itself, per language; an emptied field gets our text back.
 - 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.
 - 2026-12-22: **The base.** Laravel 13 with Inertia and Vue, cleaned up; site, practice and login; services from the database to the screen; tests that hold the rules; one script that readies a cloud session; checks on every push.
 - 2026-12-22: **The documents.** Everything known about the practice, the law, AZV, the design and the plan, so that no other source is needed.

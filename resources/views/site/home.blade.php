@@ -1,18 +1,17 @@
-{{-- Placeholder texts from the first mockup (docs/design/site.md); the practice will write its own. --}}
 <x-site.layout
     :title="config('app.name').' · '.__('Physiotherapy in Aruba')"
-    :description="__('Mind, spine and movement, treated as one system. Modern physiotherapy in Aruba.')"
+    :description="$texts['home.introduction']"
 >
     <div class="mx-auto max-w-5xl px-5">
         <section class="grid items-center gap-10 py-12 md:grid-cols-[3fr_2fr] md:py-20">
             <div>
                 <p class="text-xs font-semibold tracking-widest text-muted-foreground uppercase">{{ __('Physiotherapy in Aruba') }}</p>
                 <h1 class="mt-5 text-[clamp(2.9rem,13vw,5.25rem)] leading-[.95] font-black tracking-tighter uppercase">
-                    {{ __('Move beyond') }}
-                    <span class="block w-fit bg-linear-to-r from-teal-strong to-mint-strong bg-clip-text text-transparent">{{ __('pain.') }}</span>
+                    {{ $texts['home.headline'] }}
+                    <span class="block w-fit bg-linear-to-r from-teal-strong to-mint-strong bg-clip-text text-transparent">{{ $texts['home.headline_end'] }}</span>
                 </h1>
                 <p class="mt-5 max-w-[36ch] text-lg text-muted-foreground">
-                    {{ __('Mind, spine and movement, treated as one system. Modern physiotherapy in Aruba.') }}
+                    {{ $texts['home.introduction'] }}
                 </p>
             </div>
             <img src="/mark.svg" alt="" width="300" height="300" class="mx-auto w-3/4 max-w-xs">

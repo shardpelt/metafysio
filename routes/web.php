@@ -3,6 +3,7 @@
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireSecondFactor;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ShareTexts;
 use App\Support\Languages;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ Route::withoutMiddleware([
 
     Route::prefix('{locale}')
         ->whereIn('locale', Languages::codes())
-        ->middleware(SetLocale::class)
+        ->middleware([SetLocale::class, ShareTexts::class])
         ->name('site.')
         ->group(__DIR__.'/site.php');
 });

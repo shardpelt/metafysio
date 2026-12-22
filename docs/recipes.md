@@ -17,6 +17,12 @@ Copy services. The files are listed in [codestyle.md](codestyle.md#2-the-example
 2. Its texts in `__('…')`, and their translations in `lang/nl.json`. `tests/Guards/TranslationsTest.php` names the ones you forgot.
 3. A test in `tests/Feature/Site/`. The rules for its content are in [design/site.md](design/site.md#rules-for-every-public-page).
 
+## Add a text the practice can edit
+
+1. A line in `config/texts.php`, in its group: name, label, maximum length, our English text. `'multiline' => true` for more than one line. A new group gets its own screen by itself.
+2. On the page: `{{ $texts['group.name'] }}`.
+3. Its translation in `lang/nl.json`, unless our text is empty.
+
 ## Add a language
 
 1. A line in `config/practice.php`, for example `'pap' => 'Papiamento'`. The code is the one browsers use: `pap` for Papiamento, `es` for Spanish.

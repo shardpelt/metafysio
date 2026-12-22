@@ -18,7 +18,7 @@ flowchart LR
     public -.->|queue in Redis| mail[Emails]
 ```
 
-Built today: the home page of the site, the practice's login with a second factor, its page for today, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
+Built today: the home page of the site, the practice's login with a second factor, its page for today, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
 
 ## Surfaces
 
@@ -28,7 +28,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home |
 | **Booking** | everyone | `/{locale}/book/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Designed: [design/booking.md](design/booking.md) |
-| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, services |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, services, texts |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
@@ -43,7 +43,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 
 | Area | Holds | State |
 |---|---|---|
-| **Content** | specialties, the practice's own texts and details | Designed, M1 |
+| **Content** | the practice's own texts, specialties | Built: texts |
 | **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
@@ -75,13 +75,14 @@ Changing a service, as built:
 5. The page `resources/js/pages/practice/services/Edit.vue` posts with Inertia's `<Form>` and the typed route functions that Wayfinder generates.
 6. `App\Http\Controllers\Site\HomeController` reads the same model for `resources/views/site/home.blade.php`.
 
-When a step does more than save one model (two models, a transaction, an email, an audit line, a rule of the practice), it moves out of the controller into an **action**: `App\Actions\<Area>\<VerbNoun>` with one public method `handle()`. There are none yet; booking brings the first.
+When a step does more than save one model (two models, a transaction, an email, an audit line, a rule of the practice), it moves out of the controller into an **action**: `App\Actions\<Area>\<VerbNoun>` with one public method `handle()`. The first is `App\Actions\Content\SaveTexts`.
 
 ## Texts and languages
 
 - `config/practice.php` lists the site's languages. The first is the main one: every text must have it, and it is shown where a translation is missing.
 - **Texts of the code** (labels, buttons) are English in `__('…')` and translated in `lang/<code>.json`. A test finds a text without a translation, and a translation without a text.
 - **Texts of the practice** (a service's name) are `App\Support\TranslatedText`: one `jsonb` column with a text per language. Printed, it is the visitor's language. As an array it is all of them, which `TranslatedInput.vue` edits.
+- **Loose texts of the site** (the headline, the address) have our own version in `config/texts.php`, and the practice's in the table `texts`. `App\Http\Middleware\ShareTexts` gives them to every public page as `$texts['group.name']` ([design/site.md](design/site.md#texts-the-practice-edits)).
 - `App\Http\Middleware\SetLocale` sets the language from the address, also for numbers and for links on the page.
 - The practice side is in English until the practitioner says otherwise (question P17 in [QUESTIONS.md](QUESTIONS.md)).
 
@@ -103,13 +104,12 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, `texts` (only what the practice changed, by key), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
 Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
 
 | Table | Comes in | Holds | Rules |
 |---|---|---|---|
-| `texts` | M1 | The practice's version of a text on the site, by key | Without a row the default from the code shows ([design/site.md](design/site.md#texts-the-practice-edits)) |
 | `specialties` | M1 | Name, summary, text, address (slug), the service its Book button opens, order | Unpublished until the practice publishes it |
 | `opening_hours` | M2 | Weekday, from, until | Several per day make a break; no overlap in a day |
 | `time_off` | M2 | From, until, a note for staff | |

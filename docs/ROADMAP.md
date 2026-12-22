@@ -21,11 +21,10 @@ The mockup made real, in every language, with a page for each ad. Call and Whats
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `texts` | The practice edits the texts of the site | M | medium | ready | |
-| `home` | The whole home page, with the bar at the bottom of a phone | M | medium | ready | After `texts`. The words are stand-ins until P7 |
+| `home` | The whole home page, with the bar at the bottom of a phone | M | medium | ready | The words are stand-ins until P7 |
 | `specialties` | A page for each specialty, for ads to link to | M | medium | ready | After `home` |
-| `legal-pages` | Privacy, grievance procedure, rules for cancelling | S | medium | waits | L5, P6. Texts through `texts` |
-| `sharing` | A picture and texts for when a link is shared; a site map; the data search engines use for a local business | S | medium | brief | Which picture; address and hours come from `texts`. The structured data is a `<script>` of plain data, so the test for scripts gets one exception |
+| `legal-pages` | Privacy, grievance procedure, rules for cancelling | S | medium | waits | L5, P6. The practice edits them on Texts |
+| `sharing` | A picture and texts for when a link is shared; a site map; the data search engines use for a local business | S | medium | brief | Which picture; address and hours come from the practice's texts. The structured data is a `<script>` of plain data, so the test for scripts gets one exception |
 | `error-pages` | Our own page when something isn't there or goes wrong, with a way back and the phone number | S | medium | brief | Ads outlive the pages they point to. In the visitor's language when the address has one. Also what staff see when a request fails, which Inertia now shows in a frame |
 | `languages` | Papiamento, Spanish | S | small | waits | P3 |
 | `logo` | The final logo, and the practice can replace it itself | S | medium | waits | P16. No SVG upload, because an SVG can carry a script |

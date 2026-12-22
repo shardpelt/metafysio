@@ -84,34 +84,22 @@ For whoever finishes it (P16):
 
 ## Texts the practice edits
 
-The practitioner changes the site's texts without us. Lists (services, specialties) have their own screens. For the loose texts, the headline, the introduction, the address:
+The practitioner changes the site's texts without us. Lists (services, specialties) have their own screens. The loose texts, such as the headline, are on **Texts** in the practice side:
 
-- `config/texts.php` lists them, in groups: per text a label for the edit screen, a maximum length, and a default in each language.
-- The table `texts` holds only what the practice changed. Empty a field and the default is back. So a new text needs no migration, and a better default reaches the site by itself unless the practice wrote its own.
-- A page shows one with `{{ Text::of('home.headline') }}`, which is the visitor's language, or the main one.
+- `config/texts.php` lists them in groups, one screen per group: a label, a maximum length, and our own version in English. Its translations are in `lang/`, with all other texts of the code.
+- The table `texts` holds only what the practice changed, per language. An emptied field gets ours back. So a new text needs no migration, and an improvement of ours reaches the site by itself where the practice wrote nothing.
+- A public page has all of them as `$texts['home.headline']`, printed in the visitor's language. A test finds a text that no page shows, and one that a page shows but doesn't exist.
 - Labels and buttons ("Book", "min") are not in it. They belong to the code and stay in `__('…')`.
+
+How to add one: [recipes.md](../recipes.md#add-a-text-the-practice-can-edit).
 
 ## Cards
 
 What the parts of a card mean, and the checks and stop rules that hold for every card, is in [the brief skill](../../.claude/skills/brief/SKILL.md). A finished card is deleted here.
 
-### texts: texts the practice edits
-
-- **Tier** medium. **Risk** low.
-- **Asked:** the practitioner "edits logo, texts, services and prices himself".
-- **Read first:** "Texts the practice edits" above; the Service slice ([codestyle.md](../codestyle.md#2-the-example-to-copy)); `app/Support/TranslatedText.php`.
-- **Design:**
-  - Table `texts`: `key` (string, primary), `value` (`jsonb`), `timestampsTz`. Model `App\Models\Content\Text`, with `value` cast to `TranslatedText`.
-  - `Text::of(string $key): TranslatedText`: the default from `config/texts.php`, with the practice's languages over it. All rows are read once per request (`once()`). A key that isn't in the config is an error.
-  - `config/texts.php`: group => key => `label`, `max`, `multiline`, `default` (per language). Start with group `home`: the headline's two halves and the introduction that `home.blade.php` has now, moved out of `lang/nl.json`.
-  - Practice: `practice/texts` lists the groups, `practice/texts/{group}` edits one. `App\Http\Controllers\Practice\TextController` (`index`, `edit`, `update`), `TextRequest` with rules from the config, the action `App\Actions\Content\SaveTexts` (one transaction; a value equal to its default removes the row). Pages `practice/texts/Index.vue` and `Edit.vue` with `TranslatedInput`. A link in `AppSidebar.vue`.
-- **Tests:** saved texts show on the site; an emptied one falls back; an unknown group is not found. A guard in `tests/Guards/TranslationsTest.php`: every `Text::of('…')` in the views is in the config and the other way round, and every default has every language.
-- **Docs:** move the section above to "as built"; `texts` from designed to built in [ARCHITECTURE.md](../ARCHITECTURE.md#data-model); a recipe "Add a text the practice can edit".
-- **Commit:** `content: the practice edits the texts of the site`
-
 ### home: the whole home page
 
-- **Tier** medium. **Risk** low. **After** `texts`.
+- **Tier** medium. **Risk** low.
 - **Asked:** "landing page that shows off the clinic, what he does and offers"; "the site should really be built around booking".
 - **Read first:** the mockup in a browser, at the width of a phone and of a computer; "Pages" and "Rules for every public page" above.
 - **Design:**

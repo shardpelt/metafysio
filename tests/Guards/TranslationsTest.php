@@ -1,25 +1,39 @@
 <?php
 
 use App\Support\Languages;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 
-/** @return list<string> every text a public page passes to __() */
-function textsOfTheSite(): array
+/** @return Collection<int, string> everything in the public pages that the pattern catches */
+function findInSite(string $pattern): Collection
 {
     return collect([...File::allFiles(resource_path('views/site')), ...File::allFiles(resource_path('views/components/site'))])
-        ->flatMap(function (SplFileInfo $file) {
-            preg_match_all("/__\(\s*'((?:[^'\\\\]|\\\\.)*)'/", File::get($file->getPathname()), $found);
+        ->flatMap(function (SplFileInfo $file) use ($pattern) {
+            preg_match_all($pattern, File::get($file->getPathname()), $found);
 
-            return array_map(stripslashes(...), $found[1]);
+            return $found[1];
         })
-        ->unique()->sort()->values()->all();
+        ->unique()->sort()->values();
 }
 
 test('every text of the site is translated, and no translation is left over', function () {
+    $texts = findInSite("/__\(\s*'((?:[^'\\\\]|\\\\.)*)'/")
+        ->map(stripslashes(...))
+        ->concat(collect(config('texts'))->flatten(1)->pluck('default')->filter())
+        ->unique()->sort()->values()->all();
+
     foreach (array_diff(Languages::codes(), [Languages::main()]) as $locale) {
         $translated = array_keys(File::json(lang_path("{$locale}.json")));
         sort($translated);
 
-        expect($translated)->toBe(textsOfTheSite(), $locale);
+        expect($translated)->toBe($texts, $locale);
     }
+});
+
+test('every text the practice can edit is on a page, and the other way round', function () {
+    $editable = collect(config('texts'))
+        ->flatMap(fn (array $texts, string $group) => array_map(fn (string $name) => "{$group}.{$name}", array_keys($texts)))
+        ->sort()->values()->all();
+
+    expect(findInSite("/\\\$texts\['([^']+)'\]/")->all())->toBe($editable);
 });
