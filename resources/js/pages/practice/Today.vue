@@ -3,8 +3,9 @@ import { Head, Link } from '@inertiajs/vue3';
 import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { today } from '@/routes/practice';
-import { show } from '@/routes/practice/appointments';
+import { create, show } from '@/routes/practice/appointments';
 import type { CalendarAppointment } from '@/types';
 
 defineOptions({
@@ -60,12 +61,17 @@ defineProps<{
             </AlertDescription>
         </Alert>
 
-        <Heading
-            :title="date"
-            :description="
-                appointments.length ? undefined : 'No appointments today.'
-            "
-        />
+        <div class="flex items-start justify-between gap-4">
+            <Heading
+                :title="date"
+                :description="
+                    appointments.length ? undefined : 'No appointments today.'
+                "
+            />
+            <Button as-child size="lg">
+                <Link :href="create()">New appointment</Link>
+            </Button>
+        </div>
 
         <ul
             v-if="appointments.length"

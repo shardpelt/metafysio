@@ -39,8 +39,8 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 ## For the practice
 
 - **Calendar** (built): a day and a week, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, later with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes today.
-- **Appointments by phone:** staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. Email and date of birth may be missing.
-- **The next visit:** from an appointment, make another one for the same person, with the details filled in. Patients come back weekly, so this is the button used most.
+- **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. Email and date of birth may be missing.
+- **The next visit** (built): from an appointment, make another one for the same person, with the details filled in, a week later at the same time. Patients come back weekly, so this is the button used most.
 - **Move, cancel, attended, missed** (built). Staff move it to any time; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
 - **Time off** over existing appointments is allowed. It shows which ones are in the way, to move or cancel them one by one.
 - **Per campaign:** how many appointments came, how many were attended.
@@ -137,15 +137,3 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 ## Cards
 
 Ready to build, in this order. The other rows of [ROADMAP.md](../ROADMAP.md) under M2 need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.
-
-### by-phone: staff make an appointment
-
-- **Tier** medium. **Risk** low. **After** calendar.
-- **Asked:** appointments by phone; from an appointment, the next one for the same person.
-- **Design:**
-  - `/practice/appointments/create`, a button on the calendar and Today: service (also a hidden one), day, time, name, phone; not required are email, date of birth, and a guardian's name and phone. The language of the emails. Any time; only an overlap is refused.
-  - `?from={appointment}` fills in everything, a week later at the same time. The address holds only the id. The button on the appointment is "Next visit".
-  - Saved by `BookAppointment`, so the emails go out.
-- **Tests:** at night and at short notice is fine; an overlap isn't, and what was typed stays; the next visit; without email.
-- **Done when:** a weekly patient gets the next visit in three taps.
-- **Commit:** `practice: make an appointment by phone, and the next visit`

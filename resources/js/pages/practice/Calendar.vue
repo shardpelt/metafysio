@@ -5,7 +5,7 @@ import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { calendar } from '@/routes/practice';
-import { show } from '@/routes/practice/appointments';
+import { create, show } from '@/routes/practice/appointments';
 import type { AppointmentStatus, CalendarDay, Stretch } from '@/types';
 
 defineOptions({
@@ -71,7 +71,12 @@ function place(stretch: Stretch) {
     <Head title="Calendar" />
 
     <div class="px-4 py-6">
-        <Heading :title="title" />
+        <div class="flex items-start justify-between gap-4">
+            <Heading :title="title" />
+            <Button as-child size="lg">
+                <Link :href="create()">New appointment</Link>
+            </Button>
+        </div>
 
         <div class="mb-4 flex flex-wrap items-center gap-2">
             <Button as-child variant="outline" size="icon-lg">

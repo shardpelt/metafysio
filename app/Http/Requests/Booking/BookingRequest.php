@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class BookingRequest extends FormRequest
 {
-    private const string PHONE = 'regex:/^[\d +().-]{7,30}$/';
+    public const string PHONE = 'regex:/^[\d +().-]{7,30}$/';
 
     /**
      * Get the validation rules that apply to the request.

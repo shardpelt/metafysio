@@ -44,7 +44,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | Area | Holds | State |
 |---|---|---|
 | **Content** | the practice's own texts, specialties | Built |
-| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, free times, appointments made by visitors, the emails about them, the practice's calendar |
+| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, free times, appointments made by visitors and by staff, the emails about them, the practice's calendar |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
 | **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |

@@ -100,3 +100,55 @@ test('only one that is booked can be moved', function () {
     $this->get(route('practice.appointments.edit', $appointment))->assertRedirect(route('practice.appointments.show', $appointment));
     $this->put(route('practice.appointments.update', $appointment), ['date' => '2027-01-12', 'time' => '09:00'])->assertConflict();
 });
+
+/** @return array<string, string|null> what staff type during a call */
+function call(array $changes = []): array
+{
+    return [
+        'service_id' => test()->service->id, 'date' => '2027-01-04', 'time' => '20:05', 'name' => 'Example Caller', 'phone' => '560 1234',
+        'email' => '', 'locale' => 'pap', 'date_of_birth' => '', 'guardian_name' => '', 'guardian_phone' => '', ...$changes,
+    ];
+}
+
+test('staff make an appointment by phone, tonight and without an email address', function () {
+    $this->post(route('practice.appointments.store'), call())->assertRedirect(route('practice.appointments.show', Appointment::sole()));
+
+    expect(Appointment::sole())
+        ->starts_at->toEqual(PracticeClock::utc('2027-01-04 20:05'))
+        ->name->toBe('Example Caller')->email->toBeNull()->date_of_birth->toBeNull()
+        ->price->toBe('120.00')->status->toBe(AppointmentStatus::Booked);
+    Mail::assertNotQueued(AppointmentMail::class);
+});
+
+test('with an email address the confirmation goes out, in their language', function () {
+    $this->post(route('practice.appointments.store'), call(['email' => 'caller@example.com']));
+
+    Mail::assertQueued(fn (AppointmentMail $mail) => $mail->locale === 'pap');
+});
+
+test('a mistake in the call is refused', function (array $change, string $field) {
+    appointmentAt('2027-01-11 09:00');
+
+    $this->post(route('practice.appointments.store'), call($change))->assertSessionHasErrors($field);
+
+    expect(Appointment::count())->toBe(1);
+})->with([
+    'another appointment is in the way' => [['date' => '2027-01-11', 'time' => '09:30'], 'time'],
+    'no phone number' => [['phone' => ''], 'phone'],
+    'half an email address' => [['email' => 'caller@'], 'email'],
+    'born tomorrow' => [['date_of_birth' => '2027-01-05'], 'date_of_birth'],
+    'a language we do not have' => [['locale' => 'fr'], 'locale'],
+    'a service that is gone' => [['service_id' => '01a2a09f-fea7-74d4-be00-000000000000'], 'service_id'],
+]);
+
+test('the next visit is a week later at the same time, for the same person', function () {
+    $this->get(route('practice.appointments.create'))->assertOk()->assertInertia(fn (Assert $page) => $page->where('proposal', null)->has('services', 1));
+
+    $appointment = appointmentAt('2027-01-04 09:00', ['name' => 'Example Person', 'phone' => '560 1234', 'date_of_birth' => '1990-05-14', 'locale' => 'nl']);
+
+    $this->get(route('practice.appointments.create', ['from' => $appointment->id]))->assertInertia(fn (Assert $page) => $page->where('proposal', [
+        'service_id' => $this->service->id, 'date' => '2027-01-11', 'time' => '09:00',
+        'name' => 'Example Person', 'phone' => '560 1234', 'email' => 'booker@example.com', 'locale' => 'nl', 'date_of_birth' => '1990-05-14',
+        'guardian_name' => null, 'guardian_phone' => null,
+    ]));
+});

@@ -13,7 +13,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { calendar } from '@/routes/practice';
-import { edit } from '@/routes/practice/appointments';
+import { create, edit } from '@/routes/practice/appointments';
 import { update } from '@/routes/practice/appointments/status';
 import type { AppointmentStatus } from '@/types';
 
@@ -119,6 +119,11 @@ const labels = {
                     >
                 </Form>
             </template>
+            <Button as-child size="lg" variant="outline">
+                <Link :href="create({ query: { from: appointment.id } })"
+                    >Next visit</Link
+                >
+            </Button>
             <Button
                 v-if="appointment.status === 'booked'"
                 as-child

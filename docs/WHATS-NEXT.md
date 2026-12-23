@@ -21,12 +21,14 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 None of these depends on the answers above. In this order:
 
-1. `by-phone`: its card is in [design/booking.md](design/booking.md#cards). With this one, booking works for the practice too.
+1. `in-the-way` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+2. `reminders`, the same way.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Appointments by phone.** Staff make one at any time, and the next visit of someone with everything filled in.
 - 2026-12-23: **The calendar.** A day and a week for the practice, a list of who comes today, and an appointment's page to move it, cancel it or say whether someone came.
 - 2026-12-23: **Emails.** The booker and the practice get one about a booking, a move and a cancellation, with a file for the calendar. Today shows whom to call when one doesn't arrive.
 - 2026-12-23: **Papiamento**, in the spelling of Aruba, on the site and in booking. A draft until the owner has read it.
@@ -36,4 +38,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-22: **Appointments and free times.** PostgreSQL itself refuses two that overlap; what is free follows from the opening hours, time off and appointments. On the way: an error no longer quotes the row that the database refused, which would have put a person in the log.
 - 2026-12-22: **A key of its own for health data.** `RECORDS_KEY` in `.env`; an `.env` made before today needs one (`php artisan key:generate --show`).
 - 2026-12-22: **Opening hours and time off.** One screen for the week and the days that nobody can book. The site shows the same hours.
-- 2026-12-22: **Specialties.** A page for each thing the practice treats, with the price of a first visit and Book in the first view on a phone. Made for ads to link to; the practice writes them and copies the address.

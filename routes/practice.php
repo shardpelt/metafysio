@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', TodayController::class)->name('today');
 
 Route::get('calendar', CalendarController::class)->name('calendar');
-Route::resource('appointments', AppointmentController::class)->only(['show', 'edit', 'update']);
+Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
 Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
 
 Route::singleton('hours', OpeningHoursController::class)->only(['edit', 'update']);
