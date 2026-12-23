@@ -17,6 +17,8 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    /** Instead of going to the page that the server names. */
+    onSuccess?: () => void;
 };
 
 const props = defineProps<Props>();
@@ -31,7 +33,11 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
           }
         : {}),
     onSuccess: (response) => {
-        router.visit(response.redirect ?? today());
+        if (props.onSuccess) {
+            props.onSuccess();
+        } else {
+            router.visit(response.redirect ?? today());
+        }
     },
 });
 </script>

@@ -41,6 +41,7 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 | P18 | What do you use now for appointments and notes? Does anything have to move over? What do other practices on Aruba use? | A move is work of its own | Start empty |
 | P19 | Do you visit patients at home? | Travel time changes the free times | No |
 | P20 | When does the practice open? | Sets the pace | |
+| P21 | After how many minutes without a touch should the tablet lock? | Short is safer, long is easier during a treatment | Ten |
 
 ## AZV
 

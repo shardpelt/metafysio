@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'locales' => config('practice.locales'),
+            'lockMinutes' => config('practice.lock_minutes'),
             'auth' => [
                 'user' => $request->user(),
                 'can' => Arr::mapWithKeys(['patients', 'site', 'staff'], fn (string $gate) => [$gate => Gate::allows($gate)]),

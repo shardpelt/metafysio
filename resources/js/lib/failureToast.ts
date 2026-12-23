@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
+import { lock } from '@/lib/lock';
 
 const messages: Record<number, string> = {
     403: 'This is not for your login.',
@@ -18,6 +19,12 @@ const options = { duration: 10_000 };
  */
 export function initializeFailureToast(): void {
     router.on('httpException', ({ detail: { response } }) => {
+        if (response.status === 423) {
+            lock();
+
+            return false;
+        }
+
         if (import.meta.env.DEV || response.status < 400) {
             return;
         }

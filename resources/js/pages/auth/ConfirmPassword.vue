@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { logout } from '@/routes';
 import { store } from '@/routes/password/confirm';
 import {
     index as confirmOptions,
@@ -16,7 +17,7 @@ defineOptions({
     layout: {
         title: 'Confirm password',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'To be sure that it is you. After that you go on where you were.',
     },
 });
 </script>
@@ -66,4 +67,12 @@ defineOptions({
             </div>
         </div>
     </Form>
+
+    <Link
+        :href="logout()"
+        as="button"
+        class="mt-4 min-h-11 w-full cursor-pointer text-sm underline underline-offset-4"
+    >
+        Not you? Log out
+    </Link>
 </template>

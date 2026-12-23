@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\LockWhenLeftAlone;
 use App\Http\Middleware\RequireSecondFactor;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Collection;
@@ -56,6 +57,14 @@ test('everything of the practice needs a login and a second factor', function ()
     foreach ($practice as $route) {
         expect(hasLogin($route) && in_array(RequireSecondFactor::class, $route->gatherMiddleware()))->toBeTrue($route->uri());
     }
+});
+
+test('everything behind a login locks when the tablet is left alone', function () {
+    $without = allRoutes()->filter(hasLogin(...))
+        ->reject(fn (Route $route) => in_array(LockWhenLeftAlone::class, $route->gatherMiddleware()))
+        ->map(fn (Route $route) => $route->uri());
+
+    expect($without->values()->all())->toBe([]);
 });
 
 test('every page of the practice names a gate, so a new one is not open to every role by accident', function () {

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepCampaign;
+use App\Http\Middleware\LockWhenLeftAlone;
 use App\Http\Middleware\RequireSecondFactor;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ShareTexts;
@@ -37,8 +38,11 @@ Route::prefix('{locale}')
     ->group(__DIR__.'/booking.php');
 
 Route::prefix('practice')
-    ->middleware(['auth', RequireSecondFactor::class])
+    ->middleware(['auth', LockWhenLeftAlone::class, RequireSecondFactor::class])
     ->name('practice.')
     ->group(__DIR__.'/practice.php');
+
+// Someone types a long note: nothing reaches the server, so the page says now and then that they are still there.
+Route::post('still-here', fn () => response()->noContent())->middleware(['auth', LockWhenLeftAlone::class])->name('still-here');
 
 require __DIR__.'/settings.php';

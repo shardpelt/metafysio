@@ -15,6 +15,9 @@ return [
 
     'currency' => 'AWG',
 
+    // After this long without a touch the practice side asks for the password or passkey again.
+    'lock_minutes' => 10,
+
     'booking' => [
         // Closed until everything is there that real appointments need: docs/ROADMAP.md, the gate of M2.
         'open' => (bool) env('BOOKING_OPEN', false),

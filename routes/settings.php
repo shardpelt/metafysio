@@ -2,11 +2,12 @@
 
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Middleware\LockWhenLeftAlone;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 // Outside RequireSecondFactor: this is where the second factor is set up.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', LockWhenLeftAlone::class])->group(function () {
     Route::redirect('settings', '/settings/profile');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');

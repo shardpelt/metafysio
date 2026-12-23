@@ -109,6 +109,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 
   Everyone who treats sees each other's calendar and appointments. Hours and time off are your own; the main practitioner also changes those of the others (the gate `schedule`).
 
+- **A tablet left alone locks.** After ten minutes without a touch (`lock_minutes` in `config/practice.php`) the page is covered by `LockScreen.vue` until the password or passkey is given; what was typed is still there. `App\Http\Middleware\LockWhenLeftAlone` does the same on the server, on every route behind a login (test), and counts from the last request: while someone only types, the page says once a minute that they are there. Inertia encrypts what it keeps in the browser's history, and the key goes when the tablet locks and at the login page, so the back button shows nothing of before; `no-store` keeps the browser from saving pages itself. This needs HTTPS, or `localhost`.
 - **Someone who leaves is switched off,** never removed, because their work points to them. The login isn't found any more, so what they had open stops at the next request, and a new password doesn't help.
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
 - **Defaults are those of the live site,** so forgetting a setting is safe: booking closed, sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
@@ -150,7 +151,6 @@ The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the orde
 - **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts, and so the key of "Security, as built".
 - **Audit log.** Changes are logged by the models themselves, through one trait on every model that holds personal data, so a new action can't forget it (and a bulk `update()` on such a model, which skips it, is not allowed). Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it either.
 - **Reception,** if there ever is one (P13), is a role that opens the calendar and contact details, not the dossier. The dossier then gets a gate of its own.
-- **Lock.** After some minutes without a touch the practice side asks for the passkey or password again, on the server too, without losing what was typed.
 - **Tablet.** A note is saved to the server while typing. Nothing about a patient is kept in the browser's storage. What can be tapped is at least 44 pixels high.
 - **Late notes.** A note has the time of the visit next to the time of writing.
 - **Queued jobs carry ids,** not texts, because the queue is stored and failed jobs are kept.

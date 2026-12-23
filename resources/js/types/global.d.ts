@@ -22,6 +22,7 @@ declare module '@inertiajs/core' {
             /** Language code => its name. The first is the main language. */
             locales: Record<string, string>;
             sidebarOpen: boolean;
+            lockMinutes: number;
             [key: string]: unknown;
         };
     }
