@@ -23,18 +23,19 @@ Groups: **must** is wrong, unsafe or loses something. **Should** will go wrong o
 
 ## Open
 
-Both were reviewed on 23 December 2026, by a chat that didn't fix them.
-
-**A5 waits for the owner:** this was the second round.
+Reviewed on 23 December 2026, by a chat that didn't fix it.
 
 | Id | Group | What still happens | Advice | Fixed so far |
 |---|---|---|---|---|
-| A5 | should | The words, the queue and the encryption are right, and so is the time of one request on a quiet server. Two ways are left to find out who has a login. **With a list as token:** ask for a link for an address, then send `token[]=x` for it to `/reset-password`. An address with a login gives an error page (and an email to the owner), another one the usual message. Two requests are enough. **In time, with a few requests at once:** half a second is only enough while the server has a processor free. Measured with the web server of the demo on two processors, four at once took 0.63 to 0.66 seconds for an address with a login and 0.54 to 0.55 for another, in every round, on `/login` and on `/reset-password`. A longer wait only asks for more requests at once, and `/reset-password` and "Forgot your password?" have no limit. That has another side: each request keeps one of the four places of that server busy for half a second, so eight a second fill the whole site | Refuse a token that is no text, and limit both pages per internet line, as the login is. Accept what is left of the time, and write that under "Looked at": it only tells that an address has a login, and the password, the limits and the second factor still stand in between. Closing that too means comparing a password for every address, also one without a login, on all three pages: more code of our own in the most delicate place | d6089aa |
 | A31 | nice | A login and a passkey are right. But `/practice/episodes/x`, or any other id that is no UUID, still gives an error page and an email to the owner. Of all addresses with an id, tried with 15 ids that can't exist, it is the only one left. The others get the model from Laravel, which checks the id; `EpisodeController::show()` takes the text and asks the database | "Not found" there too, with a line in the same test (`ErrorNoticeTest`) | b6f5dad |
 
 ## To review
 
-Nothing.
+The third round for A5. After the second the owner decided how far it goes: what is left of the time is accepted ("Looked at" below).
+
+| Id | Group | What happened | Fix, and the test that holds it | Commit |
+|---|---|---|---|---|
+| A5 | should | Since d6089aa the words and the time of one request tell nothing. But who asked for a link for an address, and then sent a list as token (`token[]=x`) to `/reset-password`, got an error page when it has a login, and the usual message when not. And that page and "Forgot your password?" had no limit: each request keeps one of the four places of the demo's server busy for half a second, so eight a second filled the whole site | A token that is no text is refused before anyone looks for a login, and both pages take five requests a minute from one internet line (`GuardForgottenPassword`); `PasswordResetTest`, `TakeoverTest` | 9363822 |
 
 ## Done
 
@@ -87,3 +88,4 @@ So the next audit doesn't start over on these.
 - An export whose address got something behind it by hand (`/export?x=1`) still opens from the log (A11). No link of ours makes such an address, and only the main practitioner reads the log, who may open that dossier anyway.
 - The limit for a passkey (A26) counts per passkey and line, so another made-up passkey each time gets around it. There is nothing to guess: a passkey is a key and no password.
 - The test of the home page (A25) weighs the pictures and the icon, not the font, the styles and the text. With everything it is 98 KB now, so a few KB more of those would pass the 100 without a test noticing.
+- With a few requests at once the time still tells who has a login (A5): accepted by the owner on 23 December 2026. On two processors, four at once took 0.63 to 0.66 seconds for an address with a login and 0.54 to 0.55 for another, on `/login` and `/reset-password`. A longer wait only asks for more requests at once. It tells no more than that there is a login; the password, the limits and the second factor still stand in between. Closing it means comparing a password for every address: more code of our own in the most delicate place.
