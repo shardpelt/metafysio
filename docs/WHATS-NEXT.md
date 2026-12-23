@@ -22,8 +22,8 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Review the fixes of the audit,** in a chat that didn't make them: the rows under "To review" in [code-audit.md](code-audit.md#to-review), the way step 4 there says.
-2. **Review everything around booking,** also in a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)). What it has to do is in [design/booking.md](design/booking.md). What it finds goes into the same list.
+1. **Fix what the review of the audit found:** the five rows under "Open" in [code-audit.md](code-audit.md#open), the way step 3 there says. A5 and A13 first: they are about who gets in. Then another chat reviews those fixes (step 4).
+2. **Review everything around booking,** in a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)). What it has to do is in [design/booking.md](design/booking.md). What it finds goes into the same list.
 
 After these two, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -31,6 +31,7 @@ After these two, everything in the roadmap waits for an answer or for the practi
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **The fixes of the audit, reviewed** by a chat that didn't make them. Of 29, 26 are done and three went back to "Open", with two new findings: [code-audit.md](code-audit.md).
 - 2026-12-23: **An audit of all the code,** in slices. 29 findings, all fixed, most with a test: [code-audit.md](code-audit.md). About 300 rules were broken on purpose to see whether a test notices.
 - 2026-12-23: **Every way in, tried.** Every address by every role, by nobody, without the second factor and on a locked tablet; and what an attacker would try on the login, the lock, the links and the forms. Settings, logins and erasing a dossier now ask for the password again after five minutes.
 - 2026-12-23: **Your visits.** Whoever booked before asks for a link by email and sees all their visits: move, cancel, book again. No password.
@@ -40,4 +41,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Episodes.** A course of treatment for one complaint, chosen from the practice's own list by region and a few letters. It has its visits, counted against what an insurer approved, and the next visit stays in it.
 - 2026-12-23: **Questionnaires.** The practice makes them and chooses one per service. The booker gets it with the confirmation and fills it in once; staff read it with the appointment. Questions can offer answers and follow one up, also on the booking form.
 - 2026-12-23: **Patients.** Staff link an appointment to a patient, new or existing, with likely ones suggested. A list with search, and a page per patient with every visit. It follows our advice for O3.
-- 2026-12-23: **Sharing and finding.** A shared link shows the logo with the title and text of its page. Search engines get a site map, and the practice's address and hours as data.
