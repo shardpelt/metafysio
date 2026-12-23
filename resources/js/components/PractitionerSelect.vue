@@ -26,6 +26,15 @@ defineProps<{
             required
             class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
         >
+            <!-- Whoever had the appointment may have left: then someone chooses, instead of the first in the list. -->
+            <option
+                v-if="!practitioners.some(({ id }) => id === chosen)"
+                value=""
+                selected
+                disabled
+            >
+                Choose who
+            </option>
             <option
                 v-for="{ id, name } in practitioners"
                 :key="id"
