@@ -27,8 +27,9 @@ class SaveAppointment
     public function handle(Appointment $appointment, AppointmentChange $change): Appointment
     {
         try {
-            // In a transaction of its own, so that a refusal leaves one around it usable.
-            DB::transaction(fn () => $appointment->save());
+            // In a transaction of its own, so that a refusal leaves one around it usable. More than once, because two at
+            // the same moment can wait for each other: PostgreSQL then stops one, whose next try finds the time taken.
+            DB::transaction(fn () => $appointment->save(), attempts: 3);
         } catch (QueryException $e) {
             $appointment->discardChanges();
 

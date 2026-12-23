@@ -78,7 +78,7 @@ ALTER TABLE appointments ADD CONSTRAINT appointments_do_not_overlap
 EXCLUDE USING gist (practitioner_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled');
 ```
 
-Two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "That time is no longer free" above the hours that are left, and what was typed is still there. Tried with six requests at the same moment: one appointment, five who choose again.
+Two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. Two at the very same moment can also wait for each other; PostgreSQL then stops one with `40P01`, and `SaveAppointment` tries that one again, which gives `23P01`. The booker then reads "That time is no longer free" above the hours that are left, and what was typed is still there. Tried with two and with eight requests at the same moment, 95 times: always one appointment, and the others choose again.
 
 No time is held while someone fills in the form. If that turns out to disappoint people, hold it for ten minutes then.
 
