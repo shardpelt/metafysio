@@ -79,6 +79,7 @@ class AppointmentController extends Controller
                 'email' => $appointment->email,
                 'guardian_name' => $appointment->guardian_name,
                 'guardian_phone' => $appointment->guardian_phone,
+                'answers' => $appointment->answers ?? [],
             ],
             'next' => array_column($appointment->nextStatuses(), 'value'),
         ]);

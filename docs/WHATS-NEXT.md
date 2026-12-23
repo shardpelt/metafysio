@@ -22,14 +22,14 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 None of these depends on the answers above. In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `booking-questions`: the practice decides what the form asks, per service.
-2. `sharing`: a picture and texts for when a link is shared.
-3. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. `sharing`: a picture and texts for when a link is shared.
+2. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **The practice's own questions.** Per service, at most five, on the booking form. The answers are encrypted and stand on the page of the appointment.
 - 2026-12-23: **Errors and updates.** The owner gets an email when something breaks, without anyone's data in it. GitHub proposes updates every month, and warns about unsafe packages every week.
 - 2026-12-23: **The audit log.** Who opened a page about people and who changed something, for the main practitioner to read; never what was in it.
 - 2026-12-23: **The lock.** Ten minutes without a touch, and the practice side asks for the password or passkey. What was typed stays; after logging out the back button shows nothing.
@@ -39,4 +39,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Roles and staff.** The main practitioner adds people, says what they may open, and switches off who leaves. Only he and the owner change the site; the owner sees nothing about patients.
 - 2026-12-23: **A demo to show around.** One command puts it on a small server, with made-up people and a password in front; every night it starts afresh.
 - 2026-12-23: **Messages.** A contact form, kept on the practice side; the email says only that there is one. Closed as long as booking is.
-- 2026-12-23: **Campaigns.** The link in an ad can carry a code, and the practice sees how many appointments each code brought. No cookie, nobody followed.

@@ -35,7 +35,6 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |
 | `clear-bookings` | Remove bookings that never led to a visit | S | medium | waits | L3 |
 
 **Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)). Booking stays closed until everything here is done; then the owner opens it with `BOOKING_OPEN=true` in the `.env` of the live site.

@@ -19,7 +19,7 @@ class BookAppointment
     public function __construct(private readonly SaveAppointment $save) {}
 
     /**
-     * @param  array<string, string|null>  $details  who comes, how to reach the booker, the language, and the ad that brought them
+     * @param  array<string, mixed>  $details  who comes, how to reach the booker, the answers, the language, and the ad that brought them
      *
      * @throws TimeTaken
      */

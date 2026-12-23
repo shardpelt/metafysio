@@ -60,3 +60,20 @@ test('a mistake is refused', function (array $change, string $field) {
     'nobody who does it' => [['practitioners' => []], 'practitioners'],
     'someone who does not work here' => [['practitioners' => [0]], 'practitioners.0'],
 ]);
+
+test('a service has questions of its own, and none when all are taken away', function () {
+    $service = Service::factory()->create();
+    $values = ['name' => ['en' => 'First visit'], 'minutes' => 45, 'practitioners' => [practitioner()->id]];
+    $question = ['text' => ['en' => 'What can we help you with?'], 'kind' => 'text'];
+    // What a browser sends for a ticked box.
+    $required = [...$question, 'required' => 'on'];
+
+    $this->put(route('practice.services.update', $service), [...$values, 'questions' => [$question, $required]])->assertSessionHasNoErrors();
+    expect($service->fresh()->questions->toJson())->toBe('[{"text":{"en":"What can we help you with?"},"kind":"text","required":false},{"text":{"en":"What can we help you with?"},"kind":"text","required":true}]');
+
+    $this->put(route('practice.services.update', $service), [...$values, 'questions' => array_fill(0, 6, $question)])->assertSessionHasErrors('questions');
+    $this->put(route('practice.services.update', $service), [...$values, 'questions' => [['text' => ['nl' => 'Alleen Nederlands'], 'kind' => 'text']]])->assertSessionHasErrors('questions.0.text.en');
+
+    $this->put(route('practice.services.update', $service), $values)->assertSessionHasNoErrors();
+    expect($service->fresh()->questions)->toBeEmpty();
+});

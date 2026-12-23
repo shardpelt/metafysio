@@ -59,6 +59,10 @@ class DatabaseSeeder extends Seeder
                 ],
                 'minutes' => 45,
                 'price' => 120,
+                'questions' => [
+                    ['text' => ['en' => 'What can we help you with?', 'nl' => 'Waarmee kunnen we je helpen?', 'pap' => 'Con nos por yuda bo?'], 'kind' => 'text'],
+                    ['text' => ['en' => 'Did a doctor send you?', 'nl' => 'Heeft een arts je gestuurd?', 'pap' => 'Un dokter a manda bo?'], 'kind' => 'yes_no', 'required' => true],
+                ],
             ],
             [
                 'name' => ['en' => 'Follow-up treatment', 'nl' => 'Vervolgbehandeling', 'pap' => 'Siguiente tratamento'],

@@ -2,23 +2,25 @@
 @props(['name', 'label', 'hint' => null])
 
 @php
+    // "answers[x]" in the form is "answers.x" for the server.
+    $key = str_replace(['[', ']'], ['.', ''], $name);
     $field = $attributes->merge([
-        'id' => $name,
+        'id' => $key,
         'name' => $name,
-        'aria-invalid' => $errors->has($name) ? 'true' : null,
-        'aria-describedby' => implode(' ', array_filter([$hint ? "{$name}-hint" : null, $errors->has($name) ? "{$name}-error" : null])) ?: null,
+        'aria-invalid' => $errors->has($key) ? 'true' : null,
+        'aria-describedby' => implode(' ', array_filter([$hint ? "{$key}-hint" : null, $errors->has($key) ? "{$key}-error" : null])) ?: null,
     ])->class('mt-1 block min-h-12 w-full rounded-xl border border-muted-foreground bg-card px-4 text-base aria-invalid:border-2 aria-invalid:border-destructive');
 @endphp
 
 <div>
-    <label for="{{ $name }}" class="font-semibold">{{ $label }}</label>
+    <label for="{{ $key }}" class="font-semibold">{{ $label }}</label>
     @if ($hint)
-        <p id="{{ $name }}-hint" class="text-muted-foreground">{{ $hint }}</p>
+        <p id="{{ $key }}-hint" class="text-muted-foreground">{{ $hint }}</p>
     @endif
-    @if ($attributes->has('rows'))
-        <textarea {{ $field->class('py-3') }}>{{ old($name) }}</textarea>
+    @if ($attributes->get('rows'))
+        <textarea {{ $field->class('py-3') }}>{{ old($key) }}</textarea>
     @else
-        <input value="{{ old($name) }}" {{ $field->merge(['type' => 'text']) }}>
+        <input value="{{ old($key) }}" {{ $field->merge(['type' => 'text']) }}>
     @endif
-    <x-site.error :$name />
+    <x-site.error :name="$key" />
 </div>

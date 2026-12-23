@@ -3,16 +3,19 @@
 namespace App\Models\Scheduling;
 
 use App\Models\User;
+use App\Support\BookingQuestion;
 use App\Support\TranslatedText;
 use Database\Factories\Scheduling\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * What a visitor can book: a first visit, a follow-up, a shockwave session.
@@ -23,14 +26,17 @@ use Illuminate\Support\Carbon;
  * @property int $minutes
  * @property string|null $price in the practice's currency; empty means the price is not shown
  * @property bool $is_published
+ * @property Collection<int, BookingQuestion> $questions on its booking form
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'description', 'minutes', 'price', 'is_published'])]
+#[Fillable(['name', 'description', 'minutes', 'price', 'is_published', 'questions'])]
 class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
     use HasFactory, HasUuids;
+
+    protected $attributes = ['questions' => '[]'];
 
     /**
      * Get the attributes that should be cast.
@@ -44,6 +50,7 @@ class Service extends Model
             'description' => TranslatedText::class,
             'price' => 'decimal:2',
             'is_published' => 'boolean',
+            'questions' => AsCollection::of(BookingQuestion::class),
         ];
     }
 

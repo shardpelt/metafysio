@@ -78,6 +78,13 @@
             <x-site.field name="phone" :label="__('Phone number')" type="tel" autocomplete="tel" maxlength="30" required />
             <x-site.field name="email" :label="__('Email')" type="email" autocomplete="email" maxlength="200" required />
 
+            @if ($service->questions->isNotEmpty())
+                <h2 class="pt-4 text-2xl font-black tracking-tight">{{ __('About your visit') }}</h2>
+                @foreach ($service->questions as $question)
+                    <x-site.question :$question />
+                @endforeach
+            @endif
+
             <x-site.trap />
 
             <button class="min-h-14 w-full rounded-xl bg-linear-to-r from-teal to-mint px-6 text-lg font-semibold">{{ __('Book this time') }}</button>

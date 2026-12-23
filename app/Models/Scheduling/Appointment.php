@@ -37,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $phone
  * @property string|null $guardian_name for someone under 18
  * @property string|null $guardian_phone
+ * @property list<array{question: string, answer: string}>|null $answers to the practice's questions, each with the words of then
  * @property string $locale the language of the emails
  * @property string|null $campaign the code in the link of the ad that brought the booker
  * @property CarbonImmutable|null $mail_failed_at when we gave up on the latest email to the booker
@@ -46,8 +47,8 @@ use Illuminate\Support\Carbon;
  * @property-read Service $service
  * @property-read User $practitioner
  */
-#[Fillable(['service_id', 'practitioner_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'locale', 'campaign'])]
-#[Hidden(['name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone'])]
+#[Fillable(['service_id', 'practitioner_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers', 'locale', 'campaign'])]
+#[Hidden(['name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers'])]
 class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
@@ -66,6 +67,7 @@ class Appointment extends Model
             'status' => AppointmentStatus::class,
             'price' => 'decimal:2',
             'date_of_birth' => 'immutable_date:Y-m-d',
+            'answers' => 'encrypted:array',
             'mail_failed_at' => 'immutable_datetime',
             'reminded_at' => 'immutable_datetime',
         ];

@@ -38,6 +38,8 @@ const { appointment } = defineProps<{
         email: string | null;
         guardian_name: string | null;
         guardian_phone: string | null;
+        /** To the practice's questions, in the language of the booker. */
+        answers: { question: string; answer: string }[];
     };
     /** What it can become now. */
     next: AppointmentStatus[];
@@ -106,6 +108,20 @@ const labels = {
                         >
                     </dd>
                 </template>
+            </dl>
+            <dl
+                v-if="appointment.answers.length > 0"
+                class="mt-4 space-y-3 border-t pt-4"
+            >
+                <div
+                    v-for="({ question, answer }, i) in appointment.answers"
+                    :key="i"
+                >
+                    <dt class="text-muted-foreground">{{ question }}</dt>
+                    <dd class="break-words whitespace-pre-line">
+                        {{ answer }}
+                    </dd>
+                </div>
             </dl>
         </div>
 

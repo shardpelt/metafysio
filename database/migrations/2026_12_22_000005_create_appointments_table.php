@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('phone', 40)->nullable();
             $table->string('guardian_name')->nullable();
             $table->string('guardian_phone', 40)->nullable();
+            $table->text('answers')->nullable();
             $table->string('locale', 12);
             $table->string('campaign', 40)->nullable();
             $table->timestampTz('mail_failed_at')->nullable();

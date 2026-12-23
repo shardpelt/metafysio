@@ -59,7 +59,7 @@ Nothing real goes in before the parts it needs are there. **Built** is in the co
 | Booking closed on the live site until the parts below are there | Built |
 | A guardian who agrees for someone under 18; nothing in the form that a visit doesn't need | Built |
 | HTTPS only | With the server |
-| Health answers and clinical text encrypted with a key of their own | Built, for the contact form; the rest when it exists |
+| Health answers and clinical text encrypted with a key of their own | Built, for the contact form and the answers on the booking form; the rest when it exists |
 | That key kept in two places outside the server | Before the first real booking |
 | Audit log: who looked at or changed what | Built |
 | Encrypted daily backups elsewhere, expiring within 60 days, and a restore that was really tried | Before the first real booking |

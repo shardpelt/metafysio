@@ -1,6 +1,6 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; so are the emails and the practice's calendar. The practice's own questions are **designed**. When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; so are the emails, the practice's own questions and its calendar. When a part is built, this page says how it works now, and its card goes.
 
 It keeps health data, so it opens only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it. Until then `BOOKING_OPEN` is missing from the live site's `.env`: the pages for booking answer 404, and the Book button opens WhatsApp or calls. Someone who has an appointment keeps its page. In development it is on.
 
@@ -20,7 +20,7 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The same page, through the link in the email, moves or cancels the appointment until the deadline.
 6. **Reminder** by email the day before (built).
 
-Steps 2 to 5 are built. Not yet in them: the practice's questions and the privacy link on the form. Each comes with its own row of the roadmap.
+Steps 2 to 5 are built. Not yet in them: the privacy link on the form. It comes with `legal-pages`, which has to be there before anyone real books.
 
 All of it works without a script. A choice is a link, and what depends on a choice (the hours of a day, the guardian) opens with a `<details>`. The server checks everything again: when the date of birth says under 18, the form comes back with the guardian's part open. The pages of booking have no Book button of their own, because tapping it would throw away what was typed.
 
@@ -38,7 +38,7 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 
 ## For the practice
 
-- **Calendar** (built): a day and a week of one practitioner, first your own, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, later with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes to you today; messages and whom to call are for everyone.
+- **Calendar** (built): a day and a week of one practitioner, first your own, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes to you today; messages and whom to call are for everyone.
 - **The month** (built) is for planning: per day the hours, what is blocked, and how many are booked, without names. Tap a day to block it or a part of it, or to open extra hours on that date only. A colleague's month can be looked at; only the main practitioner changes it.
 - **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. It is with whoever staff choose, also when that person doesn't do the service. Email and date of birth may be missing.
 - **The next visit** (built): from an appointment, make another one for the same person, with the details filled in, a week later at the same time, with the same practitioner. Patients come back weekly, so this is the button used most.
@@ -93,6 +93,13 @@ No time is held while someone fills in the form. If that turns out to disappoint
 
 Length and price are copied from the service when it is booked, so a later change of the service doesn't change what was agreed.
 
+## The practice's own questions
+
+- **Where.** On the page of a service, with its other fields. A question has a text in every language, one of three kinds of answer (one line, a longer text, yes or no), and whether it has to be answered.
+- **At most five** (`App\Support\BookingQuestion::MOST`), because each one makes someone give up. A longer list is a questionnaire, after booking.
+- **A changed question changes no answer.** The appointment keeps the words of the question as the booker read them, in their language, next to the answer. When a question changes while someone is filling in the form, what they typed for it is dropped, and if it has to be answered they are asked again.
+- **What to ask** is question P8 in [QUESTIONS.md](../QUESTIONS.md). Until then the example data has "What can we help you with?", which can be skipped.
+
 ## What we keep, and what we don't ask
 
 | Kept | Why |
@@ -100,7 +107,7 @@ Length and price are copied from the service when it is booked, so a later chang
 | Name and date of birth of who comes | To call someone in, and to know whether a guardian has to agree |
 | Email and phone of the booker | Confirmation; a call when the practitioner is ill |
 | Guardian's name and phone, under 18 | The law ([privacy-and-law.md](../privacy-and-law.md)) |
-| Answers to the practice's questions, encrypted | So the practitioner can prepare. Each with the question as it was then. The column comes with `booking-questions` |
+| Answers to the practice's questions, encrypted | So the practitioner can prepare. Each with the question as it was then. |
 | Language | Emails in the same language |
 | Campaign code | Counting which ad brings appointments |
 

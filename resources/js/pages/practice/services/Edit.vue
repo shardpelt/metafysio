@@ -2,6 +2,7 @@
 import { Form, Head } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import QuestionsInput from '@/components/QuestionsInput.vue';
 import Ticks from '@/components/Ticks.vue';
 import TranslatedInput from '@/components/TranslatedInput.vue';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,8 @@ const { service } = defineProps<{
     practitioners: Option<number>[];
     /** Who does it now. Missing for a new service. */
     doneBy?: number[];
+    /** How many questions fit on the form. */
+    mostQuestions: number;
 }>();
 
 const title = service ? 'Edit service' : 'New service';
@@ -90,6 +93,12 @@ const form = service ? update.form(service.id) : store.form();
                 :options="practitioners"
                 :ticked="doneBy ?? practitioners.map(({ id }) => id)"
                 :error="errors.practitioners"
+            />
+
+            <QuestionsInput
+                :questions="service?.questions ?? []"
+                :most="mostQuestions"
+                :errors="errors"
             />
 
             <Label for="is_published" class="flex min-h-11 items-center gap-3">

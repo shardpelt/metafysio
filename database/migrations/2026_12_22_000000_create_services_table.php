@@ -15,6 +15,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('minutes');
             $table->decimal('price', 8, 2)->nullable();
             $table->boolean('is_published')->default(true);
+            $table->jsonb('questions');
             $table->timestampsTz();
         });
 

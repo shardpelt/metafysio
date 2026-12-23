@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,7 +11,7 @@ import type { TranslatedText } from '@/types';
  * One field per language of the site, for a text stored as App\Support\TranslatedText.
  * Only the main language (the first) can be required.
  */
-defineProps<{
+const { name } = defineProps<{
     name: string;
     label: string;
     value?: TranslatedText;
@@ -19,6 +20,9 @@ defineProps<{
     required?: boolean;
     multiline?: boolean;
 }>();
+
+/** "questions[0][text]" in the form is "questions.0.text" for the server. */
+const field = computed(() => name.replaceAll('[', '.').replaceAll(']', ''));
 
 const locales = usePage().props.locales;
 const mainLocale = Object.keys(locales)[0];
@@ -46,9 +50,9 @@ const mainLocale = Object.keys(locales)[0];
                 :lang="locale"
                 :maxlength="maxlength"
                 :required="required && locale === mainLocale"
-                :aria-invalid="`${name}.${locale}` in errors"
+                :aria-invalid="`${field}.${locale}` in errors"
             />
-            <InputError :message="errors[`${name}.${locale}`]" />
+            <InputError :message="errors[`${field}.${locale}`]" />
         </div>
     </fieldset>
 </template>

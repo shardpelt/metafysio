@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests\Booking;
 
+use App\Enums\Scheduling\QuestionKind;
+use App\Models\Scheduling\Service;
+use App\Support\BookingQuestion;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Collection;
 
 class BookingRequest extends VisitorRequest
 {
@@ -27,6 +31,13 @@ class BookingRequest extends VisitorRequest
                 'guardian_phone' => ['required', 'string', self::PHONE],
                 'guardian_agrees' => ['accepted'],
             ] : [],
+            'answers' => ['array'],
+            ...$this->questions()->mapWithKeys(fn (BookingQuestion $question) => ["answers.{$question->key()}" => [
+                $question->required ? 'required' : 'nullable',
+                'string',
+                // A browser counts the end of a line once and sends it as two.
+                $question->kind === QuestionKind::YesNo ? 'in:yes,no' : 'max:'.$question->kind->length() * 2,
+            ]]),
             // People don't see this field; robots fill it in. A browser might too, so the refusal says so.
             'website' => ['prohibited'],
         ];
@@ -48,6 +59,7 @@ class BookingRequest extends VisitorRequest
             'guardian_name' => __('Someone under 18 needs a parent or guardian. Fill in their name.'),
             'guardian_phone' => __('Fill in the phone number of the parent or guardian.'),
             'guardian_agrees' => __('Someone under 18 can come when a parent or guardian agrees.'),
+            'answers.*' => __('Answer this question.'),
             'website' => __('This did not work. Please try again, or call us.'),
         ];
     }
@@ -63,6 +75,23 @@ class BookingRequest extends VisitorRequest
     }
 
     /**
+     * What was answered, with the words of the question as this person read them.
+     *
+     * @return list<array{question: string, answer: string}>
+     */
+    public function answers(): array
+    {
+        return array_values($this->questions()
+            ->map(fn (BookingQuestion $question) => ['question' => (string) $question->text, 'answer' => match ([$question->kind, $answer = $this->validated("answers.{$question->key()}")]) {
+                [QuestionKind::YesNo, 'yes'] => __('Yes'),
+                [QuestionKind::YesNo, 'no'] => __('No'),
+                default => $answer,
+            }])
+            ->whereNotNull('answer')
+            ->all());
+    }
+
+    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
@@ -73,6 +102,16 @@ class BookingRequest extends VisitorRequest
     protected function sender(): string
     {
         return $this->validated('email');
+    }
+
+    /**
+     * @return Collection<int, BookingQuestion>
+     */
+    private function questions(): Collection
+    {
+        $service = $this->route('service');
+
+        return $service instanceof Service ? $service->questions : new Collection;
     }
 
     /**

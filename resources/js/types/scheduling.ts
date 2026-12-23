@@ -25,6 +25,13 @@ export type TimeOff = {
     inTheWay: AppointmentLink[];
 };
 
+/** A question of the practice's own on the booking form of a service. */
+export type BookingQuestion = {
+    text: TranslatedText;
+    kind: 'line' | 'text' | 'yes_no';
+    required: boolean;
+};
+
 export type Service = {
     id: string;
     name: TranslatedText;
@@ -32,6 +39,7 @@ export type Service = {
     minutes: number;
     price: string | null;
     is_published: boolean;
+    questions: BookingQuestion[];
 };
 
 export type AppointmentStatus = 'booked' | 'cancelled' | 'attended' | 'missed';

@@ -80,7 +80,7 @@ class AppointmentController extends Controller
                 $service,
                 $choose->handle($free ?: throw new TimeTaken, $start),
                 $start,
-                [...$request->person(), 'locale' => app()->getLocale(), 'campaign' => KeepCampaign::code($request)],
+                [...$request->person(), 'answers' => $request->answers(), 'locale' => app()->getLocale(), 'campaign' => KeepCampaign::code($request)],
             );
         } catch (TimeTaken) {
             return $this->taken($service, $chosen)->withInput();
