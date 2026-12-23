@@ -13,10 +13,11 @@ test('a visitor goes to the site in their own language', function (string $langu
 ]);
 
 test('the pictures that load with the page are light, because visitors come from an ad on a mobile connection', function () {
-    preg_match_all('#<img(?![^>]*loading="lazy")[^>]* src="([^"]+)"#', $this->get('/en')->getContent(), $pictures);
+    preg_match_all('#(?:<img(?![^>]*loading="lazy")[^>]* src|<link rel="icon" href)="([^"]+)"#', $this->get('/en')->getContent(), $pictures);
 
-    // With the font, the styles and the page itself that stays under the 100 KB of docs/design/site.md.
-    expect(collect($pictures[1])->unique()->sum(fn (string $path) => File::size(public_path($path))))->toBeBetween(1, 35_000);
+    expect($pictures[1])->toContain('/favicon.ico', '/mark.webp', '/wordmark.webp');
+    // With the font (48 KB), the styles and the page itself (20 together) that stays under the 100 KB of docs/design/site.md.
+    expect(collect($pictures[1])->unique()->sum(fn (string $path) => File::size(public_path($path))))->toBeLessThan(32_000);
 });
 
 test('the site has only the languages of the practice', function () {
