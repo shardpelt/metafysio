@@ -118,7 +118,7 @@ test('who has a password can’t keep on guessing the code', function () {
 
 test('five passwords a minute is the most for a login, also with other capitals, and over IPv6, where one line has endless addresses', function () {
     $user = User::factory()->create();
-    $guess = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8::{$i}"])
+    $guess = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8:0:{$i}::1"])
         ->post(route('login.store'), ['email' => $i % 2 ? $user->email : Str::upper($user->email), 'password' => 'wrong']);
 
     foreach (range(1, 5) as $i) {
@@ -128,7 +128,7 @@ test('five passwords a minute is the most for a login, also with other capitals,
 });
 
 test('ten tries a minute is the most for a passkey, from one line', function () {
-    $try = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8::{$i}"])
+    $try = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8:0:{$i}::1"])
         ->postJson(route('passkey.login'), ['credential' => ['id' => 'a passkey']]);
 
     foreach (range(1, 10) as $i) {

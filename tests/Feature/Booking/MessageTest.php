@@ -59,11 +59,12 @@ test('thirty an hour is the most for one internet line, also over IPv6, where it
         ->post('/en/contact', question(['reply_to' => "person{$i}@example.com"]));
 
     foreach (range(1, 31) as $i) {
-        $send("2001:db8::{$i}", $i);
+        // As far apart as the addresses of one line can be: only the first 48 bits are the same.
+        $send($i % 2 ? "2001:db8::{$i}" : "2001:db8:0:ffff::{$i}", $i);
     }
     expect(Message::count())->toBe(30);
 
-    $send('2001:db8:0:1::1', 32);
+    $send('2001:db8:1::1', 32);
     expect(Message::count())->toBe(31);
 });
 
