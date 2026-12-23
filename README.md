@@ -8,6 +8,18 @@ The website, booking and patient records of one physiotherapy practice on Aruba.
 
 Made with Laravel 13, Inertia 3, Vue 3 and Tailwind 4, on PostgreSQL and Redis.
 
+## What it looks like
+
+| The site | A specialty, where an ad lands | Booking |
+|---|---|---|
+| ![The home page on a phone: Move beyond pain, with a button to book](docs/images/home.webp) | ![The page about back and neck, with the price of a first visit](docs/images/specialty.webp) | ![Choosing a time: the free hours of a day as buttons](docs/images/times.webp) |
+
+The calendar of the practice, on a tablet:
+
+![A week in the calendar, with the names and visits of made-up people](docs/images/calendar.webp)
+
+Everyone in the pictures is made up, and so are the prices. A demo you can click through: [docs/recipes.md](docs/recipes.md#put-the-demo-online).
+
 ## Start it on your own machine
 
 You need Docker and Git. The first command installs the PHP packages without having PHP; the app then runs in Docker through Laravel Sail.
