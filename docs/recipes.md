@@ -40,15 +40,13 @@ Good to know: few phones are set to Papiamento, so visitors don't land there by 
 
 ## Add something that runs on a schedule
 
-In `bootstrap/app.php`, before `->withExceptions(…)`:
+In `bootstrap/app.php`, under `->withSchedule(…)`, next to the reminders:
 
 ```php
-->withSchedule(function (Schedule $schedule): void {
-    $schedule->command('queue:prune-failed --hours=720')->daily();
-})
+$schedule->command('queue:prune-failed --hours=720')->daily();
 ```
 
-with `use Illuminate\Console\Scheduling\Schedule;` on top. `php artisan schedule:list` shows it. Times are in UTC unless you add `->timezone(config('practice.timezone'))`.
+`php artisan schedule:list` shows it, and `php artisan schedule:run` does what is due now. Times are in UTC unless you add `->timezone(config('practice.timezone'))`.
 
 ## Make a staff login
 

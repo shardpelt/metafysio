@@ -26,6 +26,10 @@ return [
 
         // Until how long before the visit the booker can move or cancel it. After that it goes by phone.
         'change_hours' => 24,
+
+        // How long before the visit the reminder goes out. A little more than the line above, so that whoever
+        // remembers then that they can't come still has time to say so.
+        'remind_hours' => 26,
     ],
 
     // Encrypts health data, apart from APP_KEY (docs/adr/0006).

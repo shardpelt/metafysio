@@ -18,7 +18,7 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 3. **Time.** The days that have room, the next one first; tapping a day shows its free hours. Days without room are not there. The page says that times are Aruba time.
 4. **Details.** On top what was chosen: service, day, hour, price as an estimate, address, and until when it can be cancelled. Below that the form: who comes (name, date of birth), how to reach you (phone, email), the practice's own questions, a link to the privacy page. For someone under 18 also a guardian: name, phone, and "I am the parent or guardian and I agree". One button.
 5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The same page, through the link in the email, moves or cancels the appointment until the deadline.
-6. **Reminder** by email the day before.
+6. **Reminder** by email the day before (built).
 
 Steps 2 to 5 are built. Not yet in them: the campaign code, the practice's questions and the privacy link on the form. Each comes with its own row of the roadmap.
 
@@ -107,7 +107,7 @@ A booking that never led to a treatment is removed six months after its date (qu
 
 | Email | To | Says | Never says |
 |---|---|---|---|
-| Confirmation, move, cancellation; later a reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, address, length, price, until when it can be changed, the link | The service, who comes, answers. A phone shows emails on its lock screen |
+| Confirmation, move, cancellation, reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, address, length, price, until when it can be changed, the link | The service, who comes, answers. A phone shows emails on its lock screen |
 | New, moved or cancelled appointment | practice (`App\Mail\PracticeNotice`) | Day, hour, and a link to the practice side | Name, answers |
 
 The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling).
@@ -115,6 +115,7 @@ The link in an email opens the page of step 5: [Moving and cancelling](#moving-a
 - **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff sends them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty there is no notice.
 - **The queue holds only the appointment's id.** An email looks up its receiver when it is sent. One that still waits when the appointment is cancelled isn't sent.
 - **A failed one** is tried five times in an hour and a half. Then Today shows whom to call, with the phone number, until a later email arrives or the visit starts. An address that the mail server takes and only later sends back isn't noticed yet: that needs the mail service.
+- **The reminder** goes out 26 hours before the visit (`remind_hours` in `config/practice.php`), so that there is still time to move or cancel. `App\Actions\Scheduling\SendReminders` looks every hour. Whoever booked or moved the appointment in the last two days before the visit gets none, because they just had an email.
 - **An error never quotes the mail server,** because its answer often holds the address.
 - **The calendar file** (`App\Support\CalendarFile`) is attached, and is behind a button on the page. It says only the practice, the time and the address, because people share their calendar. After a move the new file replaces the old appointment.
 

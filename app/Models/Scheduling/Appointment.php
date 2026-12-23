@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $guardian_phone
  * @property string $locale the language of the emails
  * @property CarbonImmutable|null $mail_failed_at when we gave up on the latest email to the booker
+ * @property CarbonImmutable|null $reminded_at when the last reminder was sent
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Service $service
@@ -61,6 +62,7 @@ class Appointment extends Model
             'price' => 'decimal:2',
             'date_of_birth' => 'immutable_date:Y-m-d',
             'mail_failed_at' => 'immutable_datetime',
+            'reminded_at' => 'immutable_datetime',
         ];
     }
 
@@ -106,10 +108,25 @@ class Appointment extends Model
         };
     }
 
-    /** Not a change of the appointment itself, so updated_at stays: the calendar file counts versions with it. */
     public function markMailFailed(?CarbonImmutable $at): void
     {
-        self::withoutTimestamps(fn () => $this->forceFill(['mail_failed_at' => $at])->save());
+        $this->note(['mail_failed_at' => $at]);
+    }
+
+    public function markReminded(): void
+    {
+        $this->note(['reminded_at' => now()]);
+    }
+
+    /**
+     * What we did about it is no change of the appointment, so updated_at stays: the calendar file and the
+     * reminders go by when it was last changed.
+     *
+     * @param  array<string, CarbonImmutable|null>  $values
+     */
+    private function note(array $values): void
+    {
+        self::withoutTimestamps(fn () => $this->forceFill($values)->save());
     }
 
     /**

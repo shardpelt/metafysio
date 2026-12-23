@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('guardian_phone', 40)->nullable();
             $table->string('locale', 12);
             $table->timestampTz('mail_failed_at')->nullable();
+            $table->timestampTz('reminded_at')->nullable();
             $table->timestampsTz();
         });
 

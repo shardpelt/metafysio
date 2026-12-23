@@ -61,7 +61,7 @@ class AppointmentMail extends QueuedMail
         ];
     }
 
-    private function title(): string
+    protected function title(): string
     {
         return match ($this->change) {
             AppointmentChange::Booked => __('Your appointment is booked'),
