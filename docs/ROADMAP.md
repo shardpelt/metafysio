@@ -69,7 +69,6 @@ The tablet in the treatment room.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `export` | A patient's full dossier as a file | S | medium | brief | In a form a person can read |
 | `erasure` | Remove a dossier, and keep it removed after a restore | M | large | brief | [adr/0006](adr/0006-notes-keep-every-version.md) |
 | `restore-again` | Try a restore with erasures in it | S | large | brief | |
 | `former-rules` | Check the dossier against the rules of the former employer | S | large | waits | P2, L2 |

@@ -13,6 +13,7 @@ use App\Http\Controllers\Practice\ExtraHoursController;
 use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
 use App\Http\Controllers\Practice\PatientController;
+use App\Http\Controllers\Practice\PatientExportController;
 use App\Http\Controllers\Practice\PatientSearchController;
 use App\Http\Controllers\Practice\QuestionnaireController;
 use App\Http\Controllers\Practice\ServiceController;
@@ -39,6 +40,7 @@ Route::middleware(['can:patients', LogLook::class])->group(function () {
     Route::resource('patients', PatientController::class);
     Route::post('patients/search', PatientSearchController::class)->name('patients.search');
 
+    Route::get('patients/{patient}/export', PatientExportController::class)->name('patients.export');
     Route::resource('patients.episodes', EpisodeController::class)->shallow()->except(['index']);
     Route::put('appointments/{appointment}/episode', [AppointmentEpisodeController::class, 'update'])->name('appointments.episode.update');
 

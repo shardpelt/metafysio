@@ -16,7 +16,12 @@ import { episodeTitle, episodeVisits } from '@/lib/dossier';
 import { create } from '@/routes/practice/appointments';
 import { index as audit } from '@/routes/practice/audit';
 import { show as episodePage } from '@/routes/practice/episodes';
-import { destroy, edit, index } from '@/routes/practice/patients';
+import {
+    destroy,
+    edit,
+    exportMethod as exportFile,
+    index,
+} from '@/routes/practice/patients';
 import { create as open } from '@/routes/practice/patients/episodes';
 import type { AppointmentLine, EpisodeLine, PatientLine } from '@/types';
 
@@ -159,8 +164,15 @@ const isBoss = usePage().props.auth.can.staff;
 
         <AppointmentLines :appointments="appointments" />
 
-        <p v-if="isBoss" class="mt-6">
+        <p class="mt-6 flex flex-wrap gap-x-6">
+            <!-- A file, not a page: Inertia can't open it. -->
+            <a
+                :href="exportFile.url(patient.id)"
+                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                >Download the whole dossier</a
+            >
             <Link
+                v-if="isBoss"
                 :href="audit({ query: { patient: patient.id } })"
                 class="inline-flex min-h-11 items-center underline underline-offset-4"
                 >Who opened or changed this</Link

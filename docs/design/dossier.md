@@ -20,3 +20,9 @@ One course of treatment for one complaint: complaint, side, from when, until whe
 - **Removed** only when no visit is in it. Erasing a dossier is something else.
 
 When an appointment is linked to someone else, it leaves its episode. PostgreSQL refuses a visit in an episode of another patient.
+
+## A copy for the patient
+
+"Download the whole dossier" on the page of a patient gives one file with everything the app keeps about them, notes too once they exist: details, episodes, every appointment, and what they answered. It is a page of HTML, because that opens on any phone and prints. The name of the file says nothing about whose it is, but what is in it isn't locked: hand it over in person or in a way the patient chooses, and remove it from the tablet afterwards.
+
+The law gives a month to answer such a request ([privacy-and-law.md](../privacy-and-law.md)). The words around the data are in English, as on the practice side.
