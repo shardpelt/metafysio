@@ -14,15 +14,17 @@ import {
 } from '@/components/ui/dialog';
 import { calendar } from '@/routes/practice';
 import { create, edit } from '@/routes/practice/appointments';
+import { edit as link } from '@/routes/practice/appointments/patient';
+import { show } from '@/routes/practice/patients';
 import { index as audit } from '@/routes/practice/audit';
 import { update } from '@/routes/practice/appointments/status';
-import type { AppointmentStatus } from '@/types';
+import type { AppointmentStatus, PatientLine } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
 });
 
-const { appointment } = defineProps<{
+const { appointment, patient } = defineProps<{
     appointment: {
         id: string;
         date: string;
@@ -41,6 +43,8 @@ const { appointment } = defineProps<{
         /** To the practice's questions, in the language of the booker. */
         answers: { question: string; answer: string }[];
     };
+    /** Empty until staff say who came. */
+    patient: PatientLine | null;
     /** What it can become now. */
     next: AppointmentStatus[];
 }>();
@@ -123,6 +127,26 @@ const labels = {
                     </dd>
                 </div>
             </dl>
+        </div>
+
+        <div
+            v-if="patient || appointment.status !== 'cancelled'"
+            class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-5 py-3"
+        >
+            <p v-if="patient">
+                Patient:
+                <Link
+                    :href="show(patient.id)"
+                    class="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+                    >{{ patient.name }}, {{ patient.born }}</Link
+                >
+            </p>
+            <p v-else>Not linked to a patient yet.</p>
+            <Button as-child size="lg" variant="outline">
+                <Link :href="link(appointment.id)">{{
+                    patient ? 'Someone else' : 'Link a patient'
+                }}</Link>
+            </Button>
         </div>
 
         <div class="mt-6 flex flex-wrap gap-3">

@@ -10,20 +10,21 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Who opened or changed what, of everything or of one appointment.
+ * Who opened or changed what, of everything, or of one appointment or patient.
  */
 class AuditController extends Controller
 {
     public function index(Request $request): Response
     {
-        $request->validate(['appointment' => ['uuid']]);
-        $appointment = $request->query('appointment');
+        $request->validate(['appointment' => ['uuid'], 'patient' => ['uuid']]);
+        $about = $request->string('appointment')->value() ?: $request->string('patient')->value();
 
         return Inertia::render('practice/audit/Index', [
-            'appointment' => $appointment,
+            'appointment' => $request->query('appointment'),
+            'patient' => $request->query('patient'),
             'lines' => AuditLine::query()
                 ->with('user')
-                ->when($appointment, fn ($query) => $query->about($appointment))
+                ->when($about, fn ($query) => $query->about($about))
                 ->listed()
                 ->simplePaginate(50)
                 ->withQueryString()

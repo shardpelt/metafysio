@@ -52,8 +52,6 @@ From loose appointments to patients, and knowing more before the first visit.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `patients` | List, search, a page per patient with everything in one place | M | large | brief | Which details are needed at all; guardians |
-| `link-booking` | Link an appointment to a new or existing patient at the first visit | S | medium | brief | How likely matches are suggested ([adr/0004](adr/0004-a-booking-is-not-a-patient.md)) |
 | `questionnaires` | The practitioner makes questionnaires; the link goes with the confirmation | L | large | brief | P9. Follow-up questions; versions; what an unfinished one does |
 | `flags` | "This answer gives that flag" | S | medium | waits | P9, L4 |
 | `import` | Bring over what the practitioner has now | S | medium | waits | P18 |

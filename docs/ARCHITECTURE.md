@@ -28,7 +28,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties, and what search engines and shared links need |
 | **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…`, `/{locale}/contact` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)), the contact form ([design/site.md](design/site.md#pages)). Closed on the live site |
-| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, messages, campaigns, opening hours and time off, services, specialties, texts, staff, audit log |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, patients, messages, campaigns, opening hours and time off, services, specialties, texts, staff, audit log |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
@@ -46,7 +46,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | **Content** | the practice's own texts, specialties | Built |
 | **Scheduling** | services, opening hours, extra hours, time off, appointments, booking questions | Built: services, their questions, opening hours, extra hours, time off, free times, appointments made by visitors and by staff, the emails about them, the practice's calendar |
 | **Contact** | messages from the contact form | Built |
-| **Patients** | patients and guardians | Designed, M3 |
+| **Patients** | patients, with a guardian's name and phone | Built ([design/patients.md](design/patients.md)) |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
 | **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
 | **Records** | audit log, export, erasure | Built: the audit log. The rest is designed, M4 |
@@ -101,7 +101,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Staff only.** Nobody can sign up. The main practitioner makes the logins on the page Staff; the very first one is made by hand ([recipes.md](recipes.md#make-a-staff-login)).
 - **Roles** (`App\Enums\StaffRole`) open gates, and every route of the practice names one. The gates are in `AppServiceProvider`; the menu asks for the same ones as `auth.can`. A login always has a role. Nobody changes their own role or switches themselves off, so there is always someone left who can.
 
-  | Role | Today, calendar, appointments, messages, hours | Services, specialties, texts, campaigns | Staff, audit log |
+  | Role | Today, calendar, appointments, patients, messages, hours | Services, specialties, texts, campaigns | Staff, audit log |
   |---|---|---|---|
   | Main practitioner (`lead`) | yes | yes | yes |
   | Practitioner | yes | | |
@@ -127,15 +127,14 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services` (with the questions of their booking form, as one list), `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `extra_hours` (per practitioner, for one date), `time_off` (without a practitioner it is for everyone), `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services` (with the questions of their booking form, as one list), `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `extra_hours` (per practitioner, for one date), `time_off` (without a practitioner it is for everyone), `appointments` (below), `patients` (made by staff only), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
-**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two of one practitioner that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Later it gets the patient, empty until staff links one.
+**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two of one practitioner that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Its patient is empty until staff link one ([design/patients.md](design/patients.md)).
 
 Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
 
 | Table | Comes in | Holds | Rules |
 |---|---|---|---|
-| `patients` | M3 | Name, date of birth, contact, language, guardian | Names and dates stay readable for search |
 | `questionnaires`, `questionnaire_versions` | M3 | Questions, follow-ups and flag rules of one version | A version that was answered never changes |
 | `intakes` | M3 | Which version, answers (encrypted), flags with the text of their rule | Belongs to an appointment, and through it to a patient |
 | `complaints` | M4 | Region, name | The practice's list. Hidden, not removed |

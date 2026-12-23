@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Practice\AppointmentController;
+use App\Http\Controllers\Practice\AppointmentPatientController;
 use App\Http\Controllers\Practice\AppointmentStatusController;
 use App\Http\Controllers\Practice\AuditController;
 use App\Http\Controllers\Practice\CalendarController;
@@ -8,6 +9,8 @@ use App\Http\Controllers\Practice\CampaignController;
 use App\Http\Controllers\Practice\ExtraHoursController;
 use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
+use App\Http\Controllers\Practice\PatientController;
+use App\Http\Controllers\Practice\PatientSearchController;
 use App\Http\Controllers\Practice\ServiceController;
 use App\Http\Controllers\Practice\SpecialtyController;
 use App\Http\Controllers\Practice\StaffController;
@@ -26,6 +29,11 @@ Route::middleware(['can:patients', LogLook::class])->group(function () {
     Route::get('calendar', CalendarController::class)->name('calendar');
     Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
     Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
+
+    Route::singleton('appointments.patient', AppointmentPatientController::class)->only(['edit', 'update']);
+
+    Route::resource('patients', PatientController::class);
+    Route::post('patients/search', PatientSearchController::class)->name('patients.search');
 
     Route::resource('messages', MessageController::class)->only(['index', 'destroy']);
 

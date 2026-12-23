@@ -17,6 +17,7 @@ Every fact is written down in one place. What stands in two places is wrong in o
 | How the app is built, and how the next parts are designed | [ARCHITECTURE.md](ARCHITECTURE.md) | what exists changes |
 | The look, the pages of the site, and their task cards | [design/site.md](design/site.md) | the design changes; a card is written or done |
 | How booking works, and its task cards | [design/booking.md](design/booking.md) | the same |
+| How someone becomes a patient, and how staff find them | [design/patients.md](design/patients.md) | the same |
 | How code is written, and what holds each rule | [codestyle.md](codestyle.md) | a rule changes |
 | The steps of something that comes back | [recipes.md](recipes.md) | the steps change |
 | What to type, who decides, branches, which model | [working.md](working.md) | how we work changes |

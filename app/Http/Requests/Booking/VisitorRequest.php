@@ -13,8 +13,6 @@ use Illuminate\Support\Str;
  */
 abstract class VisitorRequest extends FormRequest
 {
-    public const string PHONE = 'regex:/^[\d +().-]{7,30}$/';
-
     /**
      * Get the validation rules that apply to the request.
      *

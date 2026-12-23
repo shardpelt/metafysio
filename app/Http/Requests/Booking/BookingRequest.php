@@ -5,6 +5,7 @@ namespace App\Http\Requests\Booking;
 use App\Enums\Scheduling\QuestionKind;
 use App\Models\Scheduling\Service;
 use App\Support\BookingQuestion;
+use App\Support\PhoneNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Collection;
 
@@ -23,12 +24,12 @@ class BookingRequest extends VisitorRequest
             'practitioner' => ['nullable', 'integer'],
             'name' => ['required', 'string', 'max:100'],
             'date_of_birth' => ['date_format:Y-m-d', 'after:1900-01-01', 'before:tomorrow'],
-            'phone' => ['required', 'string', self::PHONE],
+            'phone' => ['required', 'string', PhoneNumber::RULE],
             'email' => ['required', 'string', 'email:filter', 'max:200'],
             // The law wants a parent or guardian to agree (docs/privacy-and-law.md). With an adult we don't keep one.
             ...$this->isForMinor() ? [
                 'guardian_name' => ['required', 'string', 'max:100'],
-                'guardian_phone' => ['required', 'string', self::PHONE],
+                'guardian_phone' => ['required', 'string', PhoneNumber::RULE],
                 'guardian_agrees' => ['accepted'],
             ] : [],
             'answers' => ['array'],

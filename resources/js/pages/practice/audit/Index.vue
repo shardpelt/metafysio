@@ -3,16 +3,18 @@ import { Head, Link } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/practice/audit';
-import { show } from '@/routes/practice/appointments';
+import { show as appointmentPage } from '@/routes/practice/appointments';
+import { show as patientPage } from '@/routes/practice/patients';
 import type { AuditLine } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Log', href: index() }] },
 });
 
-defineProps<{
+const { appointment, patient } = defineProps<{
     /** Only what is about this one. */
     appointment: string | null;
+    patient: string | null;
     lines: {
         data: AuditLine[];
         prev_page_url: string | null;
@@ -20,7 +22,20 @@ defineProps<{
     };
 }>();
 
-const subjects = { appointments: 'appointment', messages: 'message' } as const;
+const subjects = {
+    appointments: 'an appointment',
+    messages: 'a message',
+    patients: 'a patient',
+} as const;
+
+/** A message has no page of its own. */
+const pages = { appointments: appointmentPage, patients: patientPage };
+
+const about = appointment
+    ? { name: 'appointment', page: appointmentPage(appointment) }
+    : patient
+      ? { name: 'patient', page: patientPage(patient) }
+      : null;
 
 /** "/practice/time-off/1?x=2" is the page "time off". */
 const page = (address: string) =>
@@ -34,17 +49,17 @@ const page = (address: string) =>
         <Heading
             title="Log"
             :description="
-                appointment
-                    ? 'Who opened or changed this appointment. The calendar shows it too, and is in the log of everything.'
+                about
+                    ? `Who opened or changed this ${about.name}. Lists show it too, and are in the log of everything.`
                     : 'Who opened a page about people, and who changed something about them. Nobody can change it here.'
             "
         />
 
-        <p v-if="appointment" class="mb-6 flex flex-wrap gap-x-6">
+        <p v-if="about" class="mb-6 flex flex-wrap gap-x-6">
             <Link
-                :href="show(appointment)"
+                :href="about.page"
                 class="inline-flex min-h-11 items-center underline underline-offset-4"
-                >The appointment</Link
+                >The {{ about.name }}</Link
             >
             <Link
                 :href="index()"
@@ -76,15 +91,18 @@ const page = (address: string) =>
                     <template v-else-if="line.subject_type">
                         <Link
                             v-if="
-                                line.subject_type === 'appointments' &&
-                                line.subject_id
+                                line.subject_type !== 'messages' &&
+                                line.subject_id &&
+                                line.action !== 'removed'
                             "
-                            :href="show(line.subject_id)"
+                            :href="pages[line.subject_type](line.subject_id)"
                             class="inline-flex min-h-11 items-center underline underline-offset-4"
-                            >an appointment</Link
+                            >{{ subjects[line.subject_type] }}</Link
                         >
-                        <span v-else class="inline-flex min-h-11 items-center"
-                            >a {{ subjects[line.subject_type] }}</span
+                        <span
+                            v-else
+                            class="inline-flex min-h-11 items-center"
+                            >{{ subjects[line.subject_type] }}</span
                         >
                         <template v-if="line.fields">
                             ({{ line.fields.join(', ').replaceAll('_', ' ') }})

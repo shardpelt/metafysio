@@ -8,6 +8,7 @@ use App\Enums\Scheduling\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\AppointmentRequest;
 use App\Http\Requests\Practice\AppointmentTimeRequest;
+use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\User;
@@ -21,11 +22,15 @@ class AppointmentController extends Controller
 {
     /**
      * A new one. "from" is an appointment of the same person: their next visit, a week later at the same time.
+     * "patient" is someone who was here before.
      */
     public function create(Request $request): Response
     {
-        $request->validate(['from' => ['uuid']]);
+        $request->validate(['from' => ['uuid'], 'patient' => ['uuid']]);
         $from = $request->filled('from') ? Appointment::query()->whereKey($request->query('from'))->firstOrFail() : null;
+        $patient = $from->patient ?? ($request->filled('patient') ? Patient::query()->whereKey($request->query('patient'))->firstOrFail() : null);
+        // What is known of the patient is newer than what was typed for a visit.
+        $person = $patient ?? $from;
         $start = $from ? PracticeClock::local($from->starts_at)->addWeek() : null;
 
         return Inertia::render('practice/appointments/Create', [
@@ -36,17 +41,18 @@ class AppointmentController extends Controller
             ]),
             'practitioners' => User::query()->treating()->get(['id', 'name']),
             'practitioner' => $from->practitioner_id ?? ($request->integer('practitioner') ?: $request->user()->id),
-            'proposal' => $from ? [
-                'service_id' => $from->service_id,
-                'date' => $start->toDateString(),
-                'time' => $start->format('H:i'),
-                'name' => $from->name,
-                'phone' => $from->phone,
-                'email' => $from->email,
-                'locale' => $from->locale,
-                'date_of_birth' => $from->date_of_birth?->toDateString(),
-                'guardian_name' => $from->guardian_name,
-                'guardian_phone' => $from->guardian_phone,
+            'proposal' => $person ? [
+                'patient_id' => $patient?->id,
+                'service_id' => $from?->service_id,
+                'date' => $start?->toDateString(),
+                'time' => $start?->format('H:i'),
+                'name' => $person->name,
+                'phone' => $person->phone,
+                'email' => $person->email,
+                'locale' => $person->locale,
+                'date_of_birth' => $person->date_of_birth?->toDateString(),
+                'guardian_name' => $person->guardian_name,
+                'guardian_phone' => $person->guardian_phone,
             ] : null,
         ]);
     }
@@ -54,7 +60,7 @@ class AppointmentController extends Controller
     public function store(AppointmentRequest $request, BookAppointment $book): RedirectResponse
     {
         $service = Service::query()->whereKey($request->validated('service_id'))->firstOrFail();
-        $appointment = $request->orTaken(fn () => $book->handle($service, $request->practitioner(), $request->startsAt(), $request->person()));
+        $appointment = $request->orTaken(fn () => $book->handle($service, $request->practitioner(), $request->startsAt(), [...$request->person(), 'patient_id' => $request->validated('patient_id')]));
 
         return $this->saved($appointment, __('Appointment made.'));
     }
@@ -81,6 +87,7 @@ class AppointmentController extends Controller
                 'guardian_phone' => $appointment->guardian_phone,
                 'answers' => $appointment->answers ?? [],
             ],
+            'patient' => $appointment->patient?->line(),
             'next' => array_column($appointment->nextStatuses(), 'value'),
         ]);
     }

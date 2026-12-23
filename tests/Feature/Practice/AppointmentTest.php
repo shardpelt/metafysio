@@ -148,7 +148,7 @@ test('the next visit is a week later at the same time, for the same person', fun
     $appointment = appointmentAt('2027-01-04 09:00', ['name' => 'Example Person', 'phone' => '560 1234', 'date_of_birth' => '1990-05-14', 'locale' => 'nl']);
 
     $this->get(route('practice.appointments.create', ['from' => $appointment->id]))->assertInertia(fn (Assert $page) => $page->where('proposal', [
-        'service_id' => $this->service->id, 'date' => '2027-01-11', 'time' => '09:00',
+        'patient_id' => null, 'service_id' => $this->service->id, 'date' => '2027-01-11', 'time' => '09:00',
         'name' => 'Example Person', 'phone' => '560 1234', 'email' => 'booker@example.com', 'locale' => 'nl', 'date_of_birth' => '1990-05-14',
         'guardian_name' => null, 'guardian_phone' => null,
     ]));

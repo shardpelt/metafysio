@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Booking;
 
+use App\Support\PhoneNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class MessageRequest extends VisitorRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'reply_to' => ['required', 'string', 'max:200', Rule::anyOf([['email:filter'], [self::PHONE]])],
+            'reply_to' => ['required', 'string', 'max:200', Rule::anyOf([['email:filter'], [PhoneNumber::RULE]])],
             // The page stops at 2000; a browser counts the end of a line once and sends it as two.
             'text' => ['required', 'string', 'max:4000'],
             // People don't see this field; robots fill it in.

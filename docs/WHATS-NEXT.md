@@ -5,7 +5,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branches:** work happens on `claude/confident-mccarthy-12eqju`; the owner merges it into `main`. GitHub still opens the work branch first.
-- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
@@ -20,15 +20,16 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-In this order. The first two build on our advice for O3; another answer changes them. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `patients` and `link-booking` ([ROADMAP.md](ROADMAP.md#m3-clients)).
+1. `questionnaires` ([ROADMAP.md](ROADMAP.md#m3-clients)).
 2. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Patients.** Staff link an appointment to a patient, new or existing, with likely ones suggested. A list with search, and a page per patient with every visit. It follows our advice for O3.
 - 2026-12-23: **Sharing and finding.** A shared link shows the logo with the title and text of its page. Search engines get a site map, and the practice's address and hours as data.
 - 2026-12-23: **The practice's own questions.** Per service, at most five, on the booking form. The answers are encrypted and stand on the page of the appointment.
 - 2026-12-23: **Errors and updates.** The owner gets an email when something breaks, without anyone's data in it. GitHub proposes updates every month, and warns about unsafe packages every week.
@@ -38,4 +39,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **The logo** of the practice, as it is now, on the site, the practice side and the icons.
 - 2026-12-23: **More than one practitioner.** Each has their own hours, time off, calendar and services. A booker can choose one, or leave it at "Doesn't matter".
 - 2026-12-23: **Roles and staff.** The main practitioner adds people, says what they may open, and switches off who leaves. Only he and the owner change the site; the owner sees nothing about patients.
-- 2026-12-23: **A demo to show around.** One command puts it on a small server, with made-up people and a password in front; every night it starts afresh.

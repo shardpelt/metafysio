@@ -4,6 +4,7 @@ namespace App\Models\Scheduling;
 
 use App\Concerns\Audited;
 use App\Enums\Scheduling\AppointmentStatus;
+use App\Models\Patients\Patient;
 use App\Models\User;
 use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
@@ -21,12 +22,13 @@ use Illuminate\Support\Carbon;
 /**
  * One service, at one time, for one person, with one practitioner. PostgreSQL refuses two that overlap.
  *
- * Who comes is what was typed in the form, not a patient (docs/adr/0004). What says something about a person is
+ * Who comes is what was typed in the form. Staff link the patient, at the first visit (docs/adr/0004). What says something about a person is
  * hidden: a page gets it field by field, or not at all.
  *
  * @property string $id
  * @property string $service_id
  * @property int $practitioner_id
+ * @property string|null $patient_id empty until staff say who it is
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at copied from the service's length when it was booked
  * @property AppointmentStatus $status
@@ -46,9 +48,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Service $service
  * @property-read User $practitioner
+ * @property-read Patient|null $patient
  */
-#[Fillable(['service_id', 'practitioner_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers', 'locale', 'campaign'])]
-#[Hidden(['name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers'])]
+#[Fillable(['service_id', 'practitioner_id', 'patient_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers', 'locale', 'campaign'])]
+#[Hidden(['patient_id', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers'])]
 class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
@@ -87,6 +90,14 @@ class Appointment extends Model
     public function practitioner(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Patient, $this>
+     */
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
     }
 
     /** Its own length, which the service may have changed since. */
@@ -133,11 +144,16 @@ class Appointment extends Model
         $this->note(['reminded_at' => now()]);
     }
 
+    public function linkTo(Patient $patient): void
+    {
+        $this->note(['patient_id' => $patient->id]);
+    }
+
     /**
      * What we did about it is no change of the appointment, so updated_at stays: the calendar file and the
      * reminders go by when it was last changed.
      *
-     * @param  array<string, CarbonImmutable|null>  $values
+     * @param  array<string, CarbonImmutable|string|null>  $values
      */
     private function note(array $values): void
     {

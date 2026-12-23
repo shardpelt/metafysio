@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Scheduling\AppointmentStatus;
 use App\Enums\StaffRole;
 use App\Models\Contact\Message;
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
+use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
@@ -87,6 +89,14 @@ class DatabaseSeeder extends Seeder
 
         foreach ([[0, '09:00'], [1, '10:30'], [3, '14:00'], [4, '08:00'], [7, '08:30'], [8, '13:00'], [9, '15:30']] as $i => [$day, $time]) {
             Appointment::factory()->for($services[$i % 2])->for($lead, 'practitioner')->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
+        }
+
+        // Two who were treated before; their next visit is booked, and nobody linked that yet.
+        foreach (Appointment::query()->with('service')->oldest('starts_at')->limit(2)->get() as $appointment) {
+            $patient = Patient::create([...$appointment->only(['name', 'date_of_birth', 'email', 'phone', 'locale'])]);
+            Appointment::factory()->for($patient)->for($appointment->service)->for($lead, 'practitioner')
+                ->at(PracticeClock::local($appointment->starts_at)->subWeek()->format('Y-m-d H:i'))
+                ->create([...$patient->only(['name', 'date_of_birth', 'email', 'phone']), 'status' => AppointmentStatus::Attended]);
         }
 
         // A Saturday morning extra, a day off for one, and a day off for everyone.
