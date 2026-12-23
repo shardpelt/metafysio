@@ -61,10 +61,10 @@ test('only another appointment is in the way', function () {
     Mail::assertNothingQueued();
 });
 
-test('a year that was typed wrong is refused', function () {
-    $this->put(route('practice.appointments.update', appointmentAt('2027-01-11 09:00')), ['date' => '0027-01-11', 'time' => '09:00'])
+test('a year that was typed wrong is refused', function (string $date) {
+    $this->put(route('practice.appointments.update', appointmentAt('2027-01-11 09:00')), ['date' => $date, 'time' => '09:00'])
         ->assertSessionHasErrors('date');
-});
+})->with(['0027-01-11', '2207-01-11']);
 
 test('what became of an appointment', function (string $at, AppointmentStatus $from, AppointmentStatus $to, bool $allowed) {
     $appointment = appointmentAt($at, ['status' => $from]);

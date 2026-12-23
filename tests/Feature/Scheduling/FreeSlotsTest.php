@@ -109,6 +109,12 @@ test('each practitioner has their own hours, appointments and time off, and time
         ->and($slots)->not->toHaveKey('2027-01-18');
 });
 
+test('time off that began before today still counts', function () {
+    TimeOff::create(['starts_at' => PracticeClock::utc('2027-01-01 00:00'), 'ends_at' => PracticeClock::utc('2027-01-15 23:59')]);
+
+    expect(array_key_first(freeSlots()))->toBe('2027-01-18');
+});
+
 test('hours that touch are one stretch, so a visit can go across', function () {
     opened(2, '08:00', '08:30');
     opened(2, '08:30', '09:00');

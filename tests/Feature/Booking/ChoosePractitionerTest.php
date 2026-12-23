@@ -53,10 +53,10 @@ test('with someone chosen only their times are there, all the way to the appoint
 
 test('when it doesn’t matter, whoever has the fewest appointments that day gets it', function () {
     Appointment::factory()->for($this->first, 'practitioner')->at('2027-01-11 11:00')->create();
-    // Another day, and a cancelled one, don't count.
+    // A day before or after, and a cancelled one, don't count.
     Appointment::factory()->for($this->second, 'practitioner')->count(2)->sequence(
         ['starts_at' => PracticeClock::utc('2027-01-18 09:00'), 'ends_at' => PracticeClock::utc('2027-01-18 09:45')],
-        ['starts_at' => PracticeClock::utc('2027-01-25 09:00'), 'ends_at' => PracticeClock::utc('2027-01-25 09:45')],
+        ['starts_at' => PracticeClock::utc('2027-01-04 09:00'), 'ends_at' => PracticeClock::utc('2027-01-04 09:45')],
     )->create();
     Appointment::factory()->for($this->second, 'practitioner')->at('2027-01-11 14:00')->cancelled()->create();
 
@@ -67,6 +67,14 @@ test('when it doesn’t matter, whoever has the fewest appointments that day get
     bookWith('', email: 'second@example.com')->assertOk()->assertSee('With First Practitioner');
     $this->followingRedirects();
     bookWith('', email: 'third@example.com')->assertOk()->assertSee('That time is no longer free.');
+});
+
+test('it is never someone who has no time then, however quiet their day', function () {
+    Appointment::factory()->for($this->second, 'practitioner')->at('2027-01-11 14:00')->create();
+
+    // In the afternoon only the second one is there.
+    $this->followingRedirects();
+    bookWith('', '16:00')->assertOk()->assertSee('With Second Practitioner');
 });
 
 test('visitors see no choice while one person does the service, or has any time', function (Closure $change) {

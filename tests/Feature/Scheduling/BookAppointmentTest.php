@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Scheduling\BookAppointment;
+use App\Actions\Scheduling\MoveAppointment;
 use App\Exceptions\TimeTaken;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
@@ -19,6 +20,13 @@ test('a time that was taken a moment ago is refused, and nothing else breaks', f
     // Someone else, in another room.
     app(BookAppointment::class)->handle($service, User::factory()->create(), PracticeClock::utc('2027-01-11 09:30'), $person);
     expect(Appointment::count())->toBe(3);
+});
+
+test('a move to a time that was just taken leaves the appointment as it was, also for what comes next', function () {
+    [$mine, $theirs] = collect(['09:00', '14:00'])->map(fn (string $time) => Appointment::factory()->at("2027-01-11 {$time}")->create());
+
+    expect(fn () => app(MoveAppointment::class)->handle($mine, $theirs->starts_at))->toThrow(TimeTaken::class)
+        ->and($mine->starts_at)->toEqual(PracticeClock::utc('2027-01-11 09:00'));
 });
 
 test('what was agreed stays when the service changes', function () {

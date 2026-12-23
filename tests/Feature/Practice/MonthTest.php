@@ -54,6 +54,8 @@ test('extra hours that are not possible are refused', function (array $change, s
 })->with([
     'they end before they start' => [['closes_at' => '08:00'], 'closes_at'],
     'no date' => [['date' => ''], 'date'],
+    'the year is "27"' => [['date' => '0027-01-16'], 'date'],
+    'the year is "2207"' => [['date' => '2207-01-16'], 'date'],
     'nobody who works here' => [['practitioner' => 0], 'practitioner'],
 ]);
 
@@ -80,13 +82,6 @@ test('the boss opens extra hours for a colleague', function () {
         ->assertSessionHasNoErrors();
 
     expect(ExtraHours::sole()->practitioner_id)->toBe($colleague->id);
-});
-
-test('extra hours in a year that was typed wrong are refused', function () {
-    $this->post(route('practice.extra-hours.store'), ['date' => '0027-01-16', 'opens_at' => '09:00', 'closes_at' => '12:00'])
-        ->assertSessionHasErrors('date');
-
-    expect(ExtraHours::count())->toBe(0);
 });
 
 test('blocking a day says how many are still booked then', function () {

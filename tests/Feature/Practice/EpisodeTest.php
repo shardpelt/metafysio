@@ -34,13 +34,14 @@ test('an episode opened at a visit has that visit in it', function () {
 
 test('only visits that someone came to are counted', function () {
     $episode = Episode::factory()->for($this->patient)->create(['approved_visits' => 9]);
+    Episode::factory()->for($this->patient)->create(['opened_on' => '2020-01-06']);
 
     foreach (['Attended', 'Missed', 'Attended', 'Booked'] as $day => $status) {
         Appointment::factory()->for($this->patient)->for($episode)->at('2027-01-0'.($day + 4).' 09:00')->create(['status' => constant(AppointmentStatus::class."::{$status}")]);
     }
 
     $this->get(route('practice.patients.show', $this->patient))->assertInertia(fn (Assert $page) => $page
-        ->where('episodes.0.visits', 2)->where('episodes.0.approved', 9));
+        ->where('episodes.0.visits', 2)->where('episodes.0.approved', 9)->where('episodes.1.visits', 0));
 });
 
 test('a visit can only be in an episode of its own patient', function () {
@@ -52,6 +53,8 @@ test('a visit can only be in an episode of its own patient', function () {
     $choose($theirs)->assertSessionHasErrors('episode');
     $choose($own)->assertRedirect(route('practice.appointments.show', $visit));
     expect($visit->fresh()->episode_id)->toBe($own->id);
+    $visit->refresh()->linkTo($this->patient);
+    expect($visit->fresh()->episode_id)->toBe($own->id);
 
     // The wrong patient was linked: the episode goes with it.
     $visit->refresh()->linkTo(Patient::factory()->create());
@@ -59,6 +62,13 @@ test('a visit can only be in an episode of its own patient', function () {
     $choose($own)->assertSessionHasErrors('episode');
 
     expect(fn () => $visit->putIn($own))->toThrow(QueryException::class);
+});
+
+test('an episode is not opened at a visit of someone else', function () {
+    $theirs = Appointment::factory()->for(Patient::factory())->create();
+
+    $this->post(route('practice.patients.episodes.store', $this->patient), ['complaint_id' => $this->complaint->id, 'opened_on' => '2027-01-11', 'appointment' => $theirs->id])
+        ->assertSessionHasErrors('appointment');
 });
 
 test('a visit without a patient has no episode', function () {
@@ -119,4 +129,8 @@ test('the main practitioner keeps the list of complaints, and a hidden one stays
     $this->get(route('practice.patients.episodes.create', $this->patient))->assertInertia(fn (Assert $page) => $page->has('complaints', 1));
     $this->get(route('practice.episodes.edit', $episode))->assertInertia(fn (Assert $page) => $page->has('complaints', 2));
     $this->get(route('practice.complaints.index'))->assertInertia(fn (Assert $page) => $page->has('complaints', 2));
+
+    // A box without its tick isn't sent at all.
+    $this->put(route('practice.complaints.update', $this->complaint), ['region' => 'shoulder', 'name' => 'Frozen shoulder'])->assertSessionHasNoErrors();
+    expect($this->complaint->refresh()->is_hidden)->toBeFalse();
 });

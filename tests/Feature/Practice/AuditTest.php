@@ -3,6 +3,8 @@
 use App\Enums\Records\AuditAction;
 use App\Enums\StaffRole;
 use App\Models\Contact\Message;
+use App\Models\Intake\Intake;
+use App\Models\Patients\Patient;
 use App\Models\Records\AuditLine;
 use App\Models\Scheduling\Appointment;
 use App\Models\User;
@@ -88,8 +90,21 @@ test('the main practitioner reads the log, of everything or of one appointment',
         ->where('lines.data.0.who', auth()->user()->name)
         ->where('lines.data.6.who', null));
 
+    Intake::create(['appointment_id' => $one->id, 'name' => 'Shockwave', 'answers' => []]);
     $this->get(route('practice.audit.index', ['appointment' => $one->id]))->assertInertia(fn (Assert $page) => $page
-        ->has('lines.data', 3)
-        ->where('lines.data.0.address', "/practice/appointments/create?from={$one->id}")
-        ->where('lines.data.2.action', 'made'));
+        ->has('lines.data', 4)
+        ->where('lines.data.0.subject_type', 'intakes')
+        ->where('lines.data.1.address', "/practice/appointments/create?from={$one->id}")
+        ->where('lines.data.3.action', 'made'));
+});
+
+test('older lines about one patient are about that patient too', function () {
+    $this->actingAsStaff();
+    $patient = Patient::factory()->create();
+    foreach (range(1, 50) as $time) {
+        $patient->audit(AuditAction::Changed, ['phone']);
+    }
+
+    $this->get(route('practice.audit.index', ['patient' => $patient->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('lines.next_page_url', fn (string $address) => str_contains($address, "patient={$patient->id}")));
 });

@@ -78,8 +78,10 @@ test('what a restored backup brings back is erased again, also a visit that was 
     foreach ($backup as $table => $lines) {
         DB::table($table)->insert($lines);
     }
+    // In the backup this one was still linked to them.
+    Appointment::factory()->for($this->patient)->create();
 
     $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 1.')->assertSuccessful();
-    expect(wholeDatabase())->not->toContain('Ana Example');
+    expect(wholeDatabase())->not->toContain('Ana Example')->and(Appointment::count())->toBe(0);
     $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 0.');
 });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Patients\Patient;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,18 @@ test('bytes that are no text are refused, and are no error', function (string $b
 
     expect(sentMails())->toBe([]);
 })->with(['half a character' => "Ren\xC3", 'a zero byte' => "Re\0n"]);
+
+test('nonsense in an address of the practice side is refused, and is no error', function (string $address) {
+    $this->actingAsStaff()->get($address)->assertRedirect();
+
+    expect(sentMails())->toBe([]);
+})->with([
+    'the log' => fn () => route('practice.audit.index', ['patient' => 'x']),
+    'the calendar' => fn () => route('practice.calendar', ['date' => 'x']),
+    'an appointment' => fn () => route('practice.appointments.create', ['from' => 'x']),
+    'a patient' => fn () => route('practice.patients.create', ['appointment' => 'x']),
+    'an episode' => fn () => route('practice.patients.episodes.create', [Patient::factory()->create(), 'appointment' => 'x']),
+]);
 
 test('when the email can not be sent either, the visitor still gets the page that says so', function () {
     config(['app.debug' => false, 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);

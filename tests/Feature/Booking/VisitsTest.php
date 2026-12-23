@@ -19,12 +19,23 @@ test('whoever has the inbox sees all that was booked with that address, and noth
     ($this->book)('2026-12-07 09:00', ['status' => AppointmentStatus::Attended, 'email' => 'ANA@example.com', 'name' => 'Ben Example']);
     ($this->book)('2026-12-08 09:00', ['status' => AppointmentStatus::Cancelled, 'name' => 'Cancelled Example']);
     ($this->book)('2026-12-09 09:00', ['email' => 'someone@example.com', 'name' => 'Dan Example']);
+    ($this->book)('2026-12-10 09:00', ['status' => AppointmentStatus::Missed, 'name' => 'Missed Example']);
+    // Staff didn't write down yet what became of it.
+    ($this->book)('2026-12-11 09:00', ['name' => 'Eva Example']);
 
     ($this->login)()->assertRedirect('/en/visits');
 
-    $this->get('/en/visits')->assertSeeInOrder(['Coming', 'Monday 11 January', 'Ana', 'Earlier', 'Monday 7 December', 'Ben', 'Book this again'])
+    $this->get('/en/visits')->assertSeeInOrder(['Coming', 'Monday 11 January', 'Ana', 'Earlier', 'Friday 11 December', 'Eva', 'Monday 7 December', 'Ben', 'Book this again'])
         ->assertSee("/en/appointments/{$coming->id}", false)
-        ->assertDontSee('Example')->assertDontSee('Cancelled')->assertDontSee('Dan');
+        ->assertDontSee('Example')->assertDontSee('Cancelled')->assertDontSee('Dan')->assertDontSee('Missed');
+});
+
+test('logging in begins a new session, so one that someone else put in the browser is worth nothing', function () {
+    $this->withCookie(config('session.cookie'), $planted = str_repeat('a', 40));
+
+    ($this->login)();
+
+    expect(session()->getId())->not->toBe($planted);
 });
 
 test('someone who is already inside before their time gets no link that leads nowhere', function () {

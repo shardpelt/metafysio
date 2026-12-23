@@ -132,7 +132,7 @@ test('the email is in the language of the booking, and its button opens the page
     'Papiamento' => ['pap', 'Bo cita ta confirma', 'Dialuna 11 januari, 09:00', 'AWG 120.00'],
 ]);
 
-test('without an email address nobody gets one but the practice, and without its address only the practitioner', function () {
+test('without an email address nobody gets one but the practice, and without its address only the practitioner, unless they left', function () {
     $appointment = bookByMail(email: null);
     expect(sentTo('practice@example.com'))->toHaveCount(1);
 
@@ -141,6 +141,10 @@ test('without an email address nobody gets one but the practice, and without its
 
     expect(sentTo('practitioner@example.com'))->toHaveCount(1)
         ->and(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(2);
+
+    $this->practitioner->update(['is_active' => false]);
+    app(CancelAppointment::class)->handle(Appointment::factory()->for($this->practitioner, 'practitioner')->at('2027-01-11 14:00')->create(['email' => null]));
+    expect(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(2);
 });
 
 test('nothing is sent when nothing changed', function () {

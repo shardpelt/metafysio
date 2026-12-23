@@ -97,12 +97,14 @@ test('patients who look like the booker are suggested, the most alike first, and
     $appointment = Appointment::factory()->create(['name' => 'Jose Example', 'date_of_birth' => '1980-02-01', 'phone' => '560 1234', 'email' => 'home@example.com']);
     $family = Patient::factory()->create(['email' => 'Home@example.com']);
     $same = Patient::factory()->create(['name' => 'José Example', 'date_of_birth' => '1980-02-01', 'phone' => '+297 560-1234']);
+    $namesake = Patient::factory()->create(['name' => 'Jose Example', 'date_of_birth' => '1950-02-01']);
     Patient::factory()->create();
 
     $this->get(route('practice.appointments.patient.edit', $appointment))->assertInertia(fn (Assert $page) => $page
-        ->has('likely', 2)
+        ->has('likely', 3)
         ->where('likely.0.id', $same->id)->where('likely.0.same', ['name', 'date of birth', 'phone'])
-        ->where('likely.1.id', $family->id)->where('likely.1.same', ['email']));
+        ->where('likely.1.id', $namesake->id)->where('likely.1.same', ['name'])
+        ->where('likely.2.id', $family->id)->where('likely.2.same', ['email']));
 });
 
 test('an appointment without a phone or email is like nobody for that', function () {

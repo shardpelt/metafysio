@@ -6,6 +6,7 @@ use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Illuminate\Testing\TestResponse;
 
@@ -139,6 +140,9 @@ test('when someone else was first, the other times are shown and what was typed 
 
     book()->assertRedirect("/en/book/{$this->service->id}");
     $this->get("/en/book/{$this->service->id}")->assertSee('That time is no longer free.')->assertDontSee(url(details()));
+    // The next one they tap is gone too.
+    $this->get("/en/book/{$this->service->id}/details?start=2027-01-11T09:30")->assertRedirect("/en/book/{$this->service->id}");
+    $this->get("/en/book/{$this->service->id}")->assertSee('That time is no longer free.');
     $this->get("/en/book/{$this->service->id}/details?start=2027-01-11T10:15")->assertOk()->assertSee('Example Person');
 
     expect(Appointment::count())->toBe(1);
@@ -156,6 +160,24 @@ test('tapping the button twice makes one appointment and shows it twice', functi
 
     expect(book()->headers->get('Location'))->toBe($first)
         ->and(Appointment::count())->toBe(1);
+});
+
+test('after cancelling, the same time can be booked again', function () {
+    book();
+    Appointment::sole()->update(['status' => AppointmentStatus::Cancelled]);
+    book();
+
+    expect(Appointment::query()->standing()->count())->toBe(1);
+});
+
+test('for a second person at the same time it is another appointment', function () {
+    opened(1, '08:00', '17:00', User::factory()->create());
+    $this->service->practitioners()->sync(User::query()->treating()->pluck('id'));
+
+    book();
+    book(['name' => 'Second Person']);
+
+    expect(Appointment::query()->pluck('name')->all())->toEqualCanonicalizing(['Example Person', 'Second Person']);
 });
 
 test('someone who types the details of another person learns nothing about them', function () {

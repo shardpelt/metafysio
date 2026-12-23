@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
 test('reset password link screen can be rendered', function () {
@@ -47,8 +48,8 @@ test('password can be reset with valid token', function () {
         $response = $this->post(route('password.update'), [
             'token' => $notification->token,
             'email' => $user->email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'another password',
+            'password_confirmation' => 'another password',
         ]);
 
         $response
@@ -57,6 +58,8 @@ test('password can be reset with valid token', function () {
 
         return true;
     });
+
+    expect(Hash::check('another password', $user->refresh()->password))->toBeTrue();
 });
 
 test('password cannot be reset with invalid token', function () {
