@@ -18,6 +18,10 @@ The calendar of the practice, on a tablet:
 
 ![A week in the calendar, with the names and visits of made-up people](docs/images/calendar.webp)
 
+In the month a practitioner taps a day to block it, or to open extra hours:
+
+![A month in the calendar, with the hours of each day, a course and a public holiday](docs/images/month.webp)
+
 Everyone in the pictures is made up, and so are the prices. A demo you can click through: [docs/recipes.md](docs/recipes.md#put-the-demo-online).
 
 ## Start it on your own machine

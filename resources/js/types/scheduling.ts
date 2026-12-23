@@ -48,12 +48,28 @@ export type CalendarAppointment = Stretch & {
     status: AppointmentStatus;
 };
 
-export type CalendarDay = {
+type Day = {
     date: string;
     label: string;
     today: boolean;
+    past: boolean;
     weekend: boolean;
-    appointments: CalendarAppointment[];
     open: Stretch[];
-    off: (Stretch & { note: string | null })[];
+    /** The part of `open` that is only for this date. */
+    extra: (Stretch & { id: string })[];
+    off: (Stretch & {
+        id: string;
+        /** Of the whole time off, which can be longer than this day. */
+        from: string;
+        until: string;
+        everyone: boolean;
+        note: string | null;
+    })[];
 };
+
+export type CalendarDay = Day & { appointments: CalendarAppointment[] };
+
+/** A day of the month: how many come, not who. */
+export type MonthDay = Day & { booked: number };
+
+export type CalendarView = 'day' | 'week' | 'month';

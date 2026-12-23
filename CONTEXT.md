@@ -67,6 +67,10 @@ _Avoid_: treatment, product, appointment type
 **Opening hours**:
 The weekly pattern in which a practitioner can be booked. The site shows those of everyone together.
 
+**Extra hours**:
+A stretch on one date in which a practitioner can be booked, on top of the opening hours.
+_Avoid_: exception, special hours
+
 **Time off**:
 A stretch in which a practitioner, or everyone, can't be booked, whatever the opening hours say: a vacation, a course, a public holiday.
 _Avoid_: closure, block, holiday

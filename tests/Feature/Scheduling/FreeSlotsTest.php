@@ -81,13 +81,13 @@ test('a long service has fewer starts, and one that never fits has none', functi
     expect(freeSlots())->toBe([]);
 });
 
-test('it takes four queries, however many days, appointments and practitioners there are', function () {
+test('it takes five queries, however many days, appointments and practitioners there are', function () {
     Appointment::factory()->for($this->service)->at('2027-01-11 09:00')->create();
     Appointment::factory()->for($this->service)->at('2027-01-18 09:00')->create();
 
     opened(1, '08:00', '12:00', User::factory()->create());
 
-    $this->expectsDatabaseQueryCount(4);
+    $this->expectsDatabaseQueryCount(5);
 
     freeSlots();
 });
@@ -114,4 +114,18 @@ test('hours that touch are one stretch, so a visit can go across', function () {
     opened(2, '08:30', '09:00');
 
     expect(array_keys(freeSlots()['2027-01-05']))->toBe(['2027-01-05T08:00', '2027-01-05T08:15']);
+});
+
+test('extra hours are free on that date only, and for that practitioner', function () {
+    // A Tuesday, when nobody is there otherwise, and the hour after closing time on a Monday.
+    practitioner()->extraHours()->create(['date' => '2027-01-12', 'opens_at' => '09:00', 'closes_at' => '10:00']);
+    practitioner()->extraHours()->create(['date' => '2027-01-11', 'opens_at' => '17:00', 'closes_at' => '18:00']);
+    User::factory()->create();
+
+    $slots = freeSlots();
+
+    expect($slots['2027-01-12'])->toBe(['2027-01-12T09:00' => [practitioner()->id], '2027-01-12T09:15' => [practitioner()->id]])
+        ->and($slots)->not->toHaveKey('2027-01-19')
+        ->and(array_key_last($slots['2027-01-11']))->toBe('2027-01-11T17:15')
+        ->and($slots['2027-01-11'])->toHaveKey('2027-01-11T16:30');
 });

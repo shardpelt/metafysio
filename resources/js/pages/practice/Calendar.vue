@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
-import Heading from '@/components/Heading.vue';
-import PractitionerSwitch from '@/components/PractitionerSwitch.vue';
-import { Button } from '@/components/ui/button';
+import CalendarBar from '@/components/CalendarBar.vue';
 import { calendar } from '@/routes/practice';
-import { create, show } from '@/routes/practice/appointments';
-import type { AppointmentStatus, CalendarDay, Option, Stretch } from '@/types';
+import { show } from '@/routes/practice/appointments';
+import type {
+    AppointmentStatus,
+    CalendarDay,
+    CalendarView,
+    Option,
+    Stretch,
+} from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
@@ -17,17 +20,13 @@ const { days, practitioner } = defineProps<{
     /** Whose calendar this is. */
     practitioner: number;
     practitioners: Option<number>[];
-    view: 'day' | 'week';
+    view: CalendarView;
     date: string;
     title: string;
     previous: string;
     next: string;
     days: CalendarDay[];
 }>();
-
-/** This calendar, at another day or in another view. */
-const to = (query: Record<string, string | number>) =>
-    calendar({ query: { practitioner, ...query } });
 
 /** Half an hour is high enough to tap, and to show who comes. */
 const PIXELS_PER_MINUTE = 1.6;
@@ -79,53 +78,15 @@ function place(stretch: Stretch) {
     <Head title="Calendar" />
 
     <div class="px-4 py-6">
-        <div class="flex items-start justify-between gap-4">
-            <Heading :title="title" />
-            <Button as-child size="lg">
-                <Link :href="create({ query: { practitioner } })"
-                    >New appointment</Link
-                >
-            </Button>
-        </div>
-
-        <PractitionerSwitch
+        <CalendarBar
+            :practitioner="practitioner"
             :practitioners="practitioners"
-            :current="practitioner"
-            :address="(id) => to({ view, date, practitioner: id })"
-            class="mb-4"
+            :view="view"
+            :date="date"
+            :title="title"
+            :previous="previous"
+            :next="next"
         />
-
-        <div class="mb-4 flex flex-wrap items-center gap-2">
-            <Button as-child variant="outline" size="icon-lg">
-                <Link :href="to({ view, date: previous })" aria-label="Earlier"
-                    ><ChevronLeft
-                /></Link>
-            </Button>
-            <Button as-child variant="outline" size="lg">
-                <Link :href="to({ view })">Today</Link>
-            </Button>
-            <Button as-child variant="outline" size="icon-lg">
-                <Link :href="to({ view, date: next })" aria-label="Later"
-                    ><ChevronRight
-                /></Link>
-            </Button>
-
-            <div class="ml-auto flex gap-2">
-                <Button
-                    v-for="choice in ['day', 'week'] as const"
-                    :key="choice"
-                    as-child
-                    size="lg"
-                    :variant="choice === view ? 'default' : 'outline'"
-                >
-                    <Link
-                        :href="to({ view: choice, date })"
-                        :aria-current="choice === view || undefined"
-                        >{{ choice === 'day' ? 'Day' : 'Week' }}</Link
-                    >
-                </Button>
-            </div>
-        </div>
 
         <div class="overflow-x-auto rounded-xl border bg-card">
             <div
@@ -138,7 +99,15 @@ function place(stretch: Stretch) {
                 <Link
                     v-for="day in shown"
                     :key="day.date"
-                    :href="to({ view: 'day', date: day.date })"
+                    :href="
+                        calendar({
+                            query: {
+                                practitioner,
+                                view: 'day',
+                                date: day.date,
+                            },
+                        })
+                    "
                     class="flex min-h-11 items-center justify-center border-b border-l text-sm font-medium"
                     :class="{ 'bg-primary text-primary-foreground': day.today }"
                     >{{ day.label }}</Link

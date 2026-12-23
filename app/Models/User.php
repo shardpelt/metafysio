@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Enums\StaffRole;
 use App\Models\Scheduling\Appointment;
+use App\Models\Scheduling\ExtraHours;
 use App\Models\Scheduling\Service;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -67,6 +68,14 @@ class User extends Authenticatable implements PasskeyUser
     public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class, 'practitioner_service', 'practitioner_id');
+    }
+
+    /**
+     * @return HasMany<ExtraHours, $this>
+     */
+    public function extraHours(): HasMany
+    {
+        return $this->hasMany(ExtraHours::class, 'practitioner_id');
     }
 
     /**

@@ -44,7 +44,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | Area | Holds | State |
 |---|---|---|
 | **Content** | the practice's own texts, specialties | Built |
-| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, free times, appointments made by visitors and by staff, the emails about them, the practice's calendar |
+| **Scheduling** | services, opening hours, extra hours, time off, appointments, booking questions | Built: services, opening hours, extra hours, time off, free times, appointments made by visitors and by staff, the emails about them, the practice's calendar |
 | **Contact** | messages from the contact form | Built |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
@@ -121,7 +121,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services`, `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `time_off` (without a practitioner it is for everyone), `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services`, `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `extra_hours` (per practitioner, for one date), `time_off` (without a practitioner it is for everyone), `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
 **Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two of one practitioner that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Later it gets the patient, empty until staff links one.
 

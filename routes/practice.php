@@ -4,6 +4,7 @@ use App\Http\Controllers\Practice\AppointmentController;
 use App\Http\Controllers\Practice\AppointmentStatusController;
 use App\Http\Controllers\Practice\CalendarController;
 use App\Http\Controllers\Practice\CampaignController;
+use App\Http\Controllers\Practice\ExtraHoursController;
 use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
 use App\Http\Controllers\Practice\ServiceController;
@@ -28,6 +29,7 @@ Route::middleware('can:patients')->group(function () {
 
     Route::singleton('hours', OpeningHoursController::class)->only(['edit', 'update']);
     Route::resource('time-off', TimeOffController::class)->only(['store', 'destroy']);
+    Route::resource('extra-hours', ExtraHoursController::class)->only(['store', 'destroy'])->parameters(['extra-hours' => 'extraHours']);
 });
 
 Route::middleware('can:site')->group(function () {

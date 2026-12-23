@@ -9,6 +9,7 @@ use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
+use App\Models\Scheduling\TimeOff;
 use App\Models\User;
 use App\Support\PracticeClock;
 use Illuminate\Database\Seeder;
@@ -83,6 +84,12 @@ class DatabaseSeeder extends Seeder
         foreach ([[0, '09:00'], [1, '10:30'], [3, '14:00'], [4, '08:00'], [7, '08:30'], [8, '13:00'], [9, '15:30']] as $i => [$day, $time]) {
             Appointment::factory()->for($services[$i % 2])->for($lead, 'practitioner')->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
         }
+
+        // A Saturday morning extra, a day off for one, and a day off for everyone.
+        $day = fn (int $number) => $monday->addDays($number)->toDateString();
+        $lead->extraHours()->create(['date' => $day(12), 'opens_at' => '09:00', 'closes_at' => '12:00']);
+        TimeOff::create(['practitioner_id' => $lead->id, 'starts_at' => PracticeClock::utc("{$day(16)} 00:00"), 'ends_at' => PracticeClock::utc("{$day(17)} 23:59"), 'note' => 'Course']);
+        TimeOff::create(['starts_at' => PracticeClock::utc("{$day(22)} 00:00"), 'ends_at' => PracticeClock::utc("{$day(22)} 23:59"), 'note' => 'Public holiday']);
 
         foreach ([[1, '10:30'], [3, '17:00'], [8, '11:00']] as [$day, $time]) {
             Appointment::factory()->for($services[1])->for($colleague, 'practitioner')->at("{$monday->addDays($day)->toDateString()} {$time}")->create();

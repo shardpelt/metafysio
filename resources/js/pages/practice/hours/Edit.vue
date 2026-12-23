@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { Plus, X } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import AppointmentLinks from '@/components/AppointmentLinks.vue';
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit, update } from '@/routes/practice/hours';
 import { destroy, store } from '@/routes/practice/time-off';
+import { calendar } from '@/routes/practice';
 import type { AppointmentLink, OpeningHour, Option, TimeOff } from '@/types';
 
 defineOptions({
@@ -95,6 +96,14 @@ watch(firstDay, (day) => {
                 title="Opening hours"
                 description="When people can book, every week. The site shows them too."
             />
+            <p class="-mt-4 mb-6 text-sm text-muted-foreground">
+                Other hours on one date, or a day off?
+                <Link
+                    :href="calendar({ query: { practitioner, view: 'month' } })"
+                    class="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >Tap that day in the month</Link
+                >
+            </p>
 
             <Form
                 v-bind="update.form()"

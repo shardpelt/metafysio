@@ -42,8 +42,9 @@ test('it shows the opening hours, and the part of time off that falls on a day',
 
     $this->get(route('practice.calendar'))->assertInertia(fn (Assert $page) => $page
         ->where('days.1.open', [['start' => 480, 'minutes' => 240]])
-        ->where('days.1.off', [['start' => 600, 'minutes' => 840, 'note' => 'Course']])
-        ->where('days.2.off', [['start' => 0, 'minutes' => 540, 'note' => 'Course']])
+        ->where('days.1.off.0.start', 600)->where('days.1.off.0.minutes', 840)->where('days.1.off.0.note', 'Course')
+        ->where('days.2.off.0.start', 0)->where('days.2.off.0.minutes', 540)
+        ->where('days.2.off.0.from', 'Tue 5 Jan, 10:00 AM')->where('days.2.off.0.until', 'Wed 6 Jan, 9:00 AM')
         ->where('days.3.off', [])->where('days.0.off', []));
 });
 

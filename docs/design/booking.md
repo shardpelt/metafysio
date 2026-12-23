@@ -39,10 +39,11 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 ## For the practice
 
 - **Calendar** (built): a day and a week of one practitioner, first your own, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, later with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes to you today; messages and whom to call are for everyone.
+- **The month** (built) is for planning: per day the hours, what is blocked, and how many are booked, without names. Tap a day to block it or a part of it, or to open extra hours on that date only. A colleague's month can be looked at; only the main practitioner changes it.
 - **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. It is with whoever staff choose, also when that person doesn't do the service. Email and date of birth may be missing.
 - **The next visit** (built): from an appointment, make another one for the same person, with the details filled in, a week later at the same time, with the same practitioner. Patients come back weekly, so this is the button used most.
 - **Move, cancel, attended, missed** (built). Staff move it to any time, or to a colleague; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
-- **Time off** over existing appointments is allowed (built). It shows which ones are in the way, to move or cancel them one by one.
+- **Time off** over existing appointments is allowed (built). It says how many are in the way, and the page of the opening hours lists them, to move or cancel one by one.
 - **A change never moves an appointment** (built). After new opening hours the page lists what is booked outside them (`FindOutsideHours`), and the page of someone who is switched off lists what is still booked with them.
 - **Per campaign:** how many appointments came, how many were attended.
 
@@ -53,7 +54,7 @@ Worked out when someone looks, never stored: `App\Actions\Scheduling\FindFreeSlo
 A start is free with a practitioner when all of this is true for them. The page shows a start when anyone is free:
 
 - they do the service, and work here;
-- it lies on a step of 15 minutes counted from the start of a block of opening hours;
+- it lies on a step of 15 minutes counted from the start of a block of opening hours or extra hours;
 - the whole service fits before that block ends;
 - it is at least 4 hours from now, and at most 60 days ahead;
 - it touches no time off and no appointment that isn't cancelled. Ending at ten and starting at ten is not touching.
@@ -62,7 +63,7 @@ The three numbers are in `config/practice.php`, under `booking`, until the pract
 
 **Who gets it** when it doesn't matter: whoever is free then and has the fewest appointments that day (`App\Actions\Scheduling\ChoosePractitioner`). The confirmation says who it is. With one practitioner, or one who has time, there is no choice on the page.
 
-**Opening hours and time off** are one screen for staff (built), per practitioner. The week is saved as a whole; a day can have several stretches, with a break between them. Hours that touch are one stretch, so a visit can go across. Time off for everyone, like a public holiday, is made by the main practitioner. Time off is typed as the clock on Aruba says, whole days unless a time is changed, and has a note that only staff see. The site shows the weeks of everyone together in its contact part, so there is one place to change the hours. It doesn't show time off.
+**Opening hours and time off** are one screen for staff (built), per practitioner. The week is saved as a whole; a day can have several stretches, with a break between them. Hours that touch are one stretch, so a visit can go across. Time off for everyone, like a public holiday, is made by the main practitioner. One date that differs is changed in the month of the calendar. Time off is typed as the clock on Aruba says, whole days unless a time is changed, and has a note that only staff see. The site shows the weeks of everyone together in its contact part, so there is one place to change the hours. It doesn't show time off or extra hours.
 
 ## Two people, one time
 
