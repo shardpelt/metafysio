@@ -9,6 +9,7 @@ use App\Models\Records\AuditLine;
 use App\Models\Scheduling\Appointment;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Passkeys\Events\PasskeyDeleted;
 use Laravel\Passkeys\Events\PasskeyRegistered;
 use Laravel\Passkeys\Passkey;
 
@@ -59,10 +60,12 @@ test('a change of a login is in the log too: a role, a password, a passkey', fun
     $this->put(route('practice.staff.update', $colleague), ['name' => $colleague->name, 'email' => $colleague->email, 'role' => 'lead', 'is_active' => 'on']);
     $this->put(route('user-password.update'), ['current_password' => 'password', 'password' => 'another password', 'password_confirmation' => 'another password']);
     PasskeyRegistered::dispatch(auth()->user(), new Passkey);
+    PasskeyDeleted::dispatch(auth()->user(), new Passkey);
 
     expect(AuditLine::query()->where('action', AuditAction::Changed)->orderBy('id')->get()->map->only(['user_id', 'subject_type', 'subject_id', 'fields'])->all())->toBe([
         ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) $colleague->id, 'fields' => ['role']],
         ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) auth()->id(), 'fields' => ['password']],
+        ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) auth()->id(), 'fields' => ['passkeys']],
         ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) auth()->id(), 'fields' => ['passkeys']],
     ]);
 });

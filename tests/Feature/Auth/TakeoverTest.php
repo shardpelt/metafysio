@@ -86,6 +86,8 @@ test('the live site answers only to its own name, so the link in an email never 
 
     $this->get($ours)->assertOk();
     $this->get('http://evil.example/forgot-password')->assertBadRequest();
+    // A name in front of ours is someone else's too, once an old one points to a server that we gave up.
+    $this->get('http://old.'.parse_url($ours, PHP_URL_HOST).'/forgot-password')->assertBadRequest();
 });
 
 test('the page for a forgotten password doesn’t tell who has a login', function () {
