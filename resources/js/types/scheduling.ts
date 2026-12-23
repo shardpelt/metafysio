@@ -76,3 +76,15 @@ export type CalendarDay = Day & { appointments: CalendarAppointment[] };
 export type MonthDay = Day & { booked: number };
 
 export type CalendarView = 'day' | 'week' | 'month';
+
+/** What a list on the page of a patient shows of an appointment. */
+export type AppointmentLine = {
+    id: string;
+    moment: string;
+    service: string;
+    practitioner: string;
+    status: AppointmentStatus;
+    /** Whether a questionnaire was filled in for it. */
+    intake: boolean;
+    ahead: boolean;
+};

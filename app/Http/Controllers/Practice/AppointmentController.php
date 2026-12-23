@@ -8,6 +8,7 @@ use App\Enums\Scheduling\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\AppointmentRequest;
 use App\Http\Requests\Practice\AppointmentTimeRequest;
+use App\Models\Dossier\Episode;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
@@ -43,6 +44,8 @@ class AppointmentController extends Controller
             'practitioner' => $from->practitioner_id ?? ($request->integer('practitioner') ?: $request->user()->id),
             'proposal' => $person ? [
                 'patient_id' => $patient?->id,
+                // The next visit is usually for the same thing, until that is closed.
+                'episode_id' => $from?->episode?->closed_on === null ? $from?->episode_id : null,
                 'service_id' => $from?->service_id,
                 'date' => $start?->toDateString(),
                 'time' => $start?->format('H:i'),
@@ -60,7 +63,7 @@ class AppointmentController extends Controller
     public function store(AppointmentRequest $request, BookAppointment $book): RedirectResponse
     {
         $service = Service::query()->whereKey($request->validated('service_id'))->firstOrFail();
-        $appointment = $request->orTaken(fn () => $book->handle($service, $request->practitioner(), $request->startsAt(), [...$request->person(), 'patient_id' => $request->validated('patient_id')]));
+        $appointment = $request->orTaken(fn () => $book->handle($service, $request->practitioner(), $request->startsAt(), [...$request->person(), ...$request->safe(['patient_id', 'episode_id'])]));
 
         return $this->saved($appointment, __('Appointment made.'));
     }
@@ -88,6 +91,8 @@ class AppointmentController extends Controller
                 'answers' => $appointment->answers ?? [],
             ],
             'patient' => $appointment->patient?->line(),
+            'episodes' => $appointment->patient?->episodes()->listed()->get()->map(fn (Episode $episode) => $episode->line()) ?? [],
+            'episode' => $appointment->episode_id,
             'intake' => $appointment->intake ? [
                 'name' => $appointment->intake->name,
                 'moment' => PracticeClock::local($appointment->intake->created_at)->isoFormat('D MMMM YYYY, LT'),

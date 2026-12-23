@@ -11,6 +11,7 @@ import {
     MessageSquare,
     ScrollText,
     Sun,
+    Stethoscope,
     Tag,
     Users,
 } from '@lucide/vue';
@@ -29,6 +30,7 @@ import {
 import { calendar, today } from '@/routes/practice';
 import { index as audit } from '@/routes/practice/audit';
 import { index as campaigns } from '@/routes/practice/campaigns';
+import { index as complaints } from '@/routes/practice/complaints';
 import { edit as hours } from '@/routes/practice/hours';
 import { index as messages } from '@/routes/practice/messages';
 import { index as patients } from '@/routes/practice/patients';
@@ -59,6 +61,7 @@ const navItems: NavItem[] = [
                   href: questionnaires(),
                   icon: ClipboardList,
               },
+              { title: 'Complaints', href: complaints(), icon: Stethoscope },
               { title: 'Specialties', href: specialties(), icon: HeartPulse },
               { title: 'Texts', href: texts(), icon: FileText },
               { title: 'Campaigns', href: campaigns(), icon: Megaphone },

@@ -13,13 +13,18 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { episodeTitle } from '@/lib/dossier';
 import { calendar } from '@/routes/practice';
 import { create, edit } from '@/routes/practice/appointments';
+import { update as putIn } from '@/routes/practice/appointments/episode';
 import { edit as link } from '@/routes/practice/appointments/patient';
+import { show as episodePage } from '@/routes/practice/episodes';
 import { show } from '@/routes/practice/patients';
+import { create as open } from '@/routes/practice/patients/episodes';
 import { index as audit } from '@/routes/practice/audit';
 import { update } from '@/routes/practice/appointments/status';
-import type { AppointmentStatus, PatientLine } from '@/types';
+import type { AppointmentStatus, EpisodeLine, PatientLine } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
@@ -48,6 +53,10 @@ const { appointment, patient } = defineProps<{
     };
     /** Empty until staff say who came. */
     patient: PatientLine | null;
+    /** Of that patient. */
+    episodes: EpisodeLine[];
+    /** The id of the one this visit is part of. */
+    episode: string | null;
     /** The questionnaire, when it was filled in. */
     intake: { name: string; moment: string; answers: Answers } | null;
     /** It was sent and not filled in yet. */
@@ -144,6 +153,56 @@ const labels = {
                 <Link :href="link(appointment.id)">{{
                     patient ? 'Someone else' : 'Link a patient'
                 }}</Link>
+            </Button>
+        </div>
+
+        <div
+            v-if="patient"
+            class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card px-5 py-3"
+        >
+            <Form
+                v-if="episodes.length > 0"
+                v-bind="putIn.form(appointment.id)"
+                :key="episode ?? ''"
+                class="flex flex-wrap items-center gap-3"
+                v-slot="{ submit, processing }"
+            >
+                <Label for="episode">Episode</Label>
+                <select
+                    id="episode"
+                    name="episode"
+                    :disabled="processing"
+                    class="h-9 max-w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                    @change="submit()"
+                >
+                    <option value="">None yet</option>
+                    <option
+                        v-for="one in episodes"
+                        :key="one.id"
+                        :value="one.id"
+                        :selected="one.id === episode"
+                    >
+                        {{ episodeTitle(one)
+                        }}{{ one.closed ? ', closed' : '' }}
+                    </option>
+                </select>
+            </Form>
+            <p v-else>No episode yet.</p>
+            <Link
+                v-if="episode"
+                :href="episodePage(episode)"
+                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                >Open the episode</Link
+            >
+            <Button v-else as-child size="lg" variant="outline">
+                <Link
+                    :href="
+                        open(patient.id, {
+                            query: { appointment: appointment.id },
+                        })
+                    "
+                    >New episode</Link
+                >
             </Button>
         </div>
 

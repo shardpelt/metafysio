@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Practice;
 
 use App\Concerns\PersonValidationRules;
+use App\Models\Dossier\Episode;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Service;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -29,6 +30,7 @@ class AppointmentRequest extends AppointmentTimeRequest
             ...$this->personRules(required: 'phone'),
             // Of someone who was here before.
             'patient_id' => ['nullable', 'uuid', Rule::exists(Patient::class, 'id')],
+            'episode_id' => ['nullable', 'uuid', Rule::exists(Episode::class, 'id')->where('patient_id', $this->input('patient_id'))],
         ];
     }
 

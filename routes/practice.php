@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Practice\AppointmentController;
+use App\Http\Controllers\Practice\AppointmentEpisodeController;
 use App\Http\Controllers\Practice\AppointmentPatientController;
 use App\Http\Controllers\Practice\AppointmentStatusController;
 use App\Http\Controllers\Practice\AuditController;
 use App\Http\Controllers\Practice\CalendarController;
 use App\Http\Controllers\Practice\CampaignController;
+use App\Http\Controllers\Practice\ComplaintController;
+use App\Http\Controllers\Practice\EpisodeController;
 use App\Http\Controllers\Practice\ExtraHoursController;
 use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
@@ -36,6 +39,9 @@ Route::middleware(['can:patients', LogLook::class])->group(function () {
     Route::resource('patients', PatientController::class);
     Route::post('patients/search', PatientSearchController::class)->name('patients.search');
 
+    Route::resource('patients.episodes', EpisodeController::class)->shallow()->except(['index']);
+    Route::put('appointments/{appointment}/episode', [AppointmentEpisodeController::class, 'update'])->name('appointments.episode.update');
+
     Route::resource('messages', MessageController::class)->only(['index', 'destroy']);
 
     Route::singleton('hours', OpeningHoursController::class)->only(['edit', 'update']);
@@ -46,6 +52,7 @@ Route::middleware(['can:patients', LogLook::class])->group(function () {
 Route::middleware('can:site')->group(function () {
     Route::resource('services', ServiceController::class)->except(['show', 'destroy']);
     Route::resource('questionnaires', QuestionnaireController::class)->except(['show', 'destroy']);
+    Route::resource('complaints', ComplaintController::class)->except(['show', 'destroy']);
     Route::resource('specialties', SpecialtyController::class)->except(['show', 'destroy']);
 
     Route::resource('texts', TextController::class)->only(['index', 'edit', 'update'])

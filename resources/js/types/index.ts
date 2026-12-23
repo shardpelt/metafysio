@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './content';
+export * from './dossier';
 export * from './intake';
 export * from './navigation';
 export * from './patients';

@@ -64,15 +64,22 @@ class AuditLine extends Model
     }
 
     /**
-     * Changes of this one, and every page with its id in the address.
+     * Changes of these, and every page with the id of one in the address.
      *
      * shortcut: reads all lines, until that takes more than a second
      *
      * @param  Builder<AuditLine>  $query
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function about(Builder $query, string $id): void
+    protected function about(Builder $query, array $ids): void
     {
-        $query->where(fn (Builder $either) => $either->where('subject_id', $id)->orWhereLike('address', "%{$id}%"));
+        $query->where(function (Builder $either) use ($ids) {
+            $either->whereIn('subject_id', $ids);
+
+            foreach ($ids as $id) {
+                $either->orWhereLike('address', "%{$id}%");
+            }
+        });
     }
 }

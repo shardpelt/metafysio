@@ -3,6 +3,7 @@
 namespace App\Models\Patients;
 
 use App\Concerns\Audited;
+use App\Models\Dossier\Episode;
 use App\Models\Scheduling\Appointment;
 use Carbon\CarbonImmutable;
 use Database\Factories\Patients\PatientFactory;
@@ -55,6 +56,14 @@ class Patient extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * @return HasMany<Episode, $this>
+     */
+    public function episodes(): HasMany
+    {
+        return $this->hasMany(Episode::class);
     }
 
     /**

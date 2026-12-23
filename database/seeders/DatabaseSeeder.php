@@ -2,11 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Dossier\Region;
+use App\Enums\Dossier\Side;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Enums\StaffRole;
 use App\Models\Contact\Message;
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
+use App\Models\Dossier\Complaint;
+use App\Models\Dossier\Episode;
 use App\Models\Intake\Questionnaire;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
@@ -103,12 +107,31 @@ class DatabaseSeeder extends Seeder
             Appointment::factory()->for($services[$i % 2])->for($lead, 'practitioner')->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
         }
 
+        // Common ones, to show how it works: the practitioner's own list is question P12.
+        foreach ([
+            [Region::Neck, ['Neck pain', 'Whiplash', 'Nerve pain down the arm']],
+            [Region::Shoulder, ['Frozen shoulder', 'Rotator cuff tendon', 'After an operation']],
+            [Region::Elbow, ['Tennis elbow', 'Golfer’s elbow']],
+            [Region::LowerBack, ['Low back pain', 'Slipped disc', 'Sciatica']],
+            [Region::Hip, ['Hip osteoarthritis', 'Groin strain']],
+            [Region::Knee, ['Runner’s knee', 'Cruciate ligament', 'Meniscus', 'Knee osteoarthritis']],
+            [Region::Foot, ['Ankle sprain', 'Heel pain', 'Achilles tendon']],
+            [Region::Whole, ['Balance', 'After a stroke']],
+        ] as [$region, $names]) {
+            foreach ($names as $name) {
+                Complaint::create(['region' => $region, 'name' => $name]);
+            }
+        }
+
         // Two who were treated before; their next visit is booked, and nobody linked that yet.
         foreach (Appointment::query()->with('service')->oldest('starts_at')->limit(2)->get() as $appointment) {
             $patient = Patient::create([...$appointment->only(['name', 'date_of_birth', 'email', 'phone', 'locale'])]);
             Appointment::factory()->for($patient)->for($appointment->service)->for($lead, 'practitioner')
                 ->at(PracticeClock::local($appointment->starts_at)->subWeek()->format('Y-m-d H:i'))
                 ->create([...$patient->only(['name', 'date_of_birth', 'email', 'phone']), 'status' => AppointmentStatus::Attended]);
+            Episode::factory()->for($patient)->for(Complaint::query()->where('name', 'Frozen shoulder')->sole())
+                ->create(['side' => Side::Left, 'opened_on' => $monday->subWeek()->toDateString()])
+                ->appointments()->saveMany($patient->appointments);
         }
 
         // A Saturday morning extra, a day off for one, and a day off for everyone.

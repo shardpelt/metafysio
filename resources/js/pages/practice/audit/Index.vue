@@ -4,6 +4,7 @@ import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/practice/audit';
 import { show as appointmentPage } from '@/routes/practice/appointments';
+import { show as episodePage } from '@/routes/practice/episodes';
 import { show as patientPage } from '@/routes/practice/patients';
 import type { AuditLine } from '@/types';
 
@@ -24,13 +25,18 @@ const { appointment, patient } = defineProps<{
 
 const subjects = {
     appointments: 'an appointment',
+    episodes: 'an episode',
     intakes: 'a filled-in questionnaire',
     messages: 'a message',
     patients: 'a patient',
 } as const;
 
 /** The others have no page of their own. */
-const pages = { appointments: appointmentPage, patients: patientPage };
+const pages = {
+    appointments: appointmentPage,
+    episodes: episodePage,
+    patients: patientPage,
+};
 
 const about = appointment
     ? { name: 'appointment', page: appointmentPage(appointment) }

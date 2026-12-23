@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Practice;
 use App\Actions\Patients\AddPatient;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\PatientRequest;
+use App\Models\Dossier\Episode;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use App\Support\PracticeClock;
@@ -51,15 +52,8 @@ class PatientController extends Controller
                 'guardian_phone' => $patient->guardian_phone,
             ],
             'appointments' => $patient->appointments()->with(['service', 'practitioner', 'intake'])->latest('starts_at')->get()
-                ->map(fn (Appointment $appointment) => [
-                    'id' => $appointment->id,
-                    'moment' => PracticeClock::local($appointment->starts_at)->isoFormat('D MMMM YYYY, LT'),
-                    'service' => (string) $appointment->service->name,
-                    'practitioner' => $appointment->practitioner->name,
-                    'status' => $appointment->status->value,
-                    'intake' => $appointment->intake !== null,
-                    'ahead' => $appointment->starts_at->isFuture(),
-                ]),
+                ->map(fn (Appointment $appointment) => $appointment->line()),
+            'episodes' => $patient->episodes()->listed()->get()->map(fn (Episode $episode) => $episode->line()),
         ]);
     }
 
@@ -78,7 +72,7 @@ class PatientController extends Controller
     /** Only one that was made by mistake. Who has been here has a dossier, and that is erased another way. */
     public function destroy(Patient $patient): RedirectResponse
     {
-        abort_if($patient->appointments()->exists(), 409);
+        abort_if($patient->appointments()->exists() || $patient->episodes()->exists(), 409);
 
         $patient->delete();
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Patient removed.')]);

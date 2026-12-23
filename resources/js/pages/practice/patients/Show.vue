@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
+import AppointmentLines from '@/components/AppointmentLines.vue';
 import Heading from '@/components/Heading.vue';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,19 +12,19 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import {
-    create,
-    show as appointmentPage,
-} from '@/routes/practice/appointments';
+import { episodeTitle, episodeVisits } from '@/lib/dossier';
+import { create } from '@/routes/practice/appointments';
 import { index as audit } from '@/routes/practice/audit';
+import { show as episodePage } from '@/routes/practice/episodes';
 import { destroy, edit, index } from '@/routes/practice/patients';
-import type { AppointmentStatus, PatientLine } from '@/types';
+import { create as open } from '@/routes/practice/patients/episodes';
+import type { AppointmentLine, EpisodeLine, PatientLine } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Patients', href: index() }] },
 });
 
-const { appointments } = defineProps<{
+defineProps<{
     patient: PatientLine & {
         age: number;
         phone: string | null;
@@ -33,31 +32,11 @@ const { appointments } = defineProps<{
         guardian_name: string | null;
         guardian_phone: string | null;
     };
-    /** The latest first. */
-    appointments: {
-        id: string;
-        moment: string;
-        service: string;
-        practitioner: string;
-        status: AppointmentStatus;
-        /** Whether a questionnaire was filled in for it. */
-        intake: boolean;
-        ahead: boolean;
-    }[];
+    episodes: EpisodeLine[];
+    appointments: AppointmentLine[];
 }>();
 
 const isBoss = usePage().props.auth.can.staff;
-
-const lists = [
-    {
-        title: 'Coming',
-        appointments: appointments.filter(({ ahead }) => ahead).reverse(),
-    },
-    {
-        title: 'Visits',
-        appointments: appointments.filter(({ ahead }) => !ahead),
-    },
-].filter((list) => list.appointments.length > 0);
 </script>
 
 <template>
@@ -116,7 +95,7 @@ const lists = [
             <Button as-child size="lg" variant="outline">
                 <Link :href="edit(patient.id)">Edit</Link>
             </Button>
-            <Dialog v-if="appointments.length === 0">
+            <Dialog v-if="appointments.length === 0 && episodes.length === 0">
                 <DialogTrigger as-child>
                     <Button size="lg" variant="outline">Remove</Button>
                 </DialogTrigger>
@@ -149,36 +128,36 @@ const lists = [
             </Dialog>
         </div>
 
-        <section v-for="list in lists" :key="list.title" class="mt-10">
-            <h2 class="mb-3 font-semibold">{{ list.title }}</h2>
-            <ul class="divide-y rounded-xl border bg-card">
-                <li
-                    v-for="appointment in list.appointments"
-                    :key="appointment.id"
-                >
+        <section class="mt-10">
+            <div class="mb-3 flex items-center justify-between gap-4">
+                <h2 class="font-semibold">Episodes</h2>
+                <Button as-child size="lg" variant="outline">
+                    <Link :href="open(patient.id)">New episode</Link>
+                </Button>
+            </div>
+            <p v-if="episodes.length === 0" class="text-muted-foreground">
+                None yet. One is a course of treatment for one complaint.
+            </p>
+            <ul v-else class="divide-y rounded-xl border bg-card">
+                <li v-for="episode in episodes" :key="episode.id">
                     <Link
-                        :href="appointmentPage(appointment.id)"
+                        :href="episodePage(episode.id)"
                         class="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2"
                     >
-                        <span class="font-medium tabular-nums">{{
-                            appointment.moment
+                        <span class="font-medium">{{
+                            episodeTitle(episode)
                         }}</span>
-                        <span
-                            class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
-                        >
-                            <Badge v-if="appointment.intake" variant="outline"
-                                >Questionnaire</Badge
-                            >
-                            {{ appointment.service }},
-                            {{ appointment.practitioner }}
-                            <AppointmentStatusBadge
-                                :status="appointment.status"
-                            />
+                        <span class="text-sm text-muted-foreground">
+                            {{ episode.opened }} to
+                            {{ episode.closed ?? 'now' }} ·
+                            {{ episodeVisits(episode) }}
                         </span>
                     </Link>
                 </li>
             </ul>
         </section>
+
+        <AppointmentLines :appointments="appointments" />
 
         <p v-if="isBoss" class="mt-6">
             <Link

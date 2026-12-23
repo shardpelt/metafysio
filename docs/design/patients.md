@@ -1,6 +1,6 @@
 # Patients
 
-How someone who booked becomes a patient, and how staff find them again. **Built.** Questionnaires before the visit are in [questionnaires.md](questionnaires.md); episodes and notes are M4.
+How someone who booked becomes a patient, and how staff find them again. **Built.** Questionnaires before the visit are in [questionnaires.md](questionnaires.md); episodes and notes in [dossier.md](dossier.md).
 
 This follows [adr/0004](../adr/0004-a-booking-is-not-a-patient.md), which the owner hasn't accepted yet (O3 in [QUESTIONS.md](../QUESTIONS.md)). Another answer changes when a patient is made, not what is on these pages.
 
@@ -13,7 +13,7 @@ This follows [adr/0004](../adr/0004-a-booking-is-not-a-patient.md), which the ow
 Nothing links by itself, however much is the same. A returning patient who books on the site without an account is linked again at that visit, which is one tap. An appointment that staff make from the page of a patient, or as the next visit of one, is linked from the start.
 
 - **A wrong link** is corrected with "Someone else" on the appointment.
-- **Someone is in it twice.** Link the visits of one to the other, then remove the empty one. Only a patient without appointments can be removed; the database holds that too. Erasing a dossier is something else, and comes with M4.
+- **Someone is in it twice.** Link the visits of one to the other, then remove the empty one. Only a patient without appointments and episodes can be removed; the database holds that too. Erasing a dossier is something else, and comes with M4.
 - **Linking changes nothing else** about the appointment, also not when it was last changed: the reminder goes by that.
 
 ## What is kept

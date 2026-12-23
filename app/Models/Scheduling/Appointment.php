@@ -4,6 +4,7 @@ namespace App\Models\Scheduling;
 
 use App\Concerns\Audited;
 use App\Enums\Scheduling\AppointmentStatus;
+use App\Models\Dossier\Episode;
 use App\Models\Intake\Intake;
 use App\Models\Patients\Patient;
 use App\Models\User;
@@ -31,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property string $service_id
  * @property int $practitioner_id
  * @property string|null $patient_id empty until staff say who it is
+ * @property string|null $episode_id of that patient
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at copied from the service's length when it was booked
  * @property AppointmentStatus $status
@@ -51,10 +53,11 @@ use Illuminate\Support\Carbon;
  * @property-read Service $service
  * @property-read User $practitioner
  * @property-read Patient|null $patient
+ * @property-read Episode|null $episode
  * @property-read Intake|null $intake the questionnaire, when it was filled in
  */
-#[Fillable(['service_id', 'practitioner_id', 'patient_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers', 'locale', 'campaign'])]
-#[Hidden(['patient_id', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers'])]
+#[Fillable(['service_id', 'practitioner_id', 'patient_id', 'episode_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers', 'locale', 'campaign'])]
+#[Hidden(['patient_id', 'episode_id', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers'])]
 class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
@@ -104,6 +107,14 @@ class Appointment extends Model
     }
 
     /**
+     * @return BelongsTo<Episode, $this>
+     */
+    public function episode(): BelongsTo
+    {
+        return $this->belongsTo(Episode::class);
+    }
+
+    /**
      * @return HasOne<Intake, $this>
      */
     public function intake(): HasOne
@@ -115,6 +126,24 @@ class Appointment extends Model
     public function awaitsIntake(): bool
     {
         return $this->status === AppointmentStatus::Booked && $this->service->questionnaire_id !== null && ! $this->intake()->exists();
+    }
+
+    /**
+     * What a list on the page of a patient shows. It says no name: the page does.
+     *
+     * @return array<string, mixed>
+     */
+    public function line(): array
+    {
+        return [
+            'id' => $this->id,
+            'moment' => PracticeClock::local($this->starts_at)->isoFormat('D MMMM YYYY, LT'),
+            'service' => (string) $this->service->name,
+            'practitioner' => $this->practitioner->name,
+            'status' => $this->status->value,
+            'intake' => $this->intake !== null,
+            'ahead' => $this->starts_at->isFuture(),
+        ];
     }
 
     /** Its own length, which the service may have changed since. */
@@ -163,7 +192,13 @@ class Appointment extends Model
 
     public function linkTo(Patient $patient): void
     {
-        $this->note(['patient_id' => $patient->id]);
+        // An episode of someone else can't be this one's.
+        $this->note(['patient_id' => $patient->id, 'episode_id' => $patient->id === $this->patient_id ? $this->episode_id : null]);
+    }
+
+    public function putIn(?Episode $episode): void
+    {
+        $this->note(['episode_id' => $episode?->id]);
     }
 
     /**

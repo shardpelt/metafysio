@@ -1,0 +1,22 @@
+# The dossier
+
+What the practice keeps about a patient's treatment. **Built:** complaints and episodes. Notes wait on questions P10 and P11, the body chart on P12 ([QUESTIONS.md](../QUESTIONS.md)).
+
+## Complaints
+
+The practice's own list, by region of the body, under Complaints. The main practitioner and the owner keep it; it says nothing about a person. A complaint that is no longer used is hidden: it stays with the episodes that have it, and isn't offered for a new one. A new name shows in every dossier that has it, so a complaint is corrected, not turned into another one.
+
+Regions are fixed in code (`App\Enums\Dossier\Region`), because each will be a shape in the body chart. Sixteen for now; how fine they should be is P12. The complaints in the example data are ours, to show how it works.
+
+## Episodes
+
+One course of treatment for one complaint: complaint, side, from when, until when, diagnosis, who referred them, and how many visits an insurer approved. The last two are there for AZV ([azv.md](../azv.md)) and can stay empty.
+
+- **Opened** from the page of an appointment, and then that visit is in it and its day is the first, or from the page of a patient.
+- **Choosing the complaint:** a region, a few letters, a tap. The body chart will take the place of the choice of a region.
+- **Which visits are in it** is said on the page of the appointment. The next visit that staff make from there is in the same one, until it is closed. An appointment that someone books on the site is in none until staff say so, as with the patient.
+- **How often they came** is counted from the visits that were marked as attended.
+- **Closed** by filling in a date. It can be opened again by emptying it. The same complaint two years later is a new episode.
+- **Removed** only when no visit is in it. Erasing a dossier is something else.
+
+When an appointment is linked to someone else, it leaves its episode. PostgreSQL refuses a visit in an episode of another patient.

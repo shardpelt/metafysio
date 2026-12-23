@@ -23,6 +23,7 @@ const { proposal } = defineProps<{
     proposal:
         | (Person & {
               patient_id: string | null;
+              episode_id: string | null;
               service_id: string | null;
               date: string | null;
               time: string | null;
@@ -84,6 +85,12 @@ const title = proposal?.date ? 'Next visit' : 'New appointment';
                 type="hidden"
                 name="patient_id"
                 :value="proposal.patient_id"
+            />
+            <input
+                v-if="proposal?.episode_id"
+                type="hidden"
+                name="episode_id"
+                :value="proposal.episode_id"
             />
             <PersonFields
                 :person="proposal"

@@ -48,7 +48,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | **Contact** | messages from the contact form | Built |
 | **Patients** | patients, with a guardian's name and phone | Built ([design/patients.md](design/patients.md)) |
 | **Intake** | questionnaires, intakes, flags | Built ([design/questionnaires.md](design/questionnaires.md)), except the flags, which wait on P9 and L4 |
-| **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
+| **Dossier** | complaints, episodes, notes, revisions | Built: complaints and episodes ([design/dossier.md](design/dossier.md)). Notes are designed, M4 |
 | **Records** | audit log, export, erasure | Built: the audit log. The rest is designed, M4 |
 | **Insurance** | AZV: approvals and claims | Not designed, M6 |
 
@@ -127,16 +127,14 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services` (with the questions of their booking form, as one list), `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `extra_hours` (per practitioner, for one date), `time_off` (without a practitioner it is for everyone), `appointments` (below), `patients` (made by staff only), `questionnaires` (the questions as one list), `intakes` (one for an appointment at most; encrypted, each answer with its question as it was read), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services` (with the questions of their booking form, as one list), `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `extra_hours` (per practitioner, for one date), `time_off` (without a practitioner it is for everyone), `appointments` (below), `patients` (made by staff only), `questionnaires` (the questions as one list), `intakes` (one for an appointment at most; encrypted, each answer with its question as it was read), `complaints` (the practice's list, by region; hidden, not removed), `episodes` (of one patient; diagnosis and referral are encrypted; visits are counted, not stored), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
-**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two of one practitioner that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Its patient is empty until staff link one ([design/patients.md](design/patients.md)).
+**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two of one practitioner that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Its patient is empty until staff link one ([design/patients.md](design/patients.md)), and PostgreSQL refuses an episode of anyone else.
 
 Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
 
 | Table | Comes in | Holds | Rules |
 |---|---|---|---|
-| `complaints` | M4 | Region, name | The practice's list. Hidden, not removed |
-| `episodes` | M4 | Patient, complaint, side, opened, closed, referral, diagnosis (encrypted), approved visits | Used visits are counted, not stored |
 | `notes`, `note_revisions` | M4 | A note per visit; its text (encrypted), author and time per revision | Revisions are only added ([adr/0006](adr/0006-notes-keep-every-version.md)) |
 | `erasures` | M4 | Ids of what was erased, when, by whom | Applied again after a backup is restored |
 | `accounts` | M5 | Patient, email | Apart from `users`: a patient can never become staff by a mistake in a role |
