@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Booking;
 
+use App\Support\InternetLine;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\RateLimiter;
@@ -37,14 +38,14 @@ abstract class VisitorRequest extends FormRequest
     }
 
     /**
-     * @return array<string, int> how many an hour of this form, per sender and per internet address
+     * @return array<string, int> how many an hour of this form, per sender and per internet line
      */
     private function limits(): array
     {
         return [
             static::class.':'.hash('sha256', Str::lower($this->sender())) => 5,
             // Not lower, because many phones on a mobile network share one.
-            static::class.':'.hash('sha256', (string) $this->ip()) => 30,
+            static::class.':'.hash('sha256', InternetLine::of($this)) => 30,
         ];
     }
 }

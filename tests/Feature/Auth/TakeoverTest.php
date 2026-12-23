@@ -112,6 +112,17 @@ test('who has a password can’t keep on guessing the code', function () {
     expect($guesses)->toBe(20);
 });
 
+test('five passwords a minute is the most for a login, also over IPv6, where one line has endless addresses', function () {
+    $user = User::factory()->create();
+    $guess = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8::{$i}"])
+        ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong']);
+
+    foreach (range(1, 5) as $i) {
+        $guess($i)->assertSessionHasErrors('email');
+    }
+    $guess(6)->assertTooManyRequests();
+});
+
 test('a list where one text belongs is refused, and is no error', function () {
     $this->post(route('login.store'), ['email' => ['x'], 'password' => 'y'])->assertSessionHasErrors('email');
     $this->postJson(route('passkey.login'), ['credential' => ['id' => ['x']]])->assertUnprocessable();

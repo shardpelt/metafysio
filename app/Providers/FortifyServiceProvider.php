@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Support\InternetLine;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -84,7 +85,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($this->text($request, Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower($this->text($request, Fortify::username())).'|'.InternetLine::of($request));
 
             return Limit::perMinute(5)->by($throttleKey);
         });
