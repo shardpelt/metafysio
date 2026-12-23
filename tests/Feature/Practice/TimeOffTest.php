@@ -55,6 +55,8 @@ test('time off that is not possible is refused', function (array $times, string 
 })->with([
     'it ends before it starts' => [['starts_at' => '2026-12-24T09:00', 'ends_at' => '2026-12-24T08:00'], 'ends_at'],
     'a day is missing' => [['starts_at' => 'T00:00', 'ends_at' => '2026-12-24T08:00'], 'starts_at'],
+    'the year of the start is "26"' => [['starts_at' => '0026-12-24T00:00', 'ends_at' => '2026-12-24T23:59'], 'starts_at'],
+    'the year of the end is "2207"' => [['starts_at' => '2026-12-24T00:00', 'ends_at' => '2207-01-04T23:59'], 'ends_at'],
 ]);
 
 test('time off shows which appointments are in the way', function () {

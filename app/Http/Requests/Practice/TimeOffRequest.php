@@ -15,8 +15,9 @@ class TimeOffRequest extends PractitionerRequest
     {
         return [
             ...parent::rules(),
-            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
-            'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
+            // The limits catch a year that was typed wrong.
+            'starts_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:-1 year'],
+            'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at', 'before:+2 years'],
             'everyone' => ['boolean'],
             'note' => ['nullable', 'string', 'max:100'],
         ];
@@ -31,7 +32,9 @@ class TimeOffRequest extends PractitionerRequest
     {
         return [
             'date_format' => __('Fill in a day and a time.'),
+            'starts_at.after' => __('Is the year right?'),
             'ends_at.after' => __('The end must be later than the start.'),
+            'ends_at.before' => __('Is the year right?'),
         ];
     }
 }

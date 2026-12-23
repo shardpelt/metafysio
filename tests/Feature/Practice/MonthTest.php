@@ -82,6 +82,13 @@ test('the boss opens extra hours for a colleague', function () {
     expect(ExtraHours::sole()->practitioner_id)->toBe($colleague->id);
 });
 
+test('extra hours in a year that was typed wrong are refused', function () {
+    $this->post(route('practice.extra-hours.store'), ['date' => '0027-01-16', 'opens_at' => '09:00', 'closes_at' => '12:00'])
+        ->assertSessionHasErrors('date');
+
+    expect(ExtraHours::count())->toBe(0);
+});
+
 test('blocking a day says how many are still booked then', function () {
     foreach (['09:00', '10:00'] as $time) {
         Appointment::factory()->for(practitioner(), 'practitioner')->at("2027-01-11 {$time}")->create();

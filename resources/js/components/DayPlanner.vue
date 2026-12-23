@@ -184,7 +184,9 @@ const isBoss = usePage().props.auth.can.staff;
                     />
                 </div>
             </div>
-            <InputError :message="errors.opens_at ?? errors.closes_at" />
+            <InputError
+                :message="errors.date ?? errors.opens_at ?? errors.closes_at"
+            />
             <Button size="lg" variant="outline" :disabled="processing"
                 >Open</Button
             >

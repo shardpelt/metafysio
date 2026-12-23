@@ -15,7 +15,8 @@ class ExtraHoursRequest extends PractitionerRequest
     {
         return [
             ...parent::rules(),
-            'date' => ['required', 'date_format:Y-m-d'],
+            // The limits catch a year that was typed wrong.
+            'date' => ['required', 'date_format:Y-m-d', 'after:-1 year', 'before:+2 years'],
             'opens_at' => ['required', 'date_format:H:i'],
             'closes_at' => ['required', 'date_format:H:i', 'after:opens_at'],
         ];
@@ -28,6 +29,9 @@ class ExtraHoursRequest extends PractitionerRequest
      */
     public function messages(): array
     {
-        return ['closes_at.after' => __('The end must be later than the start.')];
+        return [
+            'date' => __('Fill in a day. Is the year right?'),
+            'closes_at.after' => __('The end must be later than the start.'),
+        ];
     }
 }
