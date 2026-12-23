@@ -40,7 +40,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `backups` | Every day, encrypted, at a second company, gone within 60 days; a restore that was tried | M | large | waits | O6 |
+| `backups` | Every day, encrypted, at a second company, gone within 60 days; a restore that was tried | M | large | waits | O6. The restore itself, erasures included, was tried between two databases ([recipes.md](recipes.md#restore-a-backup)). Send the list of erasures along more often than once a day |
 | `mail-service` | A mail service in the EU, and the domain's records for it | S | medium | waits | O6, P4 |
 | `agreement` | Processing agreement between the practice and the owner; record of processing | | | waits | L1 |
 | `breach` | One page: what to do when data leaked, who calls whom, how fast | S | large | waits | L1 |
@@ -69,8 +69,6 @@ The tablet in the treatment room.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `erasure` | Remove a dossier, and keep it removed after a restore | M | large | brief | [adr/0006](adr/0006-notes-keep-every-version.md) |
-| `restore-again` | Try a restore with erasures in it | S | large | brief | |
 | `former-rules` | Check the dossier against the rules of the former employer | S | large | waits | P2, L2 |
 
 ## M5. Accounts for patients

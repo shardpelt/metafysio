@@ -26,3 +26,13 @@ When an appointment is linked to someone else, it leaves its episode. PostgreSQL
 "Download the whole dossier" on the page of a patient gives one file with everything the app keeps about them, notes too once they exist: details, episodes, every appointment, and what they answered. It is a page of HTML, because that opens on any phone and prints. The name of the file says nothing about whose it is, but what is in it isn't locked: hand it over in person or in a way the patient chooses, and remove it from the tablet afterwards.
 
 The law gives a month to answer such a request ([privacy-and-law.md](../privacy-and-law.md)). The words around the data are in English, as on the practice side.
+
+## Erasing
+
+At the patient's request, the main practitioner erases the whole dossier: details, episodes, appointments and answers, and notes once they exist. The rows are really gone; there is no trash. The page says what goes, asks for the name to be typed, and offers the copy first.
+
+- **An appointment that is still coming** has to be cancelled first, so that the patient hears about it.
+- **Appointments that were never linked** but have the same email, or the same name and date of birth, are shown first. They stay unless they are linked, because the app can't know whose they are.
+- **What stays** is a line in `erasures` and the lines in the audit log: ids, dates and who did it, nothing about the patient.
+- **Backups** still have the dossier until they expire. After a restore, `erasures:apply` removes it again ([recipes.md](../recipes.md#restore-a-backup)).
+- **What the app can't reach:** the emails that were sent, a copy that was downloaded, and anything on paper.

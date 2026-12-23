@@ -5,7 +5,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branches:** work happens on `claude/confident-mccarthy-12eqju`; the owner merges it into `main`. GitHub still opens the work branch first.
-- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, no notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
@@ -22,13 +22,13 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `erasure`, then `restore-again` ([ROADMAP.md](ROADMAP.md#m4-the-dossier)).
-2. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Erasing a dossier,** at the patient's request, by the main practitioner. It stays erased after a backup is restored; that was tried with a real dump.
 - 2026-12-23: **A copy for the patient.** The whole dossier of one patient as one file that opens on any phone and prints.
 - 2026-12-23: **The next patient.** Today opens on who is being treated or comes next, with the episode and a tap to the visit.
 - 2026-12-23: **Episodes.** A course of treatment for one complaint, chosen from the practice's own list by region and a few letters. It has its visits, counted against what an insurer approved, and the next visit stays in it.
@@ -38,4 +38,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **The practice's own questions.** Per service, at most five, on the booking form. The answers are encrypted and stand on the page of the appointment.
 - 2026-12-23: **Errors and updates.** The owner gets an email when something breaks, without anyone's data in it. GitHub proposes updates every month, and warns about unsafe packages every week.
 - 2026-12-23: **The audit log.** Who opened a page about people and who changed something, for the main practitioner to read; never what was in it.
-- 2026-12-23: **The lock.** Ten minutes without a touch, and the practice side asks for the password or passkey. What was typed stays; after logging out the back button shows nothing.
