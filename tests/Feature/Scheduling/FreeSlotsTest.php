@@ -20,7 +20,7 @@ beforeEach(function () {
 /** @return list<string> the free starts as the clock on Aruba says, "2027-01-11 08:00" */
 function freeSlots(Service $service): array
 {
-    return collect(app(FindFreeSlots::class)->handle($service))
+    return collect(app(FindFreeSlots::class)->handle($service->minutes))
         ->flatten()
         ->map(fn ($start) => PracticeClock::local($start)->format('Y-m-d H:i'))
         ->all();
@@ -55,7 +55,7 @@ test('a start is free when every rule allows it', function (string $start, bool 
 test('the days come in order, and a day without room is not there', function () {
     TimeOff::create(['starts_at' => PracticeClock::utc('2027-01-11 00:00'), 'ends_at' => PracticeClock::utc('2027-01-11 23:59')]);
 
-    $slots = app(FindFreeSlots::class)->handle($this->service);
+    $slots = app(FindFreeSlots::class)->handle($this->service->minutes);
 
     expect(array_slice(array_keys($slots), 0, 3))->toBe(['2027-01-04', '2027-01-18', '2027-01-25'])
         ->and(PracticeClock::local($slots['2027-01-18'][0])->format('H:i'))->toBe('08:00')
@@ -68,7 +68,7 @@ test('people book at most sixty days ahead', function () {
     OpeningHour::create(['weekday' => 5, 'opens_at' => '08:00', 'closes_at' => '12:00']);
     OpeningHour::create(['weekday' => 6, 'opens_at' => '08:00', 'closes_at' => '12:00']);
 
-    expect(array_key_last(app(FindFreeSlots::class)->handle($this->service)))->toBe('2027-03-05');
+    expect(array_key_last(app(FindFreeSlots::class)->handle($this->service->minutes)))->toBe('2027-03-05');
 });
 
 test('a long service has fewer starts, and one that never fits has none', function () {
@@ -85,5 +85,5 @@ test('it takes three queries, however many days and appointments there are', fun
 
     $this->expectsDatabaseQueryCount(3);
 
-    app(FindFreeSlots::class)->handle($this->service);
+    app(FindFreeSlots::class)->handle($this->service->minutes);
 });

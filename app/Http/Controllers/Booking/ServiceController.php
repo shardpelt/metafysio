@@ -27,6 +27,6 @@ class ServiceController extends Controller
         // Someone whose time was just taken filled in the form already: keep it for the time they choose now.
         $request->session()->keep(['_old_input']);
 
-        return view('site.booking.times', ['service' => $service, 'days' => $find->handle($service)]);
+        return view('site.booking.times', ['service' => $service, 'days' => $find->handle($service->minutes)]);
     }
 }

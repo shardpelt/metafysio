@@ -17,14 +17,24 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 2. **Service.** The Book button of a specialty already chose one, nearly always the first visit. The Book button in the header or the bar shows the list.
 3. **Time.** The days that have room, the next one first; tapping a day shows its free hours. Days without room are not there. The page says that times are Aruba time.
 4. **Details.** On top what was chosen: service, day, hour, price as an estimate, address, and until when it can be cancelled. Below that the form: who comes (name, date of birth), how to reach you (phone, email), the practice's own questions, a link to the privacy page. For someone under 18 also a guardian: name, phone, and "I am the parent or guardian and I agree". One button.
-5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The link in the email moves or cancels the appointment.
+5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The same page, through the link in the email, moves or cancels the appointment until the deadline.
 6. **Reminder** by email the day before.
 
-Steps 2 to 5 are built. Not yet in them: the campaign code, the deadline for cancelling, the practice's questions and the privacy link on the form, the email and the calendar file. Each comes with its own row of the roadmap.
+Steps 2 to 5 are built. Not yet in them: the campaign code, the practice's questions and the privacy link on the form, the email and the calendar file. Each comes with its own row of the roadmap.
 
 All of it works without a script. A choice is a link, and what depends on a choice (the hours of a day, the guardian) opens with a `<details>`. The server checks everything again: when the date of birth says under 18, the form comes back with the guardian's part open. The pages of booking have no Book button of their own, because tapping it would throw away what was typed.
 
-**In the code:** `routes/booking.php`, the controllers in `App\Http\Controllers\Booking`, their pages in `resources/views/site/booking/`. `BookingRequest` checks the form. `App\Actions\Scheduling\BookAppointment` copies length and price, stores the appointment, and throws `App\Exceptions\TimeTaken` when PostgreSQL says that it overlaps; the calendar for staff will use the same action.
+**In the code:** `routes/booking.php`, the controllers in `App\Http\Controllers\Booking`, their pages in `resources/views/site/booking/`. `BookingRequest` checks the form. `App\Actions\Scheduling\BookAppointment` copies length and price, stores the appointment, and throws `App\Exceptions\TimeTaken` when PostgreSQL says that it overlaps; the calendar for staff will use the same action, and the ones below.
+
+## Moving and cancelling
+
+The deadline is 24 hours before the visit (`change_hours` in `config/practice.php`) until the practice says otherwise (P6). The form says until when, and so does the page. After it, and when a visit is booked on short notice, the page asks to call or to send a message.
+
+- **The link is all it takes.** `App\Support\AppointmentLink` signs it, so nobody can make one up, and it stops when the visit starts. It opens nothing about who comes. The signature leaves out the host, because an email is written by a worker that only knows `APP_URL`.
+- **Opening a link never changes anything,** because programs that check emails open every link in them. Cancelling and moving are buttons on a page, each with a second step that says what will happen.
+- **Moving** (`MoveAppointment`) offers the same free times as booking. The appointment isn't in its own way, so it can move by a quarter of an hour. It keeps its length and price, also when the service changed.
+- **Cancelling** (`CancelAppointment`) is final. The page then says that it is cancelled, with Book.
+- **At most three moves an hour,** because each one sends an email. A second tap moves nothing and doesn't count.
 
 ## For the practice
 
@@ -100,7 +110,7 @@ A booking that never led to a treatment is removed six months after its date (qu
 | Confirmation, move, cancellation, reminder | booker | Day, hour, address, length, price, the link | Answers. The subject doesn't name the service, because a phone shows subjects on its lock screen |
 | New, moved or cancelled appointment | practice | Day, hour, and a link to the calendar | Name, answers |
 
-The link in an email is signed and works until the visit starts. It opens the page of step 5 (built): the day, the hour, the service, the price and the address, and nothing about the person, because whoever has the link can open it. Emails go through the queue, in the booker's language, and a failed one shows on the practice's page for today.
+The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling). Emails go through the queue, in the booker's language, and a failed one shows on the practice's page for today.
 
 ## Cases to get right
 
@@ -121,24 +131,6 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 ## Cards
 
 Ready to build, in this order. The other rows of [ROADMAP.md](../ROADMAP.md) under M2 need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.
-
-### change-appointment: the booker moves or cancels it
-
-- **Tier** medium. **Risk** high: whoever has the link can change someone's appointment. **After** nothing.
-- **Asked:** a link to move or cancel, on the page that the link opens; the deadline, which the form shows too.
-- **Read first:** `app/Http/Controllers/Booking/AppointmentController.php`, `app/Actions/Scheduling/`, `resources/views/site/booking/`, `tests/Feature/Booking/BookingTest.php`.
-- **Design:**
-  - The deadline is `practice.booking.change_hours`, 24 hours before the visit, until P6 is answered. `Appointment::deadline()` works it out. The form shows it with what was chosen; when it has passed already, it says that changing goes by phone.
-  - `AppointmentController` gets `edit` (choose another time), `update` (move) and `destroy` (cancel), next to `show`: `GET /appointments/{appointment}/edit`, `PUT` and `DELETE /appointments/{appointment}`. All four sit behind one signature, which leaves out the host (an email is written by a worker that only knows `APP_URL`) and the parameter `start`. `App\Support\AppointmentLink` makes these addresses, because the emails need them too.
-  - Never on opening a link: programs that check emails open every link in them. Cancelling is a button inside a `<details>`, moving is a page that shows the old and the new time with one button.
-  - Moving keeps the appointment, its length and its price, also when the service changed. It offers the same free times as booking, and the appointment itself is not in its own way: `FindFreeSlots::handle(int $minutes, ?Appointment $moving = null)`.
-  - `App\Actions\Scheduling\MoveAppointment` and `CancelAppointment`. What `BookAppointment` does with PostgreSQL's refusal is shared by all.
-  - A cancelled appointment keeps its page: it says so, with Book. After the deadline the page has no buttons and says to call. A second tap changes nothing and shows the same page.
-  - At most 3 moves an hour per appointment, because each one sends an email. The page then says what the form says after too many bookings.
-- **Don't:** ask for a reason; tell on the page who comes; let a cancelled one be booked again.
-- **Tests:** moved, also to a time that overlaps its old one; the length stays when the service changed; cancelled, and its time is free again; a second tap; too late; a time taken in between; without a signature, and with that of another appointment; while booking is closed; the limit; in Dutch.
-- **Done when:** someone with only the link moves and then cancels an appointment on a phone, without a script.
-- **Commit:** `booking: let the booker move or cancel through the link`
 
 ### booking-mails: emails about an appointment
 

@@ -3,20 +3,23 @@
 namespace App\Http\Controllers\Booking;
 
 use App\Actions\Scheduling\BookAppointment;
+use App\Actions\Scheduling\CancelAppointment;
 use App\Actions\Scheduling\FindFreeSlots;
+use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Exceptions\TimeTaken;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\BookingRequest;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Support\AppointmentLink;
 use App\Support\Languages;
 use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 /**
@@ -31,7 +34,7 @@ class AppointmentController extends Controller
     {
         abort_unless($service->is_published, 404);
 
-        $start = $this->freeStart($service, $request->query('start'));
+        $start = $this->freeStart($service->minutes, $request->query('start'));
 
         if (! $start) {
             $request->session()->reflash();
@@ -42,6 +45,7 @@ class AppointmentController extends Controller
         return view('site.booking.details', [
             'service' => $service,
             'start' => $start,
+            'deadline' => (new Appointment(['starts_at' => $start]))->deadline(),
             'languages' => $this->perLanguage(fn (string $locale) => route('booking.appointments.create', [
                 'locale' => $locale, 'service' => $service, 'start' => $request->query('start'),
             ])),
@@ -53,7 +57,7 @@ class AppointmentController extends Controller
         abort_unless($service->is_published, 404);
 
         if ($appointment = $this->sentBefore($request)) {
-            return redirect()->to($this->link($appointment, $appointment->locale));
+            return $this->toPage($appointment);
         }
 
         if ($request->isOverLimit()) {
@@ -63,7 +67,7 @@ class AppointmentController extends Controller
         try {
             $appointment = $book->handle(
                 $service,
-                $this->freeStart($service, $request->validated('start')) ?? throw new TimeTaken,
+                $this->freeStart($service->minutes, $request->validated('start')) ?? throw new TimeTaken,
                 [...$request->person(), 'locale' => app()->getLocale()],
             );
         } catch (TimeTaken) {
@@ -73,24 +77,87 @@ class AppointmentController extends Controller
         $request->countForLimit();
         $request->session()->put('booked', $appointment->id);
 
-        return redirect()->to($this->link($appointment, $appointment->locale));
+        return $this->toPage($appointment);
     }
 
     public function show(Appointment $appointment): View
     {
-        abort_unless($appointment->status === AppointmentStatus::Booked, 404);
+        $view = match ($appointment->status) {
+            AppointmentStatus::Booked => 'site.booking.booked',
+            AppointmentStatus::Cancelled => 'site.booking.cancelled',
+            default => abort(404),
+        };
 
-        return view('site.booking.booked', [
-            'appointment' => $appointment->load('service'),
-            'languages' => $this->perLanguage(fn (string $locale) => $this->link($appointment, $locale)),
+        return view($view, [
+            'appointment' => $appointment,
+            'languages' => $this->perLanguage(fn (string $locale) => AppointmentLink::to('show', $appointment, $locale)),
         ]);
     }
 
+    /** Another time: first all that are free, then the one that was chosen, to say yes to. */
+    public function edit(Request $request, Appointment $appointment): View|RedirectResponse
+    {
+        if (! $appointment->isChangeable()) {
+            return $this->toPage($appointment);
+        }
+
+        $chosen = $request->query('start');
+        $start = $chosen ? $this->freeStart($appointment->minutes(), $chosen, $appointment) : null;
+
+        if ($chosen && ! $start) {
+            return $this->toPage($appointment, 'edit')->with('taken', true);
+        }
+
+        return view('site.booking.move', [
+            'appointment' => $appointment,
+            'start' => $start,
+            'days' => $start ? [] : $this->findFreeSlots->handle($appointment->minutes(), $appointment),
+            'languages' => $this->perLanguage(fn (string $locale) => AppointmentLink::to('edit', $appointment, $locale).($start ? "&start={$chosen}" : '')),
+        ]);
+    }
+
+    public function update(Request $request, Appointment $appointment, MoveAppointment $move): RedirectResponse
+    {
+        if (! $appointment->isChangeable()) {
+            return $this->toPage($appointment);
+        }
+
+        // Each move sends an email, so nobody can use it to fill someone's inbox.
+        if (RateLimiter::tooManyAttempts($limit = "move:{$appointment->id}", 3)) {
+            return $this->toPage($appointment)->with('limited', true);
+        }
+
+        try {
+            $move->handle(
+                $appointment,
+                $this->freeStart($appointment->minutes(), $request->input('start'), $appointment) ?? throw new TimeTaken,
+            );
+        } catch (TimeTaken) {
+            return $this->toPage($appointment, 'edit')->with('taken', true);
+        }
+
+        // A second tap moved nothing.
+        if ($appointment->wasChanged()) {
+            RateLimiter::hit($limit, decaySeconds: 3600);
+        }
+
+        return $this->toPage($appointment)->with('moved', true);
+    }
+
+    public function destroy(Appointment $appointment, CancelAppointment $cancel): RedirectResponse
+    {
+        if ($appointment->isChangeable()) {
+            $cancel->handle($appointment);
+        }
+
+        return $this->toPage($appointment);
+    }
+
     /** The free start that an address or a form names, "2027-01-11T08:00", if it is one. */
-    private function freeStart(Service $service, mixed $name): ?CarbonImmutable
+    private function freeStart(int $minutes, mixed $name, ?Appointment $moving = null): ?CarbonImmutable
     {
         return Arr::first(
-            Arr::flatten($this->findFreeSlots->handle($service)),
+            Arr::flatten($this->findFreeSlots->handle($minutes, $moving)),
             fn (CarbonImmutable $start) => PracticeClock::local($start)->format('Y-m-d\TH:i') === $name,
         );
     }
@@ -112,12 +179,9 @@ class AppointmentController extends Controller
         return to_route('booking.services.show', $service)->with('taken', true);
     }
 
-    /** Signed, so nobody can make one up, and it stops when the visit starts. */
-    private function link(Appointment $appointment, string $locale): string
+    private function toPage(Appointment $appointment, string $page = 'show'): RedirectResponse
     {
-        return URL::temporarySignedRoute('booking.appointments.show', $appointment->starts_at, [
-            'locale' => $locale, 'appointment' => $appointment,
-        ]);
+        return redirect()->to(AppointmentLink::to($page, $appointment, app()->getLocale()));
     }
 
     /**

@@ -20,13 +20,14 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 None of these depends on the answers above. In this order:
 
-1. `change-appointment`, then `booking-mails`: their cards are in [design/booking.md](design/booking.md#cards).
+1. `booking-mails`: its card is in [design/booking.md](design/booking.md#cards).
 2. `calendar` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it. With this one, booking works for the practice too.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-22: **Moving and cancelling.** Whoever booked does it through the link of the appointment, until 24 hours before the visit.
 - 2026-12-22: **Error pages.** An old link or a mistake of ours shows a page in the visitor's language, with Book and the phone number. Staff keep what they typed when saving fails.
 - 2026-12-22: **Booking.** A visitor chooses a service, a day and a time and fills in one form, without an account and without a script. Two people never get the same time. Focus and errors are now easy to see on every page.
 - 2026-12-22: **Appointments and free times.** PostgreSQL itself refuses two that overlap; what is free follows from the opening hours, time off and appointments. On the way: an error no longer quotes the row that the database refused, which would have put a person in the log.
@@ -36,4 +37,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-22: **The home page.** The mockup made real: steps, way of working, services and prices, contact, and Call and Book at the bottom of a phone. Book opens WhatsApp until there is booking.
 - 2026-12-22: **Texts.** The practice rewrites the headline and introduction itself, per language; an emptied field gets our text back.
 - 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.
-- 2026-12-22: **The base.** Laravel 13 with Inertia and Vue, cleaned up; site, practice and login; services from the database to the screen; tests that hold the rules; one script that readies a cloud session; checks on every push.

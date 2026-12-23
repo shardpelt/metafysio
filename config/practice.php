@@ -22,6 +22,9 @@ return [
         'step_minutes' => 15,
         'notice_hours' => 4,
         'days_ahead' => 60,
+
+        // Until how long before the visit the booker can move or cancel it. After that it goes by phone.
+        'change_hours' => 24,
     ],
 
     // Encrypts health data, apart from APP_KEY (docs/adr/0006).

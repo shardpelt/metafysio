@@ -28,7 +28,7 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 | P3 | Which languages? Is there someone to write or check Papiamento and Spanish? | Ads in Papiamento reach people here best, but a poor translation costs trust | English and Dutch |
 | P4 | Which web address? Is the name MetaFysio free: domain, chamber of commerce, another practice? | Needed before the site can go live, and before anything is printed | |
 | P5 | Which services, how long, what price? May the prices be on the site? | The heart of the booking | Three made-up services |
-| P6 | Opening hours? Time between two appointments? How soon before, and how far ahead, may someone book? Until when can they cancel, and does a missed visit cost money? | The rules for free times | 15-minute steps, at least 4 hours ahead, at most 60 days ahead, no time in between |
+| P6 | Opening hours? Time between two appointments? How soon before, and how far ahead, may someone book? Until when can they cancel, and does a missed visit cost money? | The rules for free times | 15-minute steps, at least 4 hours ahead, at most 60 days ahead, no time in between. The booker moves or cancels it until 24 hours before |
 | P7 | Which specialties do you want ads for, and which are you certified for? Are the promises in the mockup right ("results last longer than the session", slipped discs, stroke, dry needling)? | It becomes public under your name | The mockup's texts, on a site that search engines can't list |
 | P8 | What do you want to ask someone who books, per service? | The booking form's own questions | "What can we help you with?", not required |
 | P9 | Your questionnaires. For the shockwave one: which answers make someone a candidate, which rule it out? | Intake and flags | None |

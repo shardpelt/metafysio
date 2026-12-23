@@ -69,6 +69,23 @@ class Appointment extends Model
         return $this->belongsTo(Service::class);
     }
 
+    /** Its own length, which the service may have changed since. */
+    public function minutes(): int
+    {
+        return (int) $this->starts_at->diffInMinutes($this->ends_at);
+    }
+
+    /** Until when the booker can move or cancel it. */
+    public function deadline(): CarbonImmutable
+    {
+        return $this->starts_at->subHours(config('practice.booking.change_hours'));
+    }
+
+    public function isChangeable(): bool
+    {
+        return $this->status === AppointmentStatus::Booked && $this->deadline()->isFuture();
+    }
+
     /**
      * Appointments that keep their time.
      *

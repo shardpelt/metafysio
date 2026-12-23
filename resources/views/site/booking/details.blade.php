@@ -1,7 +1,7 @@
 <x-site.layout :title="__('Your details').' · '.config('app.name')" :$languages>
     <div class="mx-auto max-w-2xl px-5 pt-10">
         @if (session('limited'))
-            <x-site.notice class="mb-8">{{ __('Several appointments were made just now. Please call or send a message, or try again in an hour.') }}</x-site.notice>
+            <x-site.notice class="mb-8">{{ __('Several appointments were made or moved just now. Please call or send a message, or try again in an hour.') }}</x-site.notice>
         @elseif ($errors->any())
             <x-site.notice class="mb-8">{{ $errors->first('website') ?: __('Not booked yet. Below it says what is missing or not right.') }}</x-site.notice>
         @endif
@@ -10,6 +10,13 @@
 
         <x-site.appointment :$service :$start :minutes="$service->minutes" :price="$service->price" class="mt-6">
             <a href="{{ route('booking.services.show', $service) }}" class="mt-3 flex min-h-11 w-fit items-center font-medium text-teal-strong underline underline-offset-4">{{ __('Choose another time') }}</a>
+            <p class="mt-2">
+                @if ($deadline->isFuture())
+                    {{ __('You can move or cancel it yourself until :moment.', ['moment' => App\Support\PracticeClock::words($deadline)]) }}
+                @else
+                    {{ __('This is soon, so moving or cancelling it goes by phone.') }}
+                @endif
+            </p>
         </x-site.appointment>
 
         <form method="post" action="{{ route('booking.appointments.store', $service) }}" class="mt-10 space-y-6">

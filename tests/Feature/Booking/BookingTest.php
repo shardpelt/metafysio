@@ -230,7 +230,7 @@ test('the confirmation opens only with its own link, until the visit starts, and
     $this->get("/en/appointments/{$appointment->id}")->assertForbidden();
     $this->get(str_replace('/en/', '/nl/', $link))->assertForbidden();
 
-    $appointment->update(['status' => AppointmentStatus::Cancelled]);
+    $appointment->update(['status' => AppointmentStatus::Attended]);
     $this->get($link)->assertNotFound();
 
     $appointment->update(['status' => AppointmentStatus::Booked]);

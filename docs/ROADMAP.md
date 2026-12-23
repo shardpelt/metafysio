@@ -35,7 +35,6 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `change-appointment` | The booker moves or cancels through the link, until the deadline | S | medium | ready | The deadline is 24 hours until P6 is answered |
 | `booking-mails` | Emails to both about a booking, a move or a cancellation, with a calendar file | S | medium | ready | Rules: [design/booking.md](design/booking.md#emails) |
 | `calendar` | Day and week for the practice; by phone, next visit, move, cancel, attended, missed | L | large | brief | How a week looks on a tablet; draw it ourselves or use a package |
 | `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |
@@ -44,7 +43,7 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 | `messages` | The contact form, kept in the practice side | S | medium | brief | The email only says that there is a message. It is a form, so its route is one of Booking's |
 | `clear-bookings` | Remove bookings that never led to a visit | S | medium | waits | L3 |
 
-**Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)). Booking stays closed until everything here and `change-appointment`, `booking-mails` and `calendar` are done; then the owner opens it with `BOOKING_OPEN=true` in the `.env` of the live site.
+**Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)). Booking stays closed until everything here and `booking-mails` and `calendar` are done; then the owner opens it with `BOOKING_OPEN=true` in the `.env` of the live site.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|

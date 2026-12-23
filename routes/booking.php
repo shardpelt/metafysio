@@ -3,6 +3,7 @@
 use App\Http\Controllers\Booking\AppointmentController;
 use App\Http\Controllers\Booking\ServiceController;
 use App\Http\Middleware\BookingIsOpen;
+use App\Support\AppointmentLink;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(BookingIsOpen::class)->group(function () {
@@ -14,6 +15,11 @@ Route::middleware(BookingIsOpen::class)->group(function () {
     Route::post('book/{service}', [AppointmentController::class, 'store'])->name('appointments.store')->block();
 });
 
-// Whoever has an appointment keeps its page, also when booking closes.
-Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('appointments.show')
-    ->middleware('signed');
+// Whoever has an appointment keeps its page, also when booking closes. The link is all they need, so opening one
+// never changes anything: programs that check emails open every link in them.
+Route::middleware(AppointmentLink::SIGNED)->group(function () {
+    Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('appointments.show');
+    Route::get('appointments/{appointment}/edit', [AppointmentController::class, 'edit'])->name('appointments.edit');
+    Route::put('appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update')->block();
+    Route::delete('appointments/{appointment}', [AppointmentController::class, 'destroy'])->name('appointments.destroy')->block();
+});
