@@ -105,6 +105,6 @@ class BookingRequest extends VisitorRequest
     /** The day of birth is three fields, because leafing back forty years in a phone's calendar takes too long. */
     private function birthday(int $yearsLater = 0): string
     {
-        return sprintf('%04d-%02d-%02d', $this->integer('birth_year') + $yearsLater, $this->integer('birth_month'), $this->integer('birth_day'));
+        return sprintf('%04d-%02d-%02d', min($this->integer('birth_year'), 9999) + $yearsLater, $this->integer('birth_month'), $this->integer('birth_day'));
     }
 }

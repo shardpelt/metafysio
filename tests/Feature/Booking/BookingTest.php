@@ -193,7 +193,9 @@ test('a robot that fills in the hidden field books nothing, and a person whose b
 });
 
 test('a form that was tampered with is refused, not an error', function () {
-    book(['name' => ['x'], 'email' => ['x'], 'phone' => ['x'], 'guardian_name' => ['x']])->assertRedirect(details());
+    book(['name' => ['x'], 'email' => ['x'], 'phone' => ['x'], 'guardian_name' => ['x'], 'birth_day' => ['x']])->assertRedirect(details());
+    $this->get(details())->assertOk();
+    book(['birth_year' => str_repeat('9', 20)])->assertRedirect(details());
     book(['start' => ['x']])->assertRedirect(details());
     $this->get("/en/book/{$this->service->id}/details?start[]=x")->assertRedirect("/en/book/{$this->service->id}");
 

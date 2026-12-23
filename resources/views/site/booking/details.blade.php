@@ -35,7 +35,7 @@
                             {{ $label }}
                             <input
                                 name="{{ $name }}"
-                                value="{{ old($name) }}"
+                                value="{{ is_string(old($name)) ? old($name) : '' }}"
                                 inputmode="numeric"
                                 pattern="[0-9]*"
                                 maxlength="{{ $length }}"

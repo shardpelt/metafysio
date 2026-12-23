@@ -20,7 +20,7 @@ class CalendarController extends Controller
 {
     public function __invoke(PractitionerRequest $request, ReadCalendar $calendar): Response
     {
-        $request->validate(['date' => ['date_format:Y-m-d'], 'view' => ['in:day,week,month']]);
+        $request->validate(['date' => ['date_format:Y-m-d', 'after:1900-01-01'], 'view' => ['in:day,week,month']]);
 
         $date = $request->filled('date') ? PracticeClock::utc($request->query('date'))->setTimezone(config('practice.timezone')) : PracticeClock::now()->startOfDay();
         $view = $request->query('view', 'week');

@@ -28,6 +28,16 @@ test('a page that is not there is no error', function () {
     expect(sentMails())->toBe([]);
 });
 
+test('bytes that are no text are refused, and are no error', function (string $bytes) {
+    $form = ['name' => 'Made Up', 'reply_to' => '560 1234', 'text' => 'My back'];
+
+    $this->post('/en/contact', [...$form, 'name' => $bytes])->assertBadRequest();
+    $this->post('/en/contact', [...$form, 'extra' => [$bytes => 'x']])->assertBadRequest();
+    $this->get('/en/contact?c='.rawurlencode($bytes))->assertBadRequest();
+
+    expect(sentMails())->toBe([]);
+})->with(['half a character' => "Ren\xC3", 'a zero byte' => "Re\0n"]);
+
 test('when the email can not be sent either, the visitor still gets the page that says so', function () {
     config(['app.debug' => false, 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
 

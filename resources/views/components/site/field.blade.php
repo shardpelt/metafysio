@@ -4,6 +4,8 @@
 @php
     // "answers[x]" in the form is "answers.x" for the server.
     $key = str_replace(['[', ']'], ['.', ''], $name);
+    // Only a form that was tampered with sends a list here.
+    $typed = is_string(old($key)) ? old($key) : '';
     $field = $attributes->merge([
         'id' => $key,
         'name' => $name,
@@ -18,9 +20,9 @@
         <p id="{{ $key }}-hint" class="text-muted-foreground">{{ $hint }}</p>
     @endif
     @if ($attributes->get('rows'))
-        <textarea {{ $field->class('py-3') }}>{{ old($key) }}</textarea>
+        <textarea {{ $field->class('py-3') }}>{{ $typed }}</textarea>
     @else
-        <input value="{{ old($key) }}" {{ $field->merge(['type' => 'text']) }}>
+        <input value="{{ $typed }}" {{ $field->merge(['type' => 'text']) }}>
     @endif
     <x-site.error :name="$key" />
 </div>

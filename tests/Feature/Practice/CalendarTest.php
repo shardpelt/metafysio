@@ -53,6 +53,7 @@ test('a day is one day, and a wrong address is refused', function () {
         ->has('days', 1)->where('title', 'Sunday 31 January 2027')->where('next', '2027-02-01'));
 
     $this->get(route('practice.calendar', ['date' => 'tomorrow']))->assertSessionHasErrors('date');
+    $this->get(route('practice.calendar', ['date' => '0000-01-01']))->assertSessionHasErrors('date');
 });
 
 test('today lists who comes today', function () {

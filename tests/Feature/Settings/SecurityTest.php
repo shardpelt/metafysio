@@ -66,14 +66,14 @@ test('password can be updated', function () {
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
 });
 
-test('correct password must be provided to update password', function () {
+test('correct password must be provided to update password', function (string|array $wrong) {
     $user = User::factory()->create();
 
     $response = $this
         ->actingAs($user)
         ->from(route('security.edit'))
         ->put(route('user-password.update'), [
-            'current_password' => 'wrong-password',
+            'current_password' => $wrong,
             'password' => 'new-password',
             'password_confirmation' => 'new-password',
         ]);
@@ -81,4 +81,4 @@ test('correct password must be provided to update password', function () {
     $response
         ->assertSessionHasErrors('current_password')
         ->assertRedirect(route('security.edit'));
-});
+})->with(['another one' => 'wrong-password', 'a list' => [['x']]]);

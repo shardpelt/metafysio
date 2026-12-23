@@ -3,6 +3,7 @@
 use App\Actions\Scheduling\SendReminders;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RefuseBrokenText;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\ErrorNotice;
 use Illuminate\Console\Scheduling\Schedule;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Around everything, so that the page during an update has them too.
         $middleware->prepend(SecurityHeaders::class);
+        $middleware->append(RefuseBrokenText::class);
 
         // The live site has one name. A request with another one would get links to that name, also in the email to choose
         // a password.

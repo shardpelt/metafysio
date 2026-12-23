@@ -140,6 +140,7 @@ test('a mistake in the call is refused', function (array $change, string $field)
     'born tomorrow' => [['date_of_birth' => '2027-01-05'], 'date_of_birth'],
     'a language we do not have' => [['locale' => 'fr'], 'locale'],
     'a service that is gone' => [['service_id' => '01a2a09f-fea7-74d4-be00-000000000000'], 'service_id'],
+    'a patient whose id is no id' => [['patient_id' => 'x', 'episode_id' => '01a2a09f-fea7-74d4-be00-000000000000'], 'patient_id'],
 ]);
 
 test('the next visit is a week later at the same time, for the same person', function () {
