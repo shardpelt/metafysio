@@ -222,4 +222,15 @@ class Appointment extends Model
     {
         $query->where('status', '!=', AppointmentStatus::Cancelled);
     }
+
+    /**
+     * What was booked with this email address, without what was cancelled.
+     *
+     * @param  Builder<Appointment>  $query
+     */
+    #[Scope]
+    protected function bookedWith(Builder $query, string $email): void
+    {
+        $query->standing()->whereRaw('lower(email) = lower(?)', [$email]);
+    }
 }

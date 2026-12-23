@@ -5,6 +5,8 @@ use App\Http\Controllers\Booking\CalendarFileController;
 use App\Http\Controllers\Booking\IntakeController;
 use App\Http\Controllers\Booking\MessageController;
 use App\Http\Controllers\Booking\ServiceController;
+use App\Http\Controllers\Booking\VisitorLoginController;
+use App\Http\Controllers\Booking\VisitsController;
 use App\Http\Middleware\BookingIsOpen;
 use App\Support\AppointmentLink;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +21,12 @@ Route::middleware(BookingIsOpen::class)->group(function () {
 
     Route::get('contact', [MessageController::class, 'create'])->name('messages.create');
     Route::post('contact', [MessageController::class, 'store'])->name('messages.store')->block();
+
+    Route::get('visits', [VisitsController::class, 'index'])->name('visits.index');
+    Route::post('visits', [VisitsController::class, 'store'])->name('visits.store')->block();
+    Route::delete('visits', [VisitorLoginController::class, 'destroy'])->name('visits.logout');
+    Route::get('visits/{code}', [VisitorLoginController::class, 'create'])->name('visits.login');
+    Route::post('visits/{code}', [VisitorLoginController::class, 'store'])->name('visits.login.store');
 });
 
 // Whoever has an appointment keeps its page, also when booking closes. The link is all they need, so opening one

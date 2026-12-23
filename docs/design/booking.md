@@ -93,6 +93,16 @@ No time is held while someone fills in the form. If that turns out to disappoint
 
 Length and price are copied from the service when it is booked, so a later change of the service doesn't change what was agreed.
 
+## Your visits
+
+`/{locale}/visits`, linked at the bottom of every public page. Built. Someone fills in their email address, gets a link, and sees every appointment that was booked with that address: the coming ones to move or cancel, the earlier ones to book again.
+
+- **There is no table of accounts and no password.** Having the inbox is the proof, and that inbox got the emails of these appointments anyway. The session remembers the address until it ends or they log out.
+- **The page answers the same for every address.** The email goes out only when there is something to see, and that is looked up in the queue, so the time it takes tells nothing either.
+- **The link** works for half an hour and holds only a code (`App\Support\VisitorLogin`). Opening it shows a button; the button logs in, because programs that check emails open every link in them.
+- **One address, several people:** all of them are in the list, each with a first name. Whoever shares an inbox shares this.
+- **Nothing from the patient file is here.** A visit that was booked with another address, or without one, isn't in the list, also when staff linked both to one patient. Missed and cancelled appointments aren't either.
+
 ## The practice's own questions
 
 - **Where.** On the page of a service, with its other fields. A question has a text in every language, a kind of answer (one line, a longer text, yes or no, one of a list, any number of a list), and whether it has to be answered (`App\Support\Question`).

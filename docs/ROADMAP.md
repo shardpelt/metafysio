@@ -77,8 +77,7 @@ Optional for patients: booking always works without one.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `accounts` | Log in through a link in an email | M | large | brief | Logging in proves that the email address is theirs, so the appointments booked with it show up at once: that address got their links already. The patient file only after staff linked it ([adr/0004](adr/0004-a-booking-is-not-a-patient.md)). To decide: two people with one address, and a visitor who books while logged in |
-| `my-visits` | Past and coming visits, move one, book the same again | M | medium | brief | |
+| `saved-details` | Someone who is logged in finds their name, date of birth and phone filled in when booking | S | medium | brief | Logging in and the list of visits are built ([design/booking.md](design/booking.md#your-visits)). To decide: which of several people with one address |
 
 ## M6. AZV
 

@@ -42,7 +42,7 @@ _Avoid_: client, customer
 The parent or guardian of someone under 18, who has to agree to the treatment.
 
 **Account**:
-A patient's own login. Always optional. Staff have a login too, but we don't call that an account.
+What a visitor sees after proving that an email address is theirs, with a link and no password: the visits booked with it. Always optional. Staff have a login too, but we don't call that an account.
 
 ## Site
 

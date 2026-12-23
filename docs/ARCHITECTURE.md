@@ -27,10 +27,9 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 | Surface | For | Address | Made with | Controllers | State |
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties, and what search engines and shared links need |
-| **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…`, `/{locale}/contact` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)), the contact form ([design/site.md](design/site.md#pages)). Closed on the live site |
+| **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…`, `/{locale}/contact`, `/{locale}/visits` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)), the contact form ([design/site.md](design/site.md#pages)), and someone's own visits after a link by email ([design/booking.md](design/booking.md#your-visits)). Closed on the live site |
 | **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, patients, messages, campaigns, opening hours and time off, services, specialties, texts, staff, audit log |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
-| **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
 Each surface has one route file, required from `routes/web.php`, which also gives the group its middleware and its name prefix (`site.`, `booking.`, `practice.`).
 
@@ -136,7 +135,6 @@ Designed tables, with what is special about each. Common to all: a UUID, `timest
 | Table | Comes in | Holds | Rules |
 |---|---|---|---|
 | `notes`, `note_revisions` | M4 | A note per visit; its text (encrypted), author and time per revision | Revisions are only added ([adr/0006](adr/0006-notes-keep-every-version.md)) |
-| `accounts` | M5 | Patient, email | Apart from `users`: a patient can never become staff by a mistake in a role |
 
 - **Regions** of the body are a fixed list in code (an enum), because each one is a shape in the drawing. **Complaints** are data, because the practitioner changes them.
 - **A practitioner is a row of `users`** whose role treats patients and who isn't switched off: the scope `User::treating()`. Whoever leaves stops being offered, and keeps their appointments until staff give them to someone else.

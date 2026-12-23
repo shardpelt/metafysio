@@ -28,6 +28,7 @@ In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Your visits.** Whoever booked before asks for a link by email and sees all their visits: move, cancel, book again. No password.
 - 2026-12-23: **Erasing a dossier,** at the patient's request, by the main practitioner. It stays erased after a backup is restored; that was tried with a real dump.
 - 2026-12-23: **A copy for the patient.** The whole dossier of one patient as one file that opens on any phone and prints.
 - 2026-12-23: **The next patient.** Today opens on who is being treated or comes next, with the episode and a tap to the visit.
@@ -37,4 +38,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Sharing and finding.** A shared link shows the logo with the title and text of its page. Search engines get a site map, and the practice's address and hours as data.
 - 2026-12-23: **The practice's own questions.** Per service, at most five, on the booking form. The answers are encrypted and stand on the page of the appointment.
 - 2026-12-23: **Errors and updates.** The owner gets an email when something breaks, without anyone's data in it. GitHub proposes updates every month, and warns about unsafe packages every week.
-- 2026-12-23: **The audit log.** Who opened a page about people and who changed something, for the main practitioner to read; never what was in it.

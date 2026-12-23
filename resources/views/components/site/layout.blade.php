@@ -80,6 +80,9 @@
         <footer class="mx-auto max-w-5xl px-5 pt-10 pb-32 text-sm text-muted-foreground md:pb-10">
             © {{ now()->year }} {{ config('app.name') }} · Aruba
             <span lang="pap" class="block">Bon bini. Bon cuido.</span>
+            @if (config('practice.booking.open'))
+                <a href="{{ route('booking.visits.index') }}" class="inline-flex min-h-11 items-center underline underline-offset-4">{{ __('Your visits') }}</a>
+            @endif
         </footer>
 
         @if ($bar)

@@ -68,7 +68,7 @@ Nothing real goes in before the parts it needs are there. **Built** is in the co
 | Privacy page; processing agreement; breach routine; place of hosting decided | Before the first real booking |
 | Export of a dossier; erasure that also survives restoring a backup | Built |
 | Revisions of notes | Before the first real note |
-| Patients see only their own data | With accounts |
+| A visitor sees only what was booked with an email address that they proved is theirs | Built |
 
 Always:
 
