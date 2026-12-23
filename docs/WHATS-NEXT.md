@@ -20,15 +20,17 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-None of these depends on the answers above. In this order; the second is in the gate of M2 in [ROADMAP.md](ROADMAP.md#m2-booking). Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+None of these depends on the answers above. In this order; the second and third are in the gate of M2 in [ROADMAP.md](ROADMAP.md#m2-booking). Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
 1. A review of everything around booking by a chat that didn't build it.
-2. `audit-log`: who looked at or changed what.
+2. `error-reports`: the owner hears of an error, without anyone's data in it.
+3. `updates`: a fixed moment to update packages, and warnings about unsafe ones.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **The audit log.** Who opened a page about people and who changed something, for the main practitioner to read; never what was in it.
 - 2026-12-23: **The lock.** Ten minutes without a touch, and the practice side asks for the password or passkey. What was typed stays; after logging out the back button shows nothing.
 - 2026-12-23: **The month.** Tap a day in the calendar to block it, or a part of it, or to open extra hours on that date only.
 - 2026-12-23: **The logo** of the practice, as it is now, on the site, the practice side and the icons.
@@ -38,4 +40,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Messages.** A contact form, kept on the practice side; the email says only that there is one. Closed as long as booking is.
 - 2026-12-23: **Campaigns.** The link in an ad can carry a code, and the practice sees how many appointments each code brought. No cookie, nobody followed.
 - 2026-12-23: **Reminders.** An email the day before the visit, while there is still time to move or cancel it.
-- 2026-12-23: **Time off** shows which appointments are in the way, to move or cancel them.

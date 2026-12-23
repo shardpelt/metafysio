@@ -28,7 +28,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties |
 | **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…`, `/{locale}/contact` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)), the contact form ([design/site.md](design/site.md#pages)). Closed on the live site |
-| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, messages, campaigns, opening hours and time off, services, specialties, texts, staff |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, messages, campaigns, opening hours and time off, services, specialties, texts, staff, audit log |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
@@ -49,7 +49,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
 | **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
-| **Records** | audit log, export, erasure | Designed, M2 and M4 |
+| **Records** | audit log, export, erasure | Built: the audit log. The rest is designed, M4 |
 | **Insurance** | AZV: approvals and claims | Not designed, M6 |
 
 An area is a folder name: `App\Models\<Area>`, `App\Enums\<Area>`, `App\Actions\<Area>`, and the same in `database/factories`. The folder appears with its first class; there are no empty ones.
@@ -101,7 +101,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Staff only.** Nobody can sign up. The main practitioner makes the logins on the page Staff; the very first one is made by hand ([recipes.md](recipes.md#make-a-staff-login)).
 - **Roles** (`App\Enums\StaffRole`) open gates, and every route of the practice names one. The gates are in `AppServiceProvider`; the menu asks for the same ones as `auth.can`. A login always has a role. Nobody changes their own role or switches themselves off, so there is always someone left who can.
 
-  | Role | Today, calendar, appointments, messages, hours | Services, specialties, texts, campaigns | Staff |
+  | Role | Today, calendar, appointments, messages, hours | Services, specialties, texts, campaigns | Staff, audit log |
   |---|---|---|---|
   | Main practitioner (`lead`) | yes | yes | yes |
   | Practitioner | yes | | |
@@ -110,6 +110,10 @@ When a step does more than save one model (two models, a transaction, an email, 
   Everyone who treats sees each other's calendar and appointments. Hours and time off are your own; the main practitioner also changes those of the others (the gate `schedule`).
 
 - **A tablet left alone locks.** After ten minutes without a touch (`lock_minutes` in `config/practice.php`) the page is covered by `LockScreen.vue` until the password or passkey is given; what was typed is still there. `App\Http\Middleware\LockWhenLeftAlone` does the same on the server, on every route behind a login (test), and counts from the last request: while someone only types, the page says once a minute that they are there. Inertia encrypts what it keeps in the browser's history, and the key goes when the tablet locks and at the login page, so the back button shows nothing of before; `no-store` keeps the browser from saving pages itself. This needs HTTPS, or `localhost`.
+- **Audit log** (`audit_lines`): who, when and what, never the data itself. Lines are only added, and the main practitioner reads them on the page Log.
+  - *Who changed something:* the trait `App\Concerns\Audited` writes a line for every change of a model that says something about a person, with the names of the fields. A test finds a model without it. An `update()` or `delete()` on a query skips the trait, so it isn't allowed on such a model.
+  - *Who looked:* the middleware `LogLook` writes down the address of every page with people's data on it, and a test finds a page without it. So an address holds ids and dates, never a name: a search for a person is not a `GET` with the name in it.
+  - Lines are kept for five years, our own choice until a lawyer says otherwise (question L8). Nothing is that old before 2032, so removing them isn't built.
 - **Someone who leaves is switched off,** never removed, because their work points to them. The login isn't found any more, so what they had open stops at the next request, and a new password doesn't help.
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
 - **Defaults are those of the live site,** so forgetting a setting is safe: booking closed, sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
@@ -149,7 +153,6 @@ Designed tables, with what is special about each. Common to all: a UUID, `timest
 The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the order is in [ROADMAP.md](ROADMAP.md).
 
 - **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts, and so the key of "Security, as built".
-- **Audit log.** Changes are logged by the models themselves, through one trait on every model that holds personal data, so a new action can't forget it (and a bulk `update()` on such a model, which skips it, is not allowed). Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it either.
 - **Reception,** if there ever is one (P13), is a role that opens the calendar and contact details, not the dossier. The dossier then gets a gate of its own.
 - **Tablet.** A note is saved to the server while typing. Nothing about a patient is kept in the browser's storage. What can be tapped is at least 44 pixels high.
 - **Late notes.** A note has the time of the visit next to the time of writing.

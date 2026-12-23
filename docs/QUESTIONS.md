@@ -67,6 +67,7 @@ Before the first real booking, except L4.
 | L5 | What must the site show: registration, the grievance procedure, a privacy text? | All three |
 | L6 | Is a tick by the guardian in the booking form enough, or is a signature needed at the first visit? | A tick, confirmed by staff at the first visit |
 | L7 | May the records be kept on a server in the EU? | Yes, with the agreement of L1 |
+| L8 | How long do we keep the log of who opened or changed what? | Five years |
 
 ## Where the answers go
 

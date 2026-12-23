@@ -2,6 +2,7 @@
 
 namespace App\Models\Scheduling;
 
+use App\Concerns\Audited;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\User;
 use App\Support\PracticeClock;
@@ -50,7 +51,7 @@ use Illuminate\Support\Carbon;
 class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
-    use HasFactory, HasUuids;
+    use Audited, HasFactory, HasUuids;
 
     /**
      * Get the attributes that should be cast.

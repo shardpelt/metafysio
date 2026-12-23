@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { calendar } from '@/routes/practice';
 import { create, edit } from '@/routes/practice/appointments';
+import { index as audit } from '@/routes/practice/audit';
 import { update } from '@/routes/practice/appointments/status';
 import type { AppointmentStatus } from '@/types';
 
@@ -41,6 +42,8 @@ const { appointment } = defineProps<{
     /** What it can become now. */
     next: AppointmentStatus[];
 }>();
+
+const isBoss = usePage().props.auth.can.staff;
 
 const labels = {
     attended: 'Attended',
@@ -180,10 +183,18 @@ const labels = {
             </Dialog>
         </div>
 
-        <Link
-            :href="calendar({ query: { date: appointment.date } })"
-            class="mt-6 inline-flex min-h-11 items-center underline underline-offset-4"
-            >Show in the calendar</Link
-        >
+        <p class="mt-6 flex flex-wrap gap-x-6">
+            <Link
+                :href="calendar({ query: { date: appointment.date } })"
+                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                >Show in the calendar</Link
+            >
+            <Link
+                v-if="isBoss"
+                :href="audit({ query: { appointment: appointment.id } })"
+                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                >Who opened or changed it</Link
+            >
+        </p>
     </div>
 </template>

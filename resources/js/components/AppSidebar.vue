@@ -7,6 +7,7 @@ import {
     HeartPulse,
     Megaphone,
     MessageSquare,
+    ScrollText,
     Sun,
     Tag,
     Users,
@@ -24,6 +25,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { calendar, today } from '@/routes/practice';
+import { index as audit } from '@/routes/practice/audit';
 import { index as campaigns } from '@/routes/practice/campaigns';
 import { edit as hours } from '@/routes/practice/hours';
 import { index as messages } from '@/routes/practice/messages';
@@ -52,7 +54,12 @@ const navItems: NavItem[] = [
               { title: 'Campaigns', href: campaigns(), icon: Megaphone },
           ]
         : []),
-    ...(can.staff ? [{ title: 'Staff', href: staff(), icon: Users }] : []),
+    ...(can.staff
+        ? [
+              { title: 'Staff', href: staff(), icon: Users },
+              { title: 'Log', href: audit(), icon: ScrollText },
+          ]
+        : []),
 ];
 </script>
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Practice\AppointmentController;
 use App\Http\Controllers\Practice\AppointmentStatusController;
+use App\Http\Controllers\Practice\AuditController;
 use App\Http\Controllers\Practice\CalendarController;
 use App\Http\Controllers\Practice\CampaignController;
 use App\Http\Controllers\Practice\ExtraHoursController;
@@ -13,14 +14,15 @@ use App\Http\Controllers\Practice\StaffController;
 use App\Http\Controllers\Practice\TextController;
 use App\Http\Controllers\Practice\TimeOffController;
 use App\Http\Controllers\Practice\TodayController;
+use App\Http\Middleware\LogLook;
 use Illuminate\Support\Facades\Route;
 
 // Which role opens which gate: App\Providers\AppServiceProvider.
 
 // Where a login starts, so it sends who may not see it to a page of their own.
-Route::get('/', TodayController::class)->name('today');
+Route::get('/', TodayController::class)->middleware(LogLook::class)->name('today');
 
-Route::middleware('can:patients')->group(function () {
+Route::middleware(['can:patients', LogLook::class])->group(function () {
     Route::get('calendar', CalendarController::class)->name('calendar');
     Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
     Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
@@ -45,4 +47,5 @@ Route::middleware('can:site')->group(function () {
 
 Route::middleware('can:staff')->group(function () {
     Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
+    Route::resource('audit', AuditController::class)->only(['index']);
 });

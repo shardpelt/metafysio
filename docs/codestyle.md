@@ -79,6 +79,7 @@ The why is in [privacy-and-law.md](privacy-and-law.md). In the code:
 - Personal data goes to a page field by field, not as a whole model. (review)
 - Nothing personal in a log, an exception's message, an address, a queued job (give it the model, so only the id is stored) or an email's subject. (review; a test for the values of a failed query)
 - Health answers and clinical text have an `encrypted` cast. (review)
+- A model that says something about a person hides those fields and uses `App\Concerns\Audited`; never `update()` or `delete()` on a query of it. (test for the first two)
 - A new address outside `/practice`, `/settings` and the site is added by hand to the list of open ones. (test)
 - Tests, seeders and screenshots use made-up people. (review)
 

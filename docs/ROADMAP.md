@@ -42,7 +42,6 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `audit-log` | Who looked at or changed what | M | large | brief | Design in [ARCHITECTURE.md](ARCHITECTURE.md#patient-data-designed). Decide how long lines are kept |
 | `backups` | Every day, encrypted, at a second company, gone within 60 days; a restore that was tried | M | large | waits | O6 |
 | `mail-service` | A mail service in the EU, and the domain's records for it | S | medium | waits | O6, P4 |
 | `error-reports` | Errors reach the owner without anyone's data in them | S | medium | brief | Which service, or only an email |

@@ -2,6 +2,7 @@
 
 namespace App\Models\Contact;
 
+use App\Concerns\Audited;
 use Carbon\CarbonImmutable;
 use Database\Factories\Contact\MessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
 class Message extends Model
 {
     /** @use HasFactory<MessageFactory> */
-    use HasFactory, HasUuids;
+    use Audited, HasFactory, HasUuids;
 
     /**
      * Get the attributes that should be cast.
