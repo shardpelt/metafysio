@@ -65,6 +65,7 @@ So the site has one job: bring someone from an ad to an appointment. Everything 
 - Add an appointment for someone who calls; move, cancel, mark as attended or missed. (advised)
 - Time off, with a list of the appointments that are in the way. (advised)
 - A list of patients, with search, and per patient everything about them in one place. (asked)
+- The main practitioner is the boss of the other staff: only he and the owner change the site, such as its texts. (asked)
 - An appointment made online is linked to a patient by staff, at the first visit. ([adr/0004](adr/0004-a-booking-is-not-a-patient.md))
 
 ## Intake

@@ -1,7 +1,15 @@
-export type User = {
+export type StaffRole = 'lead' | 'practitioner' | 'owner';
+
+/** A login of the practice side. */
+export type Staff = {
     id: number;
     name: string;
     email: string;
+    role: StaffRole;
+    is_active: boolean;
+};
+
+export type User = Staff & {
     created_at: string;
     updated_at: string;
     [key: string]: unknown;
@@ -9,6 +17,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** What this login may open. The server checks it too. */
+    can: Record<'patients' | 'site' | 'staff', boolean>;
 };
 
 export type Passkey = {

@@ -13,8 +13,15 @@ The physiotherapist who treats patients. Today there is one, and the practice is
 _Avoid_: therapist, doctor, provider
 
 **Staff**:
-Everyone who can log in to the practice side: the practitioner now, perhaps a receptionist later.
+Everyone who can log in to the practice side.
 _Avoid_: admin, user
+
+**Role**:
+What a login of staff may open. There are three: the main practitioner, a practitioner, and the owner.
+
+**Main practitioner**:
+The practitioner whose practice it is, and the boss of the other staff. In code: `lead`.
+_Avoid_: owner, admin
 
 **Owner**:
 The person who builds and maintains this app and decides about the repository. Not the owner of the practice, and not someone who reads patient records.

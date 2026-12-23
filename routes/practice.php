@@ -8,27 +8,39 @@ use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
 use App\Http\Controllers\Practice\ServiceController;
 use App\Http\Controllers\Practice\SpecialtyController;
+use App\Http\Controllers\Practice\StaffController;
 use App\Http\Controllers\Practice\TextController;
 use App\Http\Controllers\Practice\TimeOffController;
 use App\Http\Controllers\Practice\TodayController;
 use Illuminate\Support\Facades\Route;
 
+// Which role opens which gate: App\Providers\AppServiceProvider.
+
+// Where a login starts, so it sends who may not see it to a page of their own.
 Route::get('/', TodayController::class)->name('today');
 
-Route::get('calendar', CalendarController::class)->name('calendar');
-Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
-Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
+Route::middleware('can:patients')->group(function () {
+    Route::get('calendar', CalendarController::class)->name('calendar');
+    Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
+    Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
 
-Route::resource('messages', MessageController::class)->only(['index', 'destroy']);
+    Route::resource('messages', MessageController::class)->only(['index', 'destroy']);
 
-Route::resource('campaigns', CampaignController::class)->only(['index']);
+    Route::singleton('hours', OpeningHoursController::class)->only(['edit', 'update']);
+    Route::resource('time-off', TimeOffController::class)->only(['store', 'destroy']);
+});
 
-Route::singleton('hours', OpeningHoursController::class)->only(['edit', 'update']);
-Route::resource('time-off', TimeOffController::class)->only(['store', 'destroy']);
+Route::middleware('can:site')->group(function () {
+    Route::resource('services', ServiceController::class)->except(['show', 'destroy']);
+    Route::resource('specialties', SpecialtyController::class)->except(['show', 'destroy']);
 
-Route::resource('services', ServiceController::class)->except(['show', 'destroy']);
-Route::resource('specialties', SpecialtyController::class)->except(['show', 'destroy']);
+    Route::resource('texts', TextController::class)->only(['index', 'edit', 'update'])
+        ->parameters(['texts' => 'group'])
+        ->whereIn('group', array_keys(config('texts')));
 
-Route::resource('texts', TextController::class)->only(['index', 'edit', 'update'])
-    ->parameters(['texts' => 'group'])
-    ->whereIn('group', array_keys(config('texts')));
+    Route::resource('campaigns', CampaignController::class)->only(['index']);
+});
+
+Route::middleware('can:staff')->group(function () {
+    Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
+});

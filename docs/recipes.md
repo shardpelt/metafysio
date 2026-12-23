@@ -50,9 +50,9 @@ $schedule->command('queue:prune-failed --hours=720')->daily();
 
 ## Make a staff login
 
-Nobody can sign up, so a login is made by hand, also on the live server:
+Nobody can sign up. The main practitioner adds people on the page Staff, and they get an email. The very first login, and that of the owner, is made by hand, also on the live server:
 
-1. `php artisan tinker --execute="App\Models\User::create(['name' => 'Their name', 'email' => 'their@address', 'password' => Str::password(40)]);"`
+1. `php artisan tinker --execute="App\Models\User::create(['name' => 'Their name', 'email' => 'their@address', 'password' => Str::password(40), 'role' => 'lead']);"`. For the owner the role is `owner`.
 2. They open `/login`, choose "Forgot your password?", and pick a password through the email.
 3. After logging in they are taken to Settings to turn on the second factor. Until they do, the practice stays closed to them.
 

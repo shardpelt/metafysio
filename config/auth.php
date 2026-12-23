@@ -63,7 +63,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // Finds only who isn't switched off: AppServiceProvider.
+            'driver' => 'staff',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

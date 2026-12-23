@@ -57,3 +57,13 @@ test('everything of the practice needs a login and a second factor', function ()
         expect(hasLogin($route) && in_array(RequireSecondFactor::class, $route->gatherMiddleware()))->toBeTrue($route->uri());
     }
 });
+
+test('every page of the practice names a gate, so a new one is not open to every role by accident', function () {
+    $open = allRoutes()
+        ->filter(fn (Route $route) => str_starts_with($route->getName() ?? '', 'practice.'))
+        ->reject(fn (Route $route) => array_filter($route->gatherMiddleware(), fn (mixed $name) => is_string($name) && str_starts_with($name, 'can:')))
+        ->map(fn (Route $route) => $route->getName());
+
+    // It sends who may not see it somewhere else.
+    expect($open->values()->all())->toBe(['practice.today']);
+});

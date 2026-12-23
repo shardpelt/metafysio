@@ -2,16 +2,21 @@
 
 namespace App\Providers;
 
+use App\Enums\StaffRole;
+use App\Models\User;
 use App\Support\PostgresConnection;
 use Carbon\CarbonImmutable;
 use Carbon\Translator;
+use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Foundation\Events\LocaleUpdated;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
@@ -36,9 +41,27 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->guardThePractice();
         $this->encryptRecords();
         $this->writeDatesAsOnAruba();
         $this->followTheLanguage();
+    }
+
+    /**
+     * Who may open what. Every route of the practice names one of these gates, and a page asks for them as
+     * auth.can (HandleInertiaRequests).
+     */
+    protected function guardThePractice(): void
+    {
+        // Someone who is switched off isn't found at all, so what they had open stops at the next request.
+        Auth::provider('staff', fn ($app, array $config) => new EloquentUserProvider($app['hash'], $config['model'])
+            ->withQuery(fn ($query) => $query->where('is_active', true)));
+
+        // Everything that says who comes: the calendar, appointments and messages.
+        Gate::define('patients', fn (User $user) => $user->role !== StaffRole::Owner);
+        // What visitors see, and what the ads bring.
+        Gate::define('site', fn (User $user) => $user->role !== StaffRole::Practitioner);
+        Gate::define('staff', fn (User $user) => $user->role === StaffRole::Lead);
     }
 
     /**

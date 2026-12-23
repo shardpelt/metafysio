@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
     Clock,
@@ -9,6 +9,7 @@ import {
     MessageSquare,
     Sun,
     Tag,
+    Users,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -28,18 +29,30 @@ import { edit as hours } from '@/routes/practice/hours';
 import { index as messages } from '@/routes/practice/messages';
 import { index as services } from '@/routes/practice/services';
 import { index as specialties } from '@/routes/practice/specialties';
+import { index as staff } from '@/routes/practice/staff';
 import { index as texts } from '@/routes/practice/texts';
 import type { NavItem } from '@/types';
 
+const { can } = usePage().props.auth;
+
 const navItems: NavItem[] = [
-    { title: 'Today', href: today(), icon: Sun },
-    { title: 'Calendar', href: calendar(), icon: CalendarDays },
-    { title: 'Messages', href: messages(), icon: MessageSquare },
-    { title: 'Opening hours', href: hours(), icon: Clock },
-    { title: 'Services', href: services(), icon: Tag },
-    { title: 'Specialties', href: specialties(), icon: HeartPulse },
-    { title: 'Texts', href: texts(), icon: FileText },
-    { title: 'Campaigns', href: campaigns(), icon: Megaphone },
+    ...(can.patients
+        ? [
+              { title: 'Today', href: today(), icon: Sun },
+              { title: 'Calendar', href: calendar(), icon: CalendarDays },
+              { title: 'Messages', href: messages(), icon: MessageSquare },
+              { title: 'Opening hours', href: hours(), icon: Clock },
+          ]
+        : []),
+    ...(can.site
+        ? [
+              { title: 'Services', href: services(), icon: Tag },
+              { title: 'Specialties', href: specialties(), icon: HeartPulse },
+              { title: 'Texts', href: texts(), icon: FileText },
+              { title: 'Campaigns', href: campaigns(), icon: Megaphone },
+          ]
+        : []),
+    ...(can.staff ? [{ title: 'Staff', href: staff(), icon: Users }] : []),
 ];
 </script>
 

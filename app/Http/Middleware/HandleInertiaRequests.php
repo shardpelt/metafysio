@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -41,6 +43,7 @@ class HandleInertiaRequests extends Middleware
             'locales' => config('practice.locales'),
             'auth' => [
                 'user' => $request->user(),
+                'can' => Arr::mapWithKeys(['patients', 'site', 'staff'], fn (string $gate) => [$gate => Gate::allows($gate)]),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

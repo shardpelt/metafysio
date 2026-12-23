@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Enums\StaffRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
@@ -16,8 +17,8 @@ abstract class TestCase extends BaseTestCase
     }
 
     /** Someone of the practice, past both factors. */
-    protected function actingAsStaff(): static
+    protected function actingAsStaff(StaffRole $role = StaffRole::Lead): static
     {
-        return $this->actingAs(User::factory()->withTwoFactor()->create());
+        return $this->actingAs(User::factory()->withTwoFactor()->create(['role' => $role]));
     }
 }

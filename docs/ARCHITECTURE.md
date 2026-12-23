@@ -18,7 +18,7 @@ flowchart LR
     public -.->|queue in Redis| mail[Emails]
 ```
 
-Built today: the home page of the site and a page per specialty, booking from a service to the confirmation on the screen, the practice's login with a second factor, its page for today, its opening hours and time off, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
+Built today: the home page of the site and a page per specialty, booking from a service to the confirmation on the screen, the practice's login with a second factor, its page for today, its opening hours and time off, its staff, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
 
 ## Surfaces
 
@@ -28,7 +28,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties |
 | **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…`, `/{locale}/contact` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)), the contact form ([design/site.md](design/site.md#pages)). Closed on the live site |
-| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, messages, campaigns, opening hours and time off, services, specialties, texts |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, messages, campaigns, opening hours and time off, services, specialties, texts, staff |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
 
@@ -63,7 +63,7 @@ These lines are held by `tests/Guards/ArchTest.php`, also for areas that don't e
 - **Mail and notifications** never use Intake or Dossier.
 - **Models and actions** never use anything of the web layer (`App\Http`), so a command or a queued job can use them too.
 
-`tests/Guards/RoutesTest.php` adds that every address outside the site and booking needs a login, except a fixed list, and that everything under `/practice` needs the second factor.
+`tests/Guards/RoutesTest.php` adds that every address outside the site and booking needs a login, except a fixed list, that everything under `/practice` needs the second factor, and that every page there names a gate.
 
 ## One request, through the layers
 
@@ -98,7 +98,16 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Security, as built
 
-- **Staff only.** Nobody can sign up; staff logins are made by hand ([recipes.md](recipes.md#make-a-staff-login)).
+- **Staff only.** Nobody can sign up. The main practitioner makes the logins on the page Staff; the very first one is made by hand ([recipes.md](recipes.md#make-a-staff-login)).
+- **Roles** (`App\Enums\StaffRole`) open gates, and every route of the practice names one. The gates are in `AppServiceProvider`; the menu asks for the same ones as `auth.can`. A login always has a role. Nobody changes their own role or switches themselves off, so there is always someone left who can.
+
+  | Role | Today, calendar, appointments, messages, hours | Services, specialties, texts, campaigns | Staff |
+  |---|---|---|---|
+  | Main practitioner (`lead`) | yes | yes | yes |
+  | Practitioner | yes | | |
+  | Owner of the app (`owner`) | | yes | |
+
+- **Someone who leaves is switched off,** never removed, because their work points to them. The login isn't found any more, so what they had open stops at the next request, and a new password doesn't help.
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
 - **Defaults are those of the live site,** so forgetting a setting is safe: booking closed, sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
 - **The form for everyone** answers nothing about anyone else, also not in its headers, and has limits against robots ([design/booking.md](design/booking.md#cases-to-get-right)).
@@ -110,7 +119,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff), `passkeys`, `password_reset_tokens`, `services`, `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (weekday 1 is Monday; saved as a whole week), `time_off`, `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services`, `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (weekday 1 is Monday; saved as a whole week), `time_off`, `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
 **Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Later it gets the patient, empty until staff links one.
 
@@ -138,7 +147,7 @@ The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the orde
 
 - **Encryption.** Answers, diagnoses and notes use Laravel's `encrypted` casts, and so the key of "Security, as built".
 - **Audit log.** Changes are logged by the models themselves, through one trait on every model that holds personal data, so a new action can't forget it (and a bulk `update()` on such a model, which skips it, is not allowed). Looks are logged by one middleware on every practice route that has a patient or an appointment in its address, so a new page can't forget it either.
-- **Roles** on `users`: practitioner (everything), reception (calendar and contact details, no dossier), owner (settings and texts, no patient data). Someone who leaves is switched off, never removed: the audit log points to them.
+- **Reception,** if there ever is one (P13), is a role that opens the calendar and contact details, not the dossier. The dossier then gets a gate of its own.
 - **Lock.** After some minutes without a touch the practice side asks for the passkey or password again, on the server too, without losing what was typed.
 - **Tablet.** A note is saved to the server while typing. Nothing about a patient is kept in the browser's storage. What can be tapped is at least 44 pixels high.
 - **Late notes.** A note has the time of the visit next to the time of writing.

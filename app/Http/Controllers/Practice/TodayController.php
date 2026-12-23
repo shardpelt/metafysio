@@ -8,13 +8,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Contact\Message;
 use App\Models\Scheduling\Appointment;
 use App\Support\PracticeClock;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TodayController extends Controller
 {
-    public function __invoke(ReadCalendar $calendar): Response
+    public function __invoke(ReadCalendar $calendar): Response|RedirectResponse
     {
+        if (Gate::denies('patients')) {
+            return to_route('practice.texts.index');
+        }
+
         return Inertia::render('practice/Today', [
             'date' => PracticeClock::now()->isoFormat('dddd D MMMM'),
             'appointments' => $calendar->handle(PracticeClock::now()->startOfDay(), 1)[0]['appointments'],
