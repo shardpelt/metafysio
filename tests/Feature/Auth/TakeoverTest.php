@@ -7,7 +7,6 @@
 use App\Enums\StaffRole;
 use App\Models\Patients\Patient;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 
@@ -83,7 +82,7 @@ test('the live site answers only to its own name, so the link in an email never 
 
     $this->get($ours)->assertOk();
     $this->get('http://evil.example/forgot-password')->assertBadRequest();
-})->after(fn () => Request::setTrustedHosts([]));
+});
 
 test('the page for a forgotten password doesn’t tell who has a login', function () {
     Notification::fake();
