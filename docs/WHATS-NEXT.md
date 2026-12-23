@@ -22,16 +22,15 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Fix A31,** the last finding of the audit: the row under "Open" in [code-audit.md](code-audit.md#open), the way step 3 there says.
-2. **Review everything around booking,** in a chat that didn't build it or fix point 1, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)). What it has to do is in [design/booking.md](design/booking.md). What it finds goes into the same list. Along with it: the rows under "To review" in [code-audit.md](code-audit.md#to-review), A5 and by then A31.
+1. **Review the last two fixes of the audit, and everything around booking,** in a chat that made neither, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)). First the two rows under "To review" in [code-audit.md](code-audit.md#to-review), A5 and A31, the way step 4 there says. Then booking: what it has to do is in [design/booking.md](design/booking.md), and what is found goes under "Open" in the same list. Only review; fixing is for the chat after it.
 
-After these two, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
+After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-23: **The second round of the audit, reviewed** by another chat. Three of the five are done. A5 is fixed again, as far as the owner wanted, and waits for a review; A31 is still open: [code-audit.md](code-audit.md#open).
+- 2026-12-23: **The second round of the audit, reviewed** by another chat. Three of the five are done. The other two, A5 and A31, are fixed again and wait for a review: [code-audit.md](code-audit.md#to-review).
 - 2026-12-23: **The fixes of the audit, reviewed** by a chat that didn't make them. Of 29, 26 are done. Three weren't right yet and two were new; those five were fixed after it.
 - 2026-12-23: **An audit of all the code,** in slices. 29 findings, all fixed, most with a test: [code-audit.md](code-audit.md). About 300 rules were broken on purpose to see whether a test notices.
 - 2026-12-23: **Every way in, tried.** Every address by every role, by nobody, without the second factor and on a locked tablet; and what an attacker would try on the login, the lock, the links and the forms. Settings, logins and erasing a dossier now ask for the password again after five minutes.

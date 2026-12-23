@@ -23,19 +23,16 @@ Groups: **must** is wrong, unsafe or loses something. **Should** will go wrong o
 
 ## Open
 
-Reviewed on 23 December 2026, by a chat that didn't fix it.
-
-| Id | Group | What still happens | Advice | Fixed so far |
-|---|---|---|---|---|
-| A31 | nice | A login and a passkey are right. But `/practice/episodes/x`, or any other id that is no UUID, still gives an error page and an email to the owner. Of all addresses with an id, tried with 15 ids that can't exist, it is the only one left. The others get the model from Laravel, which checks the id; `EpisodeController::show()` takes the text and asks the database | "Not found" there too, with a line in the same test (`ErrorNoticeTest`) | b6f5dad |
+Nothing.
 
 ## To review
 
-The third round for A5. After the second the owner decided how far it goes: what is left of the time is accepted ("Looked at" below).
+The second round for A31, and the third for A5. After the second the owner decided how far it goes: what is left of the time is accepted ("Looked at" below).
 
 | Id | Group | What happened | Fix, and the test that holds it | Commit |
 |---|---|---|---|---|
 | A5 | should | Since d6089aa the words and the time of one request tell nothing. But who asked for a link for an address, and then sent a list as token (`token[]=x`) to `/reset-password`, got an error page when it has a login, and the usual message when not. And that page and "Forgot your password?" had no limit: each request keeps one of the four places of the demo's server busy for half a second, so eight a second filled the whole site | A token that is no text is refused before anyone looks for a login, and both pages take five requests a minute from one internet line (`GuardForgottenPassword`); `PasswordResetTest`, `TakeoverTest` | 9363822 |
+| A31 | nice | Since b6f5dad a login and a passkey with an id that can't be one are "not found", but `/practice/episodes/x` still gave an error page and an email to the owner. Of all addresses with an id, tried with 15 ids that can't exist, it was the only one left | "Not found" there too: Laravel looks the episode up and checks the id (`EpisodeController::show()`); `ErrorNoticeTest` | 7ddabde |
 
 ## Done
 
