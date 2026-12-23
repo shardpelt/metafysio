@@ -8,7 +8,11 @@ use App\Enums\StaffRole;
 use App\Models\Patients\Patient;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 /** The next request of the same browser: what the guard found is forgotten, the session stays. */
 function laterOn(array $session = []): void
@@ -112,16 +116,41 @@ test('who has a password can’t keep on guessing the code', function () {
     expect($guesses)->toBe(20);
 });
 
-test('five passwords a minute is the most for a login, also over IPv6, where one line has endless addresses', function () {
+test('five passwords a minute is the most for a login, also with other capitals, and over IPv6, where one line has endless addresses', function () {
     $user = User::factory()->create();
     $guess = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8::{$i}"])
-        ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong']);
+        ->post(route('login.store'), ['email' => $i % 2 ? $user->email : Str::upper($user->email), 'password' => 'wrong']);
 
     foreach (range(1, 5) as $i) {
         $guess($i)->assertSessionHasErrors('email');
     }
     $guess(6)->assertTooManyRequests();
 });
+
+test('ten tries a minute is the most for a passkey, from one line', function () {
+    $try = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8::{$i}"])
+        ->postJson(route('passkey.login'), ['credential' => ['id' => 'a passkey']]);
+
+    foreach (range(1, 10) as $i) {
+        $try($i)->assertUnprocessable();
+    }
+    $try(11)->assertTooManyRequests();
+});
+
+test('the live site takes no weak password', function (string $password, bool $isTaken) {
+    app()->detectEnvironment(fn () => 'production');
+    // The service that knows leaked passwords gets the start of a hash, and answers with the rest of those that begin like it.
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response(Str::substr(Str::upper(sha1('It has leaked, 1 time')), 5).':3')]);
+
+    expect(Validator::make(['password' => $password], ['password' => Password::defaults()])->passes())->toBe($isTaken);
+})->with([
+    'eleven characters' => ['Too-short 1', false],
+    'no capital' => ['no capital in it, 1', false],
+    'no digit' => ['No digit in it!', false],
+    'only letters and digits' => ['OnlyLettersAnd1', false],
+    'one that leaked elsewhere' => ['It has leaked, 1 time', false],
+    'a good one' => ['All of it, 1 time', true],
+]);
 
 test('a list where one text belongs is refused, and is no error', function () {
     $this->post(route('login.store'), ['email' => ['x'], 'password' => 'y'])->assertSessionHasErrors('email');
