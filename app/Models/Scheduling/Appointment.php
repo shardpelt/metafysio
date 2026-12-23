@@ -35,13 +35,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $guardian_name for someone under 18
  * @property string|null $guardian_phone
  * @property string $locale the language of the emails
+ * @property string|null $campaign the code in the link of the ad that brought the booker
  * @property CarbonImmutable|null $mail_failed_at when we gave up on the latest email to the booker
  * @property CarbonImmutable|null $reminded_at when the last reminder was sent
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Service $service
  */
-#[Fillable(['service_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'locale'])]
+#[Fillable(['service_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'locale', 'campaign'])]
 #[Hidden(['name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone'])]
 class Appointment extends Model
 {

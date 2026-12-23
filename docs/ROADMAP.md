@@ -36,7 +36,6 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
 | `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |
-| `campaigns` | How many appointments each ad brought | S | medium | brief | Where the code lives between two pages: in the address, not in a cookie. Adds `campaign` to appointments: 40 characters |
 | `messages` | The contact form, kept in the practice side | S | medium | brief | The email only says that there is a message. It is a form, so its route is one of Booking's |
 | `clear-bookings` | Remove bookings that never led to a visit | S | medium | waits | L3 |
 

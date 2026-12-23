@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\KeepCampaign;
 use App\Http\Middleware\RequireSecondFactor;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ShareTexts;
@@ -20,18 +21,18 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
     HandleInertiaRequests::class,
 ])->group(function () {
-    Route::get('/', fn (Request $request) => to_route('site.home', ['locale' => Languages::of($request)]))->name('home');
+    Route::get('/', fn (Request $request) => to_route('site.home', ['locale' => Languages::of($request)]))->middleware(KeepCampaign::class)->name('home');
 
     Route::prefix('{locale}')
         ->whereIn('locale', Languages::codes())
-        ->middleware([SetLocale::class, ShareTexts::class])
+        ->middleware([SetLocale::class, ShareTexts::class, KeepCampaign::class])
         ->name('site.')
         ->group(__DIR__.'/site.php');
 });
 
 Route::prefix('{locale}')
     ->whereIn('locale', Languages::codes())
-    ->middleware([SetLocale::class, ShareTexts::class])
+    ->middleware([SetLocale::class, ShareTexts::class, KeepCampaign::class])
     ->name('booking.')
     ->group(__DIR__.'/booking.php');
 

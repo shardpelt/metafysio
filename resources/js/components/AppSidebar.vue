@@ -5,6 +5,7 @@ import {
     Clock,
     FileText,
     HeartPulse,
+    Megaphone,
     Sun,
     Tag,
 } from '@lucide/vue';
@@ -21,6 +22,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { calendar, today } from '@/routes/practice';
+import { index as campaigns } from '@/routes/practice/campaigns';
 import { edit as hours } from '@/routes/practice/hours';
 import { index as services } from '@/routes/practice/services';
 import { index as specialties } from '@/routes/practice/specialties';
@@ -34,6 +36,7 @@ const navItems: NavItem[] = [
     { title: 'Services', href: services(), icon: Tag },
     { title: 'Specialties', href: specialties(), icon: HeartPulse },
     { title: 'Texts', href: texts(), icon: FileText },
+    { title: 'Campaigns', href: campaigns(), icon: Megaphone },
 ];
 </script>
 

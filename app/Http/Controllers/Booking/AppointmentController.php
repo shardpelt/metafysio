@@ -9,6 +9,7 @@ use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Exceptions\TimeTaken;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\KeepCampaign;
 use App\Http\Requests\Booking\BookingRequest;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
@@ -68,7 +69,7 @@ class AppointmentController extends Controller
             $appointment = $book->handle(
                 $service,
                 $this->freeStart($service->minutes, $request->validated('start')) ?? throw new TimeTaken,
-                [...$request->person(), 'locale' => app()->getLocale()],
+                [...$request->person(), 'locale' => app()->getLocale(), 'campaign' => KeepCampaign::code($request)],
             );
         } catch (TimeTaken) {
             return $this->taken($service)->withInput();

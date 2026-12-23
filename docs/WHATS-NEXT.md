@@ -19,15 +19,15 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-None of these depends on the answers above. In this order:
+This doesn't depend on the answers above:
 
-1. `campaigns` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
-2. `messages`, the same way.
+1. `messages` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Campaigns.** The link in an ad can carry a code, and the practice sees how many appointments each code brought. No cookie, nobody followed.
 - 2026-12-23: **Reminders.** An email the day before the visit, while there is still time to move or cancel it.
 - 2026-12-23: **Time off** shows which appointments are in the way, to move or cancel them.
 - 2026-12-23: **Appointments by phone.** Staff make one at any time, and the next visit of someone with everything filled in.
@@ -37,4 +37,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-22: **Moving and cancelling.** Whoever booked does it through the link of the appointment, until 24 hours before the visit.
 - 2026-12-22: **Error pages.** An old link or a mistake of ours shows a page in the visitor's language, with Book and the phone number. Staff keep what they typed when saving fails.
 - 2026-12-22: **Booking.** A visitor chooses a service, a day and a time and fills in one form, without an account and without a script. Two people never get the same time. Focus and errors are now easy to see on every page.
-- 2026-12-22: **Appointments and free times.** PostgreSQL itself refuses two that overlap; what is free follows from the opening hours, time off and appointments. On the way: an error no longer quotes the row that the database refused, which would have put a person in the log.

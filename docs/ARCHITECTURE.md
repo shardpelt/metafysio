@@ -86,6 +86,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Texts of the practice** (a service's name) are `App\Support\TranslatedText`: one `jsonb` column with a text per language. Printed, it is the visitor's language. As an array it is all of them, which `TranslatedInput.vue` edits.
 - **Loose texts of the site** (the headline, the address) have our own version in `config/texts.php`, and the practice's in the table `texts`. `App\Http\Middleware\ShareTexts` gives them to every public page as `$texts['group.name']`, and the opening hours as `$openingHours` ([design/site.md](design/site.md#texts-the-practice-edits)).
 - `App\Http\Middleware\SetLocale` sets the language from the address. Numbers and links follow by themselves, in an email too.
+- `App\Http\Middleware\KeepCampaign` adds the campaign code of an ad (`?c=…`) to our own links on a page, so it reaches the booking form without a cookie. A link in a page needs nothing for it.
 - The practice side is in English until the practitioner says otherwise (question P17 in [QUESTIONS.md](QUESTIONS.md)).
 
 ## Time, money, ids

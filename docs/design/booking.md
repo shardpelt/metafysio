@@ -13,14 +13,14 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 
 ## For the booker
 
-1. **Arrive** on a specialty or the home page. The ad's link may carry a campaign code: `/en/specialties/back-and-neck?c=spring-back`.
+1. **Arrive** on a specialty or the home page. The ad's link may carry a campaign code: `/en/specialties/back-and-neck?c=spring-back`. It goes along in every link up to the form, in the address and never in a cookie.
 2. **Service.** The Book button of a specialty already chose one, nearly always the first visit. The Book button in the header or the bar shows the list.
 3. **Time.** The days that have room, the next one first; tapping a day shows its free hours. Days without room are not there. The page says that times are Aruba time.
 4. **Details.** On top what was chosen: service, day, hour, price as an estimate, address, and until when it can be cancelled. Below that the form: who comes (name, date of birth), how to reach you (phone, email), the practice's own questions, a link to the privacy page. For someone under 18 also a guardian: name, phone, and "I am the parent or guardian and I agree". One button.
 5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The same page, through the link in the email, moves or cancels the appointment until the deadline.
 6. **Reminder** by email the day before (built).
 
-Steps 2 to 5 are built. Not yet in them: the campaign code, the practice's questions and the privacy link on the form. Each comes with its own row of the roadmap.
+Steps 2 to 5 are built. Not yet in them: the practice's questions and the privacy link on the form. Each comes with its own row of the roadmap.
 
 All of it works without a script. A choice is a link, and what depends on a choice (the hours of a day, the guardian) opens with a `<details>`. The server checks everything again: when the date of birth says under 18, the form comes back with the guardian's part open. The pages of booking have no Book button of their own, because tapping it would throw away what was typed.
 
@@ -97,7 +97,7 @@ Length and price are copied from the service when it is booked, so a later chang
 | Guardian's name and phone, under 18 | The law ([privacy-and-law.md](../privacy-and-law.md)) |
 | Answers to the practice's questions, encrypted | So the practitioner can prepare. Each with the question as it was then. The column comes with `booking-questions` |
 | Language | Emails in the same language |
-| Campaign code | Counting. The column comes with `campaigns` |
+| Campaign code | Counting which ad brings appointments |
 
 Not asked: address, gender, identity number, insurer, doctor. The dossier asks for what it needs, when it needs it.
 
