@@ -30,6 +30,16 @@ test('whoever has the inbox sees all that was booked with that address, and noth
         ->assertDontSee('Example')->assertDontSee('Cancelled')->assertDontSee('Dan')->assertDontSee('Missed');
 });
 
+test('what is not on the site any more can’t be booked again', function () {
+    ($this->book)('2026-12-07 09:00', ['status' => AppointmentStatus::Attended]);
+    ($this->login)();
+    $this->get('/en/visits')->assertSee('Book this again');
+
+    $this->service->update(['is_published' => false]);
+
+    $this->get('/en/visits')->assertSee('Monday 7 December')->assertDontSee('Book this again');
+});
+
 test('logging in begins a new session, so one that someone else put in the browser is worth nothing', function () {
     $this->withCookie(config('session.cookie'), $planted = str_repeat('a', 40));
 
@@ -102,6 +112,7 @@ test('nobody can fill an inbox with links', function () {
     }
 
     $this->post('/en/visits', ['email' => 'Ana@example.com'])->assertSessionHas('limited');
+    $this->get('/en/visits')->assertSee('Several links were asked for just now.');
 });
 
 test('a visitor who is logged in is still nobody to the practice side', function () {

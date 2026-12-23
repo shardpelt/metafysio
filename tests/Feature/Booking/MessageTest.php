@@ -64,6 +64,9 @@ test('thirty an hour is the most for one internet line, also over IPv6, where it
     }
     expect(Message::count())->toBe(30);
 
+    // Another form has thirty of its own.
+    $this->withServerVariables(['REMOTE_ADDR' => '2001:db8::1'])->post('/en/visits', ['email' => 'person@example.com'])->assertSessionHas('sent');
+
     $send('2001:db8:1::1', 32);
     expect(Message::count())->toBe(31);
 });
@@ -90,6 +93,7 @@ test('tapping the button twice sends one message, and someone else’s limit is 
     }
     expect(Message::count())->toBe(5);
     $this->post('/en/contact', question(['text' => 'One more']))->assertSessionHas('limited');
+    $this->get('/en/contact')->assertSee('Several messages were sent just now.');
 
     $this->post('/en/contact', question(['reply_to' => 'person@example.com']))->assertSessionHas('sent');
     expect(Message::count())->toBe(6);

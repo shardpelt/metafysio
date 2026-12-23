@@ -207,6 +207,12 @@ test('five appointments an hour is the most for one email address', function () 
     expect(Appointment::count())->toBe(7);
 });
 
+test('the hidden field for robots is in every form that anyone can send', function () {
+    foreach ([details(), '/en/contact', '/en/visits'] as $page) {
+        $this->get($page)->assertSee('name="website"', escape: false);
+    }
+});
+
 test('a robot that fills in the hidden field books nothing, and a person whose browser did can read it', function () {
     book(['website' => 'https://example.com'])->assertRedirect(details());
     $this->get(details())->assertSee('This did not work. Please try again, or call us.');

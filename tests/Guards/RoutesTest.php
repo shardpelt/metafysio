@@ -68,3 +68,16 @@ test('everything behind a login locks when the tablet is left alone', function (
 
     expect($without->values()->all())->toBe([]);
 });
+
+test('a second tap on a button of a visitor waits for the first', function () {
+    $buttons = allRoutes()
+        ->filter(fn (Route $route) => str_starts_with($route->getName() ?? '', 'booking.') && ! in_array('GET', $route->methods()))
+        // Logging in or out twice is the same as once.
+        ->reject(fn (Route $route) => in_array($route->getName(), ['booking.visits.login.store', 'booking.visits.logout']));
+
+    expect($buttons->count())->toBeGreaterThan(5);
+
+    foreach ($buttons as $route) {
+        expect($route->locksFor())->not->toBeNull($route->getName());
+    }
+});
