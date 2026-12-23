@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\SitemapController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepCampaign;
 use App\Http\Middleware\LockWhenLeftAlone;
@@ -23,6 +24,10 @@ Route::withoutMiddleware([
     HandleInertiaRequests::class,
 ])->group(function () {
     Route::get('/', fn (Request $request) => to_route('site.home', ['locale' => Languages::of($request)]))->middleware(KeepCampaign::class)->name('home');
+
+    // Here and not as a file, because it names the address of the site.
+    Route::get('robots.txt', fn () => response("User-agent: *\nDisallow:\n\nSitemap: ".route('sitemap')."\n")->header('Content-Type', 'text/plain'))->name('robots');
+    Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 
     Route::prefix('{locale}')
         ->whereIn('locale', Languages::codes())

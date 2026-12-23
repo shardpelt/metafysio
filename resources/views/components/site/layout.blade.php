@@ -20,9 +20,24 @@
             <meta name="description" content="{{ $description }}">
         @endif
         {{-- Of booking, only the first page is one to find: the others change by the hour. --}}
-        @unless (app()->isProduction() && Route::is('site.*', 'booking.services.index'))
+        @if (app()->isProduction() && Route::is('site.*', 'booking.services.index'))
+            {{-- Without the code of a campaign, or each ad would be a page of its own. --}}
+            <link rel="canonical" href="{{ url()->current() }}">
+        @else
             <meta name="robots" content="noindex">
-        @endunless
+        @endif
+
+        {{-- What WhatsApp and Facebook show when someone shares the page. --}}
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:title" content="{{ $title }}">
+        @if ($description)
+            <meta property="og:description" content="{{ $description }}">
+        @endif
+        <meta property="og:image" content="{{ asset('share.jpg') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
 
         @foreach ($languages as $code => $address)
             <link rel="alternate" hreflang="{{ $code }}" href="{{ $address }}">

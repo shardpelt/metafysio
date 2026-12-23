@@ -68,7 +68,7 @@ What a surface and an area are, and which may use which, is in [ARCHITECTURE.md]
 
 The rules for what is on them are in [design/site.md](design/site.md#rules-for-every-public-page). In the code:
 
-- No script, and nothing from another host. (test)
+- No script, and nothing from another host. The one exception is data for search engines (`application/ld+json`), which no browser runs. (test)
 - Every text in `__('…')`, with English as the key, or from the database. (test for a missing translation)
 - What the practice wrote is printed with `{{ }}`. `{!! !!}` only for text that is escaped on the spot. (review)
 

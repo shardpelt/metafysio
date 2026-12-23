@@ -47,7 +47,7 @@ Changed:
 
 ## The logo
 
-The site and the practice side show the logo as it is now, cut out of the JPEG: `public/mark.webp` (the drawing), `public/wordmark.webp` (the name), `favicon.ico` and `apple-touch-icon.png`. When the final one comes, replace those four files.
+The site and the practice side show the logo as it is now, cut out of the JPEG: `public/mark.webp` (the drawing), `public/wordmark.webp` (the name), `favicon.ico`, `apple-touch-icon.png` and `share.jpg` (1200 by 630, for a shared link). When the final one comes, replace those five files.
 
 What the final one still needs (P16):
 
@@ -56,6 +56,13 @@ What the final one still needs (P16):
 - **A version for a dark background,** because META is black. Until then the practice side writes the name as text.
 - **One set of colours.** The logo's blue and green are stronger than the mockup's teal and mint. Which one leads?
 - **The rights.** If a program or a stock library made (part of) the drawing, check that the practice may use it as its brand, and register it.
+
+## Found and shared
+
+- **A shared link** shows `public/share.jpg` with the title and the text of that page. A specialty has its own text, so a link to it tells what it is about.
+- **The site map** (`/sitemap.xml`, named in `/robots.txt`) has the pages worth finding, in every language. An appointment and the free times are never in it, and tell search engines to leave them out.
+- **The practice as data** is on the home page (`components/site/business.blade.php`): name, phone, address, and the hours when anyone is there. Search engines use it for the box beside the results. It has the form of a script element, but a browser runs none of it.
+- **After going live** the owner gives the site map to Google Search Console, and the practitioner claims the practice in Google Business Profile. That second one decides most of what people on the island see when they search.
 
 ## Pages
 

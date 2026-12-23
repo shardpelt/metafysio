@@ -36,6 +36,8 @@ test('only the site, booking and these routes are open to everyone', function ()
         'password.request',
         'password.reset',
         'password.update',
+        'robots',
+        'sitemap',
         'two-factor.login',
         'two-factor.login.store',
         'up',

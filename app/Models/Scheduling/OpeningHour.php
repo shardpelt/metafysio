@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -42,10 +43,8 @@ class OpeningHour extends Model
         // Hard spaces and a joiner after the dash: on a phone "8:00 AM–12:00 PM" stays on one line.
         $range = fn (array $hours) => str_replace([' ', '–'], ["\u{A0}", "–\u{2060}"], "{$time($hours[0])}–{$time($hours[1])}");
         $stretches = [];
-        $week = self::query()->whereIn('practitioner_id', User::query()->treating()->select('id'))->listed()->get()->groupBy('weekday');
 
-        foreach ($week as $weekday => $hours) {
-            $open = Stretches::merge($hours->map(fn (OpeningHour $hour) => [$hour->opens_at, $hour->closes_at]));
+        foreach (self::open() as $weekday => $open) {
             $text = implode(', ', array_map($range, $open));
             $before = array_key_last($stretches);
 
@@ -59,6 +58,18 @@ class OpeningHour extends Model
         return collect($stretches)
             ->map(fn (array $days) => Str::ucfirst(implode(' – ', array_map($day, array_unique([$days['from'], $days['until']])))).": {$days['text']}")
             ->join("\n");
+    }
+
+    /**
+     * When anyone is there: weekday => stretches of [from, until].
+     *
+     * @return Collection<int, list<array{string, string}>>
+     */
+    public static function open(): Collection
+    {
+        return self::query()->whereIn('practitioner_id', User::query()->treating()->select('id'))->listed()->get()
+            ->groupBy('weekday')
+            ->map(fn (Collection $hours) => Stretches::merge($hours->map(fn (OpeningHour $hour) => [$hour->opens_at, $hour->closes_at])));
     }
 
     /**

@@ -59,4 +59,6 @@
 
         <x-site.contact />
     </div>
+
+    <x-site.business />
 </x-site.layout>

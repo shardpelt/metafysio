@@ -20,15 +20,16 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-None of these depends on the answers above. In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+In this order. The first two build on our advice for O3; another answer changes them. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `sharing`: a picture and texts for when a link is shared.
+1. `patients` and `link-booking` ([ROADMAP.md](ROADMAP.md#m3-clients)).
 2. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Sharing and finding.** A shared link shows the logo with the title and text of its page. Search engines get a site map, and the practice's address and hours as data.
 - 2026-12-23: **The practice's own questions.** Per service, at most five, on the booking form. The answers are encrypted and stand on the page of the appointment.
 - 2026-12-23: **Errors and updates.** The owner gets an email when something breaks, without anyone's data in it. GitHub proposes updates every month, and warns about unsafe packages every week.
 - 2026-12-23: **The audit log.** Who opened a page about people and who changed something, for the main practitioner to read; never what was in it.
@@ -38,4 +39,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **More than one practitioner.** Each has their own hours, time off, calendar and services. A booker can choose one, or leave it at "Doesn't matter".
 - 2026-12-23: **Roles and staff.** The main practitioner adds people, says what they may open, and switches off who leaves. Only he and the owner change the site; the owner sees nothing about patients.
 - 2026-12-23: **A demo to show around.** One command puts it on a small server, with made-up people and a password in front; every night it starts afresh.
-- 2026-12-23: **Messages.** A contact form, kept on the practice side; the email says only that there is one. Closed as long as booking is.
