@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
+
+beforeEach(function () {
+    config(['practice.errors_to' => 'owner@example.com']);
+    Route::get('broken', fn () => throw new RuntimeException('Zoe Made Up has a sore back'))->name('broken');
+});
+
+function sentMails(): array
+{
+    return Mail::getSymfonyTransport()->messages()->map(fn ($sent) => $sent->toString())->all();
+}
+
+test('the owner hears once where something went wrong, and nothing about a person', function () {
+    $this->get('/broken?c=secret')->assertServerError();
+    $this->get('/broken')->assertServerError();
+
+    expect(sentMails())->toHaveCount(1)
+        ->and(sentMails()[0])->toContain('To: owner@example.com', 'RuntimeException', 'tests/Feature/ErrorNoticeTest.php', 'Page: broken')
+        ->not->toContain('Zoe', 'sore back', 'secret');
+});
+
+test('a page that is not there is no error', function () {
+    $this->get('/en/not-there')->assertNotFound();
+
+    expect(sentMails())->toBe([]);
+});
+
+test('when the email can not be sent either, the visitor still gets the page that says so', function () {
+    config(['app.debug' => false, 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+
+    $this->get('/broken')->assertServerError()->assertDontSee('Zoe');
+});

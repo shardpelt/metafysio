@@ -110,6 +110,7 @@ When a step does more than save one model (two models, a transaction, an email, 
   Everyone who treats sees each other's calendar and appointments. Hours and time off are your own; the main practitioner also changes those of the others (the gate `schedule`).
 
 - **A tablet left alone locks.** After ten minutes without a touch (`lock_minutes` in `config/practice.php`) the page is covered by `LockScreen.vue` until the password or passkey is given; what was typed is still there. `App\Http\Middleware\LockWhenLeftAlone` does the same on the server, on every route behind a login (test), and counts from the last request: while someone only types, the page says once a minute that they are there. Inertia encrypts what it keeps in the browser's history, and the key goes when the tablet locks and at the login page, so the back button shows nothing of before; `no-store` keeps the browser from saving pages itself. This needs HTTPS, or `localhost`.
+- **Errors** go to the owner by email (`App\Support\ErrorNotice`, to `ERRORS_TO`): which kind, where in the code and on which page, never the message or the address, because those can hold something about a person. One an hour for each place. The rest is in the log on the server.
 - **Audit log** (`audit_lines`): who, when and what, never the data itself. Lines are only added, and the main practitioner reads them on the page Log.
   - *Who changed something:* the trait `App\Concerns\Audited` writes a line for every change of a model that says something about a person, with the names of the fields. A test finds a model without it. An `update()` or `delete()` on a query skips the trait, so it isn't allowed on such a model.
   - *Who looked:* the middleware `LogLook` writes down the address of every page with people's data on it, and a test finds a page without it. So an address holds ids and dates, never a name: a search for a person is not a `GET` with the name in it.
@@ -168,7 +169,7 @@ Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUE
 - Encrypted backups every day, at a second company, gone within 60 days. A restore is tried before going live and then regularly.
 - Keys (`APP_KEY`, `RECORDS_KEY`, the backup key) in two places outside the server.
 - A mail service with servers in the EU and a processing agreement, such as Postmark, Mailgun or Resend (check where each keeps its data). No tracking of opens or clicks. SPF, DKIM and DMARC set up for the domain.
-- Error reports without personal data, and access logs without what comes after the `?`. PostgreSQL keeps a log of its own, which quotes refused rows: `log_error_verbosity = terse`. PHP leaves the arguments of functions out of an error's trace: `zend.exception_ignore_args = On`.
+- `ERRORS_TO` filled in, and access logs without what comes after the `?`. PostgreSQL keeps a log of its own, which quotes refused rows: `log_error_verbosity = terse`. PHP leaves the arguments of functions out of an error's trace: `zend.exception_ignore_args = On`.
 - A check from outside on `/up`, and an alarm when a backup or the queue stops.
 - Deploying is one command, or happens by itself after the checks pass on `main`.
 

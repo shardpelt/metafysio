@@ -1,0 +1,28 @@
+name: unsafe packages
+
+# Once a week, and it only looks: GitHub sends the owner an email when it fails.
+on:
+  schedule:
+    - cron: '20 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP packages
+        run: composer audit --locked --abandoned=report
+
+      - name: JavaScript packages
+        if: always()
+        run: npm audit --package-lock-only --audit-level=high

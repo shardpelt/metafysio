@@ -44,8 +44,6 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 |---|---|---|---|---|---|
 | `backups` | Every day, encrypted, at a second company, gone within 60 days; a restore that was tried | M | large | waits | O6 |
 | `mail-service` | A mail service in the EU, and the domain's records for it | S | medium | waits | O6, P4 |
-| `error-reports` | Errors reach the owner without anyone's data in them | S | medium | brief | Which service, or only an email |
-| `updates` | A fixed moment to update packages; warnings about unsafe ones | S | small | brief | Dependabot is on for GitHub's own actions only |
 | `agreement` | Processing agreement between the practice and the owner; record of processing | | | waits | L1 |
 | `breach` | One page: what to do when data leaked, who calls whom, how fast | S | large | waits | L1 |
 | `rehearsal` | The practitioner uses it for a week with made-up people; a security review by someone who didn't build it | S | large | brief | |

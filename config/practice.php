@@ -35,6 +35,9 @@ return [
         'remind_hours' => 26,
     ],
 
+    // Who gets an email when something goes wrong in the app: the owner. Empty sends none.
+    'errors_to' => env('ERRORS_TO'),
+
     // Encrypts health data, apart from APP_KEY (docs/adr/0006).
     'records_key' => env('RECORDS_KEY'),
 
