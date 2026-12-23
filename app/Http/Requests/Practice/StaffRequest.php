@@ -4,6 +4,7 @@ namespace App\Http\Requests\Practice;
 
 use App\Concerns\ProfileValidationRules;
 use App\Enums\StaffRole;
+use App\Models\Scheduling\Service;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,6 +31,8 @@ class StaffRequest extends FormRequest
             ...$this->profileRules($staff instanceof User ? $staff->id : null),
             'role' => [$yourself, 'required', Rule::enum(StaffRole::class)],
             'is_active' => [$yourself, 'boolean'],
+            'services' => ['array'],
+            'services.*' => ['uuid', Rule::exists(Service::class, 'id')],
         ];
     }
 

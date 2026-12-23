@@ -12,6 +12,7 @@ return new class extends Migration
         Schema::create('appointments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('service_id')->constrained();
+            $table->foreignId('practitioner_id')->constrained('users');
             $table->timestampTz('starts_at')->index();
             $table->timestampTz('ends_at');
             $table->string('status', 20);
@@ -29,9 +30,12 @@ return new class extends Migration
             $table->timestampsTz();
         });
 
+        // Comes with PostgreSQL. It lets the second rule compare who treats next to the time.
+        Schema::ensureExtensionExists('btree_gist');
+
         // An empty stretch overlaps nothing, so the second rule needs the first.
         DB::statement('ALTER TABLE appointments ADD CONSTRAINT appointments_are_possible CHECK (ends_at > starts_at)');
-        DB::statement("ALTER TABLE appointments ADD CONSTRAINT appointments_do_not_overlap EXCLUDE USING gist (tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled')");
+        DB::statement("ALTER TABLE appointments ADD CONSTRAINT appointments_do_not_overlap EXCLUDE USING gist (practitioner_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled')");
     }
 
     public function down(): void

@@ -15,6 +15,8 @@ class BookingRequest extends VisitorRequest
     {
         return [
             'start' => ['required', 'date_format:Y-m-d\TH:i'],
+            // Empty when it doesn't matter who.
+            'practitioner' => ['nullable', 'integer'],
             'name' => ['required', 'string', 'max:100'],
             'date_of_birth' => ['date_format:Y-m-d', 'after:1900-01-01', 'before:tomorrow'],
             'phone' => ['required', 'string', self::PHONE],

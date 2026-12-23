@@ -7,7 +7,7 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 ## What has to be true
 
 - A minute is enough, on a phone, with one thumb.
-- Two people never get the same time.
+- Two people never get the same time with the same practitioner.
 - The practice keeps one calendar, here. Free times follow from it by themselves.
 - Nobody learns anything about anyone else, not even that they are a patient.
 
@@ -15,7 +15,7 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 
 1. **Arrive** on a specialty or the home page. The ad's link may carry a campaign code: `/en/specialties/back-and-neck?c=spring-back`. It goes along in every link up to the form, in the address and never in a cookie.
 2. **Service.** The Book button of a specialty already chose one, nearly always the first visit. The Book button in the header or the bar shows the list.
-3. **Time.** The days that have room, the next one first; tapping a day shows its free hours. Days without room are not there. The page says that times are Aruba time.
+3. **Time.** The days that have room, the next one first; tapping a day shows its free hours. Days without room are not there. The page says that times are Aruba time. When more than one practitioner has time for this service, the booker can choose one; it starts at "Doesn't matter".
 4. **Details.** On top what was chosen: service, day, hour, price as an estimate, address, and until when it can be cancelled. Below that the form: who comes (name, date of birth), how to reach you (phone, email), the practice's own questions, a link to the privacy page. For someone under 18 also a guardian: name, phone, and "I am the parent or guardian and I agree". One button.
 5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The same page, through the link in the email, moves or cancels the appointment until the deadline.
 6. **Reminder** by email the day before (built).
@@ -32,25 +32,27 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 
 - **The link is all it takes.** `App\Support\AppointmentLink` signs it, so nobody can make one up, and it stops when the visit starts. It opens nothing about who comes. The signature leaves out the host, because an email is written by a worker that only knows `APP_URL`.
 - **Opening a link never changes anything,** because programs that check emails open every link in them. Cancelling and moving are buttons on a page, each with a second step that says what will happen.
-- **Moving** (`MoveAppointment`) offers the same free times as booking. The appointment isn't in its own way, so it can move by a quarter of an hour. It keeps its length and price, also when the service changed.
+- **Moving** (`MoveAppointment`) offers the free times of the same practitioner. Another one is a new appointment, or a call. The appointment isn't in its own way, so it can move by a quarter of an hour. It keeps its length and price, also when the service changed.
 - **Cancelling** (`CancelAppointment`) is final. The page then says that it is cancelled, with Book.
 - **At most three moves an hour,** because each one sends an email. A second tap moves nothing and doesn't count.
 
 ## For the practice
 
-- **Calendar** (built): a day and a week, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, later with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes today.
-- **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. Email and date of birth may be missing.
-- **The next visit** (built): from an appointment, make another one for the same person, with the details filled in, a week later at the same time. Patients come back weekly, so this is the button used most.
-- **Move, cancel, attended, missed** (built). Staff move it to any time; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
+- **Calendar** (built): a day and a week of one practitioner, first your own, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, later with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes to you today; messages and whom to call are for everyone.
+- **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. It is with whoever staff choose, also when that person doesn't do the service. Email and date of birth may be missing.
+- **The next visit** (built): from an appointment, make another one for the same person, with the details filled in, a week later at the same time, with the same practitioner. Patients come back weekly, so this is the button used most.
+- **Move, cancel, attended, missed** (built). Staff move it to any time, or to a colleague; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
 - **Time off** over existing appointments is allowed (built). It shows which ones are in the way, to move or cancel them one by one.
+- **A change never moves an appointment** (built). After new opening hours the page lists what is booked outside them (`FindOutsideHours`), and the page of someone who is switched off lists what is still booked with them.
 - **Per campaign:** how many appointments came, how many were attended.
 
 ## Free times
 
 Worked out when someone looks, never stored: `App\Actions\Scheduling\FindFreeSlots` (built).
 
-A start is free when all of this is true:
+A start is free with a practitioner when all of this is true for them. The page shows a start when anyone is free:
 
+- they do the service, and work here;
 - it lies on a step of 15 minutes counted from the start of a block of opening hours;
 - the whole service fits before that block ends;
 - it is at least 4 hours from now, and at most 60 days ahead;
@@ -58,7 +60,9 @@ A start is free when all of this is true:
 
 The three numbers are in `config/practice.php`, under `booking`, until the practice wants to change them itself; its own numbers are question P6 in [QUESTIONS.md](../QUESTIONS.md). Opening hours are clock times on Aruba; the comparison is done in UTC.
 
-**Opening hours and time off** are one screen for staff (built). The week is saved as a whole; a day can have several stretches, with a break between them. Time off is typed as the clock on Aruba says, whole days unless a time is changed, and has a note that only staff see. The site shows the same week in its contact part, so there is one place to change the hours. It doesn't show time off.
+**Who gets it** when it doesn't matter: whoever is free then and has the fewest appointments that day (`App\Actions\Scheduling\ChoosePractitioner`). The confirmation says who it is. With one practitioner, or one who has time, there is no choice on the page.
+
+**Opening hours and time off** are one screen for staff (built), per practitioner. The week is saved as a whole; a day can have several stretches, with a break between them. Hours that touch are one stretch, so a visit can go across. Time off for everyone, like a public holiday, is made by the main practitioner. Time off is typed as the clock on Aruba says, whole days unless a time is changed, and has a note that only staff see. The site shows the weeks of everyone together in its contact part, so there is one place to change the hours. It doesn't show time off.
 
 ## Two people, one time
 
@@ -66,11 +70,11 @@ Between looking and booking someone else may take the hour. Three layers:
 
 1. The page shows only free starts.
 2. When the form arrives, the free starts are worked out again.
-3. PostgreSQL refuses an appointment that overlaps another. This one also holds when two requests arrive at the same moment, and for staff:
+3. PostgreSQL refuses an appointment that overlaps another of the same practitioner. This one also holds when two requests arrive at the same moment, and for staff:
 
 ```sql
 ALTER TABLE appointments ADD CONSTRAINT appointments_do_not_overlap
-EXCLUDE USING gist (tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled');
+EXCLUDE USING gist (practitioner_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled');
 ```
 
 Two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "That time is no longer free" above the hours that are left, and what was typed is still there. Tried with six requests at the same moment: one appointment, five who choose again.
@@ -107,12 +111,12 @@ A booking that never led to a treatment is removed six months after its date (qu
 
 | Email | To | Says | Never says |
 |---|---|---|---|
-| Confirmation, move, cancellation, reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, address, length, price, until when it can be changed, the link | The service, who comes, answers. A phone shows emails on its lock screen |
-| New, moved or cancelled appointment | practice (`App\Mail\PracticeNotice`) | Day, hour, and a link to the practice side | Name, answers |
+| Confirmation, move, cancellation, reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, with whom, address, length, price, until when it can be changed, the link | The service, who comes, answers. A phone shows emails on its lock screen |
+| New, moved or cancelled appointment | practice and practitioner (`App\Mail\PracticeNotice`) | Day, hour, with whom, and a link to the practice side | Name, answers |
 
 The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling).
 
-- **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff sends them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty there is no notice.
+- **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff sends them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty only the practitioner gets the notice, at the address they log in with.
 - **The queue holds only the appointment's id.** An email looks up its receiver when it is sent. One that still waits when the appointment is cancelled isn't sent.
 - **A failed one** is tried five times in an hour and a half. Then Today shows whom to call, with the phone number, until a later email arrives or the visit starts. An address that the mail server takes and only later sends back isn't noticed yet: that needs the mail service.
 - **The reminder** goes out 26 hours before the visit (`remind_hours` in `config/practice.php`), so that there is still time to move or cancel. `App\Actions\Scheduling\SendReminders` looks every hour. Whoever booked or moved the appointment in the last two days before the visit gets none, because they just had an email.

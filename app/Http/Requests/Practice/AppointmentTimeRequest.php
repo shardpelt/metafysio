@@ -7,10 +7,9 @@ use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
-class AppointmentTimeRequest extends FormRequest
+class AppointmentTimeRequest extends PractitionerRequest
 {
     /**
      * Get the validation rules that apply to the request. The time is that of the clock on Aruba.
@@ -20,6 +19,7 @@ class AppointmentTimeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             // The limits catch a year that was typed wrong.
             'date' => ['required', 'date_format:Y-m-d', 'after:-1 year', 'before:+2 years'],
             'time' => ['required', 'date_format:H:i'],

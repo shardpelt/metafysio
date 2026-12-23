@@ -3,11 +3,13 @@ import { Form, Head, usePage } from '@inertiajs/vue3';
 import DayAndTime from '@/components/DayAndTime.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import PractitionerSelect from '@/components/PractitionerSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { calendar } from '@/routes/practice';
 import { store } from '@/routes/practice/appointments';
+import type { Option } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
@@ -15,6 +17,8 @@ defineOptions({
 
 const { proposal } = defineProps<{
     services: { id: string; name: string; minutes: number }[];
+    practitioners: Option<number>[];
+    practitioner: number;
     /** The next visit of someone who was here before. */
     proposal: {
         service_id: string;
@@ -67,6 +71,12 @@ const languages = usePage().props.locales;
                 </select>
                 <InputError :message="errors.service_id" />
             </div>
+
+            <PractitionerSelect
+                :practitioners="practitioners"
+                :chosen="practitioner"
+                :error="errors.practitioner"
+            />
 
             <DayAndTime
                 :date="proposal?.date"

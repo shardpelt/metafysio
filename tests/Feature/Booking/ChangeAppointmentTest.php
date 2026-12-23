@@ -3,8 +3,8 @@
 use App\Actions\Scheduling\FindFreeSlots;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\Scheduling\Appointment;
-use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\AppointmentLink;
 use App\Support\PracticeClock;
 
@@ -13,7 +13,7 @@ use App\Support\PracticeClock;
 beforeEach(function () {
     $this->travelTo(PracticeClock::utc('2027-01-04 08:00'));
 
-    OpeningHour::create(['weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '17:00']);
+    opened(1, '08:00', '17:00');
 
     $this->service = Service::factory()->create(['name' => ['en' => 'First visit', 'nl' => 'Eerste afspraak'], 'minutes' => 45, 'price' => '120.00']);
     $this->appointment = Appointment::factory()->for($this->service)->at('2027-01-11 09:00')->create(['name' => 'Example Person']);
@@ -25,26 +25,23 @@ function changeLink(string $page = 'show', string $locale = 'en', string $start 
     return AppointmentLink::to($page, test()->appointment, $locale).($start ? "&start={$start}" : '');
 }
 
-/** @return list<string> the free starts of next Monday, "2027-01-11 08:00" */
+/** @return list<string> the free starts of next Monday, "2027-01-11T08:00" */
 function freeNextMonday(): array
 {
-    return array_map(
-        fn ($start) => PracticeClock::local($start)->format('Y-m-d H:i'),
-        app(FindFreeSlots::class)->handle(45)['2027-01-11'],
-    );
+    return array_keys(app(FindFreeSlots::class)->handle(User::query()->treating()->get(), 45)['2027-01-11']);
 }
 
 test('the booker cancels through the link, and the time is free again', function () {
     $this->get(changeLink())->assertOk()
         ->assertSeeInOrder(['Your appointment is booked', 'Can’t make it after all?', 'until Sunday 10 January, 9:00 AM', 'Cancel the appointment'])
         ->assertSee(changeLink('edit'));
-    expect(freeNextMonday())->not->toContain('2027-01-11 09:00');
+    expect(freeNextMonday())->not->toContain('2027-01-11T09:00');
 
     $this->delete(changeLink())->assertRedirect(changeLink());
 
     $this->get(changeLink())->assertOk()->assertSee('Your appointment is cancelled')->assertSee(url('/en/book'))->assertDontSee('Cancel the appointment');
     expect($this->appointment->refresh()->status)->toBe(AppointmentStatus::Cancelled)
-        ->and(freeNextMonday())->toContain('2027-01-11 09:00');
+        ->and(freeNextMonday())->toContain('2027-01-11T09:00');
 });
 
 test('the booker moves it, and sees the old and the new time before saying yes', function () {

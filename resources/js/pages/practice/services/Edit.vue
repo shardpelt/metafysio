@@ -2,13 +2,14 @@
 import { Form, Head } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import Ticks from '@/components/Ticks.vue';
 import TranslatedInput from '@/components/TranslatedInput.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index, store, update } from '@/routes/practice/services';
-import type { Service } from '@/types';
+import type { Option, Service } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Services', href: index() }] },
@@ -17,6 +18,9 @@ defineOptions({
 const { service } = defineProps<{
     /** Missing for a new service. */
     service?: Service;
+    practitioners: Option<number>[];
+    /** Who does it now. Missing for a new service. */
+    doneBy?: number[];
 }>();
 
 const title = service ? 'Edit service' : 'New service';
@@ -79,6 +83,14 @@ const form = service ? update.form(service.id) : store.form();
                     <InputError :message="errors.price" />
                 </div>
             </div>
+
+            <Ticks
+                name="practitioners"
+                label="Who does this?"
+                :options="practitioners"
+                :ticked="doneBy ?? practitioners.map(({ id }) => id)"
+                :error="errors.practitioners"
+            />
 
             <Label for="is_published" class="flex min-h-11 items-center gap-3">
                 <Checkbox

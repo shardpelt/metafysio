@@ -2,9 +2,11 @@
 import { Form, Head } from '@inertiajs/vue3';
 import DayAndTime from '@/components/DayAndTime.vue';
 import Heading from '@/components/Heading.vue';
+import PractitionerSelect from '@/components/PractitionerSelect.vue';
 import { Button } from '@/components/ui/button';
 import { calendar } from '@/routes/practice';
 import { update } from '@/routes/practice/appointments';
+import type { Option } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
@@ -16,6 +18,8 @@ defineProps<{
     moment: string;
     date: string;
     time: string;
+    practitioner: number;
+    practitioners: Option<number>[];
 }>();
 </script>
 
@@ -30,6 +34,11 @@ defineProps<{
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
+            <PractitionerSelect
+                :practitioners="practitioners"
+                :chosen="practitioner"
+                :error="errors.practitioner"
+            />
             <DayAndTime :date="date" :time="time" :errors="errors" />
             <Button size="lg" :disabled="processing">Move</Button>
         </Form>

@@ -2,28 +2,31 @@
 
 use App\Actions\Scheduling\FindFreeSlots;
 use App\Models\Scheduling\Appointment;
-use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 use App\Models\Scheduling\TimeOff;
+use App\Models\User;
 use App\Support\PracticeClock;
 
 // It is Monday 4 January 2027, a quarter past nine in the morning on Aruba. The practice is open on Mondays, with a break.
 beforeEach(function () {
     $this->travelTo(PracticeClock::utc('2027-01-04 09:15'));
 
-    OpeningHour::create(['weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '12:00']);
-    OpeningHour::create(['weekday' => 1, 'opens_at' => '13:00', 'closes_at' => '17:00']);
+    opened(1, '08:00', '12:00');
+    opened(1, '13:00', '17:00');
 
     $this->service = Service::factory()->create(['minutes' => 45]);
 });
 
-/** @return list<string> the free starts as the clock on Aruba says, "2027-01-11 08:00" */
-function freeSlots(Service $service): array
+/** @return array<string, array<string, list<int>>> who is free, by day and start as the clock on Aruba says */
+function freeSlots(): array
 {
-    return collect(app(FindFreeSlots::class)->handle($service->minutes))
-        ->flatten()
-        ->map(fn ($start) => PracticeClock::local($start)->format('Y-m-d H:i'))
-        ->all();
+    return app(FindFreeSlots::class)->handle(User::query()->treating()->get(), test()->service->minutes);
+}
+
+/** @return list<string> "2027-01-11T08:00" */
+function freeStarts(): array
+{
+    return array_merge(...array_map(array_keys(...), array_values(freeSlots())));
 }
 
 test('a start is free when every rule allows it', function (string $start, bool $isFree) {
@@ -31,7 +34,7 @@ test('a start is free when every rule allows it', function (string $start, bool 
     Appointment::factory()->for($this->service)->at('2027-01-11 14:00')->cancelled()->create();
     TimeOff::create(['starts_at' => PracticeClock::utc('2027-01-18 10:00'), 'ends_at' => PracticeClock::utc('2027-01-18 23:59')]);
 
-    expect(in_array($start, freeSlots($this->service)))->toBe($isFree);
+    expect(in_array(str_replace(' ', 'T', $start), freeStarts()))->toBe($isFree);
 })->with([
     'at opening time' => ['2027-01-11 08:00', true],
     'before opening time' => ['2027-01-11 07:45', false],
@@ -55,35 +58,60 @@ test('a start is free when every rule allows it', function (string $start, bool 
 test('the days come in order, and a day without room is not there', function () {
     TimeOff::create(['starts_at' => PracticeClock::utc('2027-01-11 00:00'), 'ends_at' => PracticeClock::utc('2027-01-11 23:59')]);
 
-    $slots = app(FindFreeSlots::class)->handle($this->service->minutes);
+    $slots = freeSlots();
+    $starts = array_keys($slots['2027-01-18']);
 
     expect(array_slice(array_keys($slots), 0, 3))->toBe(['2027-01-04', '2027-01-18', '2027-01-25'])
-        ->and(PracticeClock::local($slots['2027-01-18'][0])->format('H:i'))->toBe('08:00')
-        ->and(PracticeClock::local($slots['2027-01-18'][13])->format('H:i'))->toBe('11:15')
-        ->and(PracticeClock::local($slots['2027-01-18'][14])->format('H:i'))->toBe('13:00');
+        ->and([$starts[0], $starts[13], $starts[14]])->toBe(['2027-01-18T08:00', '2027-01-18T11:15', '2027-01-18T13:00']);
 });
 
 test('people book at most sixty days ahead', function () {
     // Friday 5 March is the sixtieth day, the Saturday after it is too far.
-    OpeningHour::create(['weekday' => 5, 'opens_at' => '08:00', 'closes_at' => '12:00']);
-    OpeningHour::create(['weekday' => 6, 'opens_at' => '08:00', 'closes_at' => '12:00']);
+    opened(5, '08:00', '12:00');
+    opened(6, '08:00', '12:00');
 
-    expect(array_key_last(app(FindFreeSlots::class)->handle($this->service->minutes)))->toBe('2027-03-05');
+    expect(array_key_last(freeSlots()))->toBe('2027-03-05');
 });
 
 test('a long service has fewer starts, and one that never fits has none', function () {
     $this->service->minutes = 240;
-    expect(freeSlots($this->service))->toContain('2027-01-11 08:00', '2027-01-11 13:00')->not->toContain('2027-01-11 08:15');
+    expect(freeStarts())->toContain('2027-01-11T08:00', '2027-01-11T13:00')->not->toContain('2027-01-11T08:15');
 
     $this->service->minutes = 241;
-    expect(freeSlots($this->service))->toBe([]);
+    expect(freeSlots())->toBe([]);
 });
 
-test('it takes three queries, however many days and appointments there are', function () {
+test('it takes four queries, however many days, appointments and practitioners there are', function () {
     Appointment::factory()->for($this->service)->at('2027-01-11 09:00')->create();
     Appointment::factory()->for($this->service)->at('2027-01-18 09:00')->create();
 
-    $this->expectsDatabaseQueryCount(3);
+    opened(1, '08:00', '12:00', User::factory()->create());
 
-    app(FindFreeSlots::class)->handle($this->service->minutes);
+    $this->expectsDatabaseQueryCount(4);
+
+    freeSlots();
+});
+
+test('each practitioner has their own hours, appointments and time off, and time off for everyone is for all', function () {
+    [$first, $second] = [practitioner(), User::factory()->create()];
+    opened(1, '10:00', '15:00', $second);
+    Appointment::factory()->for($this->service)->for($first, 'practitioner')->at('2027-01-11 10:00')->create();
+    TimeOff::create(['practitioner_id' => $second->id, 'starts_at' => PracticeClock::utc('2027-01-11 14:00'), 'ends_at' => PracticeClock::utc('2027-01-11 18:00')]);
+    TimeOff::create(['starts_at' => PracticeClock::utc('2027-01-18 00:00'), 'ends_at' => PracticeClock::utc('2027-01-18 23:59')]);
+
+    $slots = freeSlots();
+
+    expect($slots['2027-01-11'])
+        ->toMatchArray(['2027-01-11T08:00' => [$first->id], '2027-01-11T10:00' => [$second->id], '2027-01-11T11:00' => [$first->id, $second->id], '2027-01-11T14:00' => [$first->id]])
+        // In the break of one, the other is there; and the starts stay in order.
+        ->toHaveKey('2027-01-11T12:15', [$second->id])
+        ->and(array_keys($slots['2027-01-11']))->toBe(collect($slots['2027-01-11'])->keys()->sort()->values()->all())
+        ->and($slots)->not->toHaveKey('2027-01-18');
+});
+
+test('hours that touch are one stretch, so a visit can go across', function () {
+    opened(2, '08:00', '08:30');
+    opened(2, '08:30', '09:00');
+
+    expect(array_keys(freeSlots()['2027-01-05']))->toBe(['2027-01-05T08:00', '2027-01-05T08:15']);
 });

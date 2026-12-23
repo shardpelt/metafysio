@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Practice;
 
+use App\Actions\Scheduling\SaveService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\ServiceRequest;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,24 +26,28 @@ class ServiceController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('practice/services/Edit');
+        return Inertia::render('practice/services/Edit', ['practitioners' => User::query()->treating()->get(['id', 'name'])]);
     }
 
-    public function store(ServiceRequest $request): RedirectResponse
+    public function store(ServiceRequest $request, SaveService $save): RedirectResponse
     {
-        Service::create($request->validated());
+        $save->handle(new Service, $request->validated());
 
         return $this->saved();
     }
 
     public function edit(Service $service): Response
     {
-        return Inertia::render('practice/services/Edit', ['service' => $service]);
+        return Inertia::render('practice/services/Edit', [
+            'service' => $service,
+            'practitioners' => User::query()->treating()->get(['id', 'name']),
+            'doneBy' => $service->practitioners()->pluck('users.id'),
+        ]);
     }
 
-    public function update(ServiceRequest $request, Service $service): RedirectResponse
+    public function update(ServiceRequest $request, Service $service, SaveService $save): RedirectResponse
     {
-        $service->update($request->validated());
+        $save->handle($service, $request->validated());
 
         return $this->saved();
     }

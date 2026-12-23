@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import AppointmentLinks from '@/components/AppointmentLinks.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import Ticks from '@/components/Ticks.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { staffRoles } from '@/lib/staffRoles';
 import { index, store, update } from '@/routes/practice/staff';
-import type { Staff } from '@/types';
+import type { AppointmentLink, Option, Staff } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Staff', href: index() }] },
@@ -17,10 +20,16 @@ defineOptions({
 const { staff } = defineProps<{
     /** Missing for someone new. */
     staff?: Staff;
+    services: Option[];
+    /** What they do now. Missing for someone new. */
+    does?: string[];
+    /** Still booked with someone who doesn't treat any more. */
+    leftBehind?: AppointmentLink[];
 }>();
 
 const title = staff ? 'Edit login' : 'New login';
 const form = staff ? update.form(staff.id) : store.form();
+const chosen = ref(staff?.role ?? 'practitioner');
 const isYou = staff?.id === usePage().props.auth.user.id;
 </script>
 
@@ -79,12 +88,10 @@ const isYou = staff?.id === usePage().props.auth.user.id;
                         >
                             <input
                                 type="radio"
+                                v-model="chosen"
                                 name="role"
                                 :value="value"
                                 required
-                                :checked="
-                                    value === (staff?.role ?? 'practitioner')
-                                "
                                 class="size-5 shrink-0 accent-primary"
                             />
                             <span>
@@ -110,7 +117,24 @@ const isYou = staff?.id === usePage().props.auth.user.id;
                 </Label>
             </template>
 
+            <Ticks
+                v-if="chosen !== 'owner'"
+                name="services"
+                label="Can be booked for"
+                :options="services"
+                :ticked="does ?? services.map(({ id }) => id)"
+                :error="errors.services"
+            />
+
             <Button size="lg" :disabled="processing">Save</Button>
         </Form>
+
+        <div v-if="leftBehind?.length" class="mt-8">
+            <p class="text-sm text-destructive">
+                Still booked with them. Give each one to someone else with Move,
+                or cancel it:
+            </p>
+            <AppointmentLinks :appointments="leftBehind" />
+        </div>
     </div>
 </template>

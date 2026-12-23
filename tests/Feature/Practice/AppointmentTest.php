@@ -4,6 +4,7 @@ use App\Enums\Scheduling\AppointmentStatus;
 use App\Mail\AppointmentMail;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -151,4 +152,30 @@ test('the next visit is a week later at the same time, for the same person', fun
         'name' => 'Example Person', 'phone' => '560 1234', 'email' => 'booker@example.com', 'locale' => 'nl', 'date_of_birth' => '1990-05-14',
         'guardian_name' => null, 'guardian_phone' => null,
     ]));
+});
+
+test('an appointment is with whoever staff choose, and the next visit stays with them', function () {
+    $colleague = User::factory()->create();
+
+    $this->get(route('practice.appointments.create'))->assertInertia(fn (Assert $page) => $page->has('practitioners', 2)->where('practitioner', auth()->id()));
+    $this->post(route('practice.appointments.store'), call(['practitioner' => $colleague->id]))->assertSessionHasNoErrors();
+    $this->post(route('practice.appointments.store'), call(['practitioner' => 0]))->assertSessionHasErrors('practitioner');
+
+    expect(($appointment = Appointment::sole())->practitioner_id)->toBe($colleague->id);
+    $this->get(route('practice.appointments.create', ['from' => $appointment->id]))->assertInertia(fn (Assert $page) => $page->where('practitioner', $colleague->id));
+});
+
+test('a colleague takes an appointment over, if they have the time', function () {
+    $colleague = User::factory()->create();
+    $appointment = appointmentAt('2027-01-11 09:00');
+    $same = ['date' => '2027-01-11', 'time' => '09:00'];
+    $other = Appointment::factory()->for($colleague, 'practitioner')->at('2027-01-11 09:15')->create();
+
+    $this->put(route('practice.appointments.update', $appointment), [...$same, 'practitioner' => $colleague->id])->assertSessionHasErrors('time');
+    $other->delete();
+    $this->put(route('practice.appointments.update', $appointment), [...$same, 'practitioner' => $colleague->id])->assertSessionHasNoErrors();
+    // Moved by someone else, it stays with whoever has it.
+    $this->put(route('practice.appointments.update', $appointment), [...$same, 'time' => '10:00'])->assertSessionHasNoErrors();
+
+    expect($appointment->refresh())->practitioner_id->toBe($colleague->id)->starts_at->toEqual(PracticeClock::utc('2027-01-11 10:00'));
 });

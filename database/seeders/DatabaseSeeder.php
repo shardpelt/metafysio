@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\StaffRole;
 use App\Models\Contact\Message;
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
@@ -22,9 +23,11 @@ class DatabaseSeeder extends Seeder
     {
         throw_if(app()->isProduction(), RuntimeException::class, 'The seeder makes an account with a known password.');
 
-        User::factory()->withTwoFactor()->create([
-            'name' => 'Test Practitioner',
-            'email' => 'practice@example.com',
+        // One of each role, all with the same password and codes.
+        [$lead, $colleague] = User::factory()->withTwoFactor()->createMany([
+            ['name' => 'Test Practitioner', 'email' => 'practice@example.com', 'role' => StaffRole::Lead],
+            ['name' => 'Second Practitioner', 'email' => 'colleague@example.com', 'role' => StaffRole::Practitioner],
+            ['name' => 'Test Owner', 'email' => 'owner@example.com', 'role' => StaffRole::Owner],
         ]);
 
         foreach ([
@@ -37,8 +40,12 @@ class DatabaseSeeder extends Seeder
         }
 
         foreach (range(1, 5) as $weekday) {
-            OpeningHour::create(['weekday' => $weekday, 'opens_at' => '08:00', 'closes_at' => '12:00']);
-            OpeningHour::create(['weekday' => $weekday, 'opens_at' => '13:00', 'closes_at' => '17:00']);
+            OpeningHour::create(['practitioner_id' => $lead->id, 'weekday' => $weekday, 'opens_at' => '08:00', 'closes_at' => '12:00']);
+            OpeningHour::create(['practitioner_id' => $lead->id, 'weekday' => $weekday, 'opens_at' => '13:00', 'closes_at' => '17:00']);
+        }
+
+        foreach ([2, 4] as $weekday) {
+            OpeningHour::create(['practitioner_id' => $colleague->id, 'weekday' => $weekday, 'opens_at' => '10:00', 'closes_at' => '19:00']);
         }
 
         $services = Service::factory()->createMany([
@@ -74,7 +81,11 @@ class DatabaseSeeder extends Seeder
         $monday = PracticeClock::now()->startOfWeek();
 
         foreach ([[0, '09:00'], [1, '10:30'], [3, '14:00'], [4, '08:00'], [7, '08:30'], [8, '13:00'], [9, '15:30']] as $i => [$day, $time]) {
-            Appointment::factory()->for($services[$i % 2])->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
+            Appointment::factory()->for($services[$i % 2])->for($lead, 'practitioner')->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
+        }
+
+        foreach ([[1, '10:30'], [3, '17:00'], [8, '11:00']] as [$day, $time]) {
+            Appointment::factory()->for($services[1])->for($colleague, 'practitioner')->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
         }
 
         Message::factory()->create(['text' => 'Do you also treat runners? And is there parking near the practice?']);

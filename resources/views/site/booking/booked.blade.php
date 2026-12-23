@@ -10,6 +10,7 @@
         <h1 class="text-4xl leading-none font-black tracking-tight text-balance uppercase">{{ $title }}</h1>
         <x-site.appointment
             :service="$appointment->service"
+            :practitioner="$appointment->practitioner"
             :start="$appointment->starts_at"
             :minutes="$appointment->minutes()"
             :price="$appointment->price"

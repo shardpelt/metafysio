@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Booking;
 
 use App\Actions\Scheduling\BookAppointment;
 use App\Actions\Scheduling\CancelAppointment;
+use App\Actions\Scheduling\ChoosePractitioner;
 use App\Actions\Scheduling\FindFreeSlots;
 use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentStatus;
@@ -13,10 +14,11 @@ use App\Http\Middleware\KeepCampaign;
 use App\Http\Requests\Booking\BookingRequest;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\AppointmentLink;
 use App\Support\Languages;
 use App\Support\PracticeClock;
-use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -35,25 +37,29 @@ class AppointmentController extends Controller
     {
         abort_unless($service->is_published, 404);
 
-        $start = $this->freeStart($service->minutes, $request->query('start'));
+        $chosen = $request->integer('practitioner') ?: null;
+        $practitioners = $this->practitioners($service, $chosen);
 
-        if (! $start) {
+        if (! $this->whoIsFree($practitioners, $service->minutes, $request->query('start'))) {
             $request->session()->reflash();
 
-            return $this->taken($service);
+            return $this->taken($service, $chosen);
         }
+
+        $start = PracticeClock::utc($request->query('start'));
 
         return view('site.booking.details', [
             'service' => $service,
+            'practitioner' => $chosen ? $practitioners->first() : null,
             'start' => $start,
             'deadline' => (new Appointment(['starts_at' => $start]))->deadline(),
             'languages' => $this->perLanguage(fn (string $locale) => route('booking.appointments.create', [
-                'locale' => $locale, 'service' => $service, 'start' => $request->query('start'),
+                'locale' => $locale, 'service' => $service, 'start' => $request->query('start'), 'practitioner' => $chosen,
             ])),
         ]);
     }
 
-    public function store(BookingRequest $request, Service $service, BookAppointment $book): RedirectResponse
+    public function store(BookingRequest $request, Service $service, ChoosePractitioner $choose, BookAppointment $book): RedirectResponse
     {
         abort_unless($service->is_published, 404);
 
@@ -65,14 +71,19 @@ class AppointmentController extends Controller
             return back()->withInput()->with('limited', true);
         }
 
+        $chosen = $request->integer('practitioner') ?: null;
+        $start = PracticeClock::utc($request->validated('start'));
+
         try {
+            $free = $this->whoIsFree($this->practitioners($service, $chosen), $service->minutes, $request->validated('start'));
             $appointment = $book->handle(
                 $service,
-                $this->freeStart($service->minutes, $request->validated('start')) ?? throw new TimeTaken,
+                $choose->handle($free ?: throw new TimeTaken, $start),
+                $start,
                 [...$request->person(), 'locale' => app()->getLocale(), 'campaign' => KeepCampaign::code($request)],
             );
         } catch (TimeTaken) {
-            return $this->taken($service)->withInput();
+            return $this->taken($service, $chosen)->withInput();
         }
 
         $request->countForLimit();
@@ -95,7 +106,7 @@ class AppointmentController extends Controller
         ]);
     }
 
-    /** Another time: first all that are free, then the one that was chosen, to say yes to. */
+    /** Another time with the same practitioner: first all that are free, then the one that was chosen, to say yes to. */
     public function edit(Request $request, Appointment $appointment): View|RedirectResponse
     {
         if (! $appointment->isChangeable()) {
@@ -103,17 +114,16 @@ class AppointmentController extends Controller
         }
 
         $chosen = $request->query('start');
-        $start = $chosen ? $this->freeStart($appointment->minutes(), $chosen, $appointment) : null;
 
-        if ($chosen && ! $start) {
+        if ($chosen && ! $this->whoIsFree($this->sameOne($appointment), $appointment->minutes(), $chosen, $appointment)) {
             return $this->toPage($appointment, 'edit')->with('taken', true);
         }
 
         return view('site.booking.move', [
             'appointment' => $appointment,
-            'start' => $start,
-            'days' => $start ? [] : $this->findFreeSlots->handle($appointment->minutes(), $appointment),
-            'languages' => $this->perLanguage(fn (string $locale) => AppointmentLink::to('edit', $appointment, $locale).($start ? "&start={$chosen}" : '')),
+            'start' => $chosen ? PracticeClock::utc($chosen) : null,
+            'days' => $chosen ? [] : $this->findFreeSlots->handle($this->sameOne($appointment), $appointment->minutes(), $appointment),
+            'languages' => $this->perLanguage(fn (string $locale) => AppointmentLink::to('edit', $appointment, $locale).($chosen ? "&start={$chosen}" : '')),
         ]);
     }
 
@@ -129,10 +139,9 @@ class AppointmentController extends Controller
         }
 
         try {
-            $move->handle(
-                $appointment,
-                $this->freeStart($appointment->minutes(), $request->input('start'), $appointment) ?? throw new TimeTaken,
-            );
+            $start = $request->input('start');
+            throw_unless($this->whoIsFree($this->sameOne($appointment), $appointment->minutes(), $start, $appointment), TimeTaken::class);
+            $move->handle($appointment, PracticeClock::utc($start));
         } catch (TimeTaken) {
             return $this->toPage($appointment, 'edit')->with('taken', true);
         }
@@ -154,13 +163,36 @@ class AppointmentController extends Controller
         return $this->toPage($appointment);
     }
 
-    /** The free start that an address or a form names, "2027-01-11T08:00", if it is one. */
-    private function freeStart(int $minutes, mixed $name, ?Appointment $moving = null): ?CarbonImmutable
+    /**
+     * Who could do it: whoever does this service, or only the one that was chosen.
+     *
+     * @return Collection<int, User>
+     */
+    private function practitioners(Service $service, ?int $chosen): Collection
     {
-        return Arr::first(
-            Arr::flatten($this->findFreeSlots->handle($minutes, $moving)),
-            fn (CarbonImmutable $start) => PracticeClock::local($start)->format('Y-m-d\TH:i') === $name,
-        );
+        return $service->practitioners()->treating()->when($chosen, fn ($query, int $id) => $query->whereKey($id))->get(['users.id', 'users.name']);
+    }
+
+    /**
+     * Whoever has the appointment, unless they don't work here any more.
+     *
+     * @return Collection<int, User>
+     */
+    private function sameOne(Appointment $appointment): Collection
+    {
+        return User::query()->treating()->whereKey($appointment->practitioner_id)->get();
+    }
+
+    /**
+     * @param  Collection<int, User>  $practitioners
+     * @param  mixed  $start  what an address or a form says: "2027-01-11T08:00", if it is right
+     * @return list<int> the ids of who is free then
+     */
+    private function whoIsFree(Collection $practitioners, int $minutes, mixed $start, ?Appointment $moving = null): array
+    {
+        return is_string($start)
+            ? array_merge(...array_values($this->findFreeSlots->handle($practitioners, $minutes, $moving)))[$start] ?? []
+            : [];
     }
 
     /** The button was tapped twice: the second time shows the appointment that the first one made. */
@@ -175,9 +207,9 @@ class AppointmentController extends Controller
             ->first();
     }
 
-    private function taken(Service $service): RedirectResponse
+    private function taken(Service $service, ?int $practitioner): RedirectResponse
     {
-        return to_route('booking.services.show', $service)->with('taken', true);
+        return to_route('booking.services.show', ['service' => $service, 'practitioner' => $practitioner])->with('taken', true);
     }
 
     private function toPage(Appointment $appointment, string $page = 'show'): RedirectResponse

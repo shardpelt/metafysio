@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Content\Text;
-use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 
 test('a visitor goes to the site in their own language', function (string $languages, string $url) {
@@ -48,7 +47,7 @@ test('what the practice has not filled in is not on the page', function () {
 
 test('the opening hours are those of the week that staff made, in the notation of the language', function () {
     foreach ([[1, '08:00', '12:00'], [1, '13:00', '17:00'], [2, '08:00', '12:00'], [2, '13:00', '17:00'], [4, '08:00', '12:00'], [5, '08:00', '12:00']] as [$weekday, $from, $until]) {
-        OpeningHour::create(['weekday' => $weekday, 'opens_at' => $from, 'closes_at' => $until]);
+        opened($weekday, $from, $until);
     }
 
     // Without the characters that keep a range on one line.

@@ -6,7 +6,6 @@ use App\Enums\Scheduling\AppointmentChange;
 use App\Exceptions\TimeTaken;
 use App\Mail\AppointmentMail;
 use App\Mail\PracticeNotice;
-use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
 use App\Support\Languages;
 use Illuminate\Database\QueryException;
@@ -50,7 +49,7 @@ class SaveAppointment
             Mail::queue(new AppointmentMail($appointment, $change)->locale($appointment->locale));
         }
 
-        if (filled((string) Text::current()['contact.email'])) {
+        if (PracticeNotice::receivers($appointment)) {
             Mail::queue(new PracticeNotice($appointment, $change)->locale(Languages::main()));
         }
     }

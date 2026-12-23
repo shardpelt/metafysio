@@ -3,17 +3,20 @@
 namespace App\Actions\Scheduling;
 
 use App\Models\Scheduling\Appointment;
-use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\TimeOff;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
- * The calendar as staff see it, day by day. Every "start" is in minutes since midnight on Aruba, so a page only has
+ * The calendar of a practitioner as staff see it, day by day. Every "start" is in minutes since midnight on Aruba, so a page only has
  * to draw it. A cancelled appointment isn't in it: its time is free.
  */
 class ReadCalendar
 {
+    public function __construct(private readonly ReadOpenHours $readOpenHours) {}
+
     /**
      * @param  CarbonImmutable  $first  midnight on Aruba
      * @return list<array{
@@ -23,16 +26,16 @@ class ReadCalendar
      *     off: list<array{start: int, minutes: int, note: string|null}>,
      * }>
      */
-    public function handle(CarbonImmutable $first, int $days): array
+    public function handle(User $practitioner, CarbonImmutable $first, int $days): array
     {
         $end = $first->addDays($days);
-        $week = OpeningHour::query()->listed()->get()->groupBy('weekday');
-        $timeOff = TimeOff::query()->where('starts_at', '<', $end->utc())->where('ends_at', '>', $first->utc())->orderBy('starts_at')->get();
-        $appointments = Appointment::query()->standing()->with('service')
+        $open = $this->readOpenHours->handle(new Collection([$practitioner]), $first, $days)[$practitioner->id];
+        $timeOff = TimeOff::query()->of([$practitioner->id])->where('starts_at', '<', $end->utc())->where('ends_at', '>', $first->utc())->orderBy('starts_at')->get();
+        $appointments = $practitioner->appointments()->standing()->with('service')
             ->where('starts_at', '>=', $first->utc())->where('starts_at', '<', $end->utc())->orderBy('starts_at')->get()
             ->groupBy(fn (Appointment $appointment) => PracticeClock::local($appointment->starts_at)->toDateString());
 
-        return array_map(function (int $number) use ($first, $week, $timeOff, $appointments) {
+        return array_map(function (int $number) use ($first, $open, $timeOff, $appointments) {
             $day = $first->addDays($number);
             $stretch = fn (CarbonImmutable $from, CarbonImmutable $until) => [
                 'start' => (int) $day->diffInMinutes($from->max($day)),
@@ -52,10 +55,7 @@ class ReadCalendar
                     'service' => (string) $appointment->service->name,
                     'status' => $appointment->status->value,
                 ])->all()),
-                'open' => array_values($week->get($day->dayOfWeekIso, collect())->map(fn (OpeningHour $hours) => $stretch(
-                    $day->setTimeFromTimeString($hours->opens_at),
-                    $day->setTimeFromTimeString($hours->closes_at),
-                ))->all()),
+                'open' => array_map(fn (array $hours) => $stretch(...$hours), $open[$day->toDateString()]),
                 'off' => array_values($timeOff->filter(fn (TimeOff $off) => $off->starts_at < $day->addDay() && $off->ends_at > $day)->map(fn (TimeOff $off) => [
                     ...$stretch($off->starts_at, $off->ends_at),
                     'note' => $off->note,

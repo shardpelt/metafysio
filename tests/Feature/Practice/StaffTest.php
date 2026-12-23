@@ -2,6 +2,8 @@
 
 use App\Enums\StaffRole;
 use App\Mail\StaffWelcome;
+use App\Models\Scheduling\Appointment;
+use App\Models\Scheduling\Service;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Mail;
@@ -29,14 +31,16 @@ test('the practice starts at today, or at the texts for who may not see patients
 
 test('the main practitioner adds someone, who gets an email and chooses a password', function () {
     Mail::fake();
+    [$does] = Service::factory()->count(2)->create();
 
     $this->actingAsStaff()->post(route('practice.staff.store'), [
-        'name' => 'New Colleague', 'email' => 'Colleague@example.com', 'role' => 'practitioner', 'is_active' => 'on',
+        'name' => 'New Colleague', 'email' => 'Colleague@example.com', 'role' => 'practitioner', 'is_active' => 'on', 'services' => [$does->id],
     ])->assertRedirect(route('practice.staff.index'));
 
     $colleague = User::query()->firstWhere('email', 'colleague@example.com');
 
-    expect($colleague)->role->toBe(StaffRole::Practitioner)->is_active->toBeTrue();
+    expect($colleague)->role->toBe(StaffRole::Practitioner)->is_active->toBeTrue()
+        ->and($colleague->services()->pluck('services.id')->all())->toBe([$does->id]);
     Mail::assertQueued(fn (StaffWelcome $mail) => $mail->staff->is($colleague));
     expect(new StaffWelcome($colleague)->render())->toContain(route('password.request'));
 
@@ -82,4 +86,16 @@ test('nobody changes their own role or switches themselves off', function () {
         ->assertSessionHasNoErrors();
 
     expect($lead->refresh())->name->toBe('New Name')->role->toBe(StaffRole::Lead)->is_active->toBeTrue();
+});
+
+test('what is still booked with someone who leaves is on their page, to give to someone else', function () {
+    $this->actingAsStaff();
+    $colleague = User::factory()->create(['role' => StaffRole::Practitioner]);
+    $appointment = Appointment::factory()->for($colleague, 'practitioner')->at(now()->addWeek()->toDateTimeString())->create();
+
+    $this->get(route('practice.staff.edit', $colleague))->assertInertia(fn (Assert $page) => $page->has('leftBehind', 0));
+    $this->put(route('practice.staff.update', $colleague), ['name' => $colleague->name, 'email' => $colleague->email, 'role' => 'practitioner'])
+        ->assertRedirect(route('practice.staff.edit', $colleague));
+
+    $this->get(route('practice.staff.edit', $colleague))->assertInertia(fn (Assert $page) => $page->has('leftBehind', 1)->where('leftBehind.0.id', $appointment->id));
 });

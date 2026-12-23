@@ -10,6 +10,7 @@ use App\Http\Requests\Practice\AppointmentRequest;
 use App\Http\Requests\Practice\AppointmentTimeRequest;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,8 @@ class AppointmentController extends Controller
                 'name' => (string) $service->name,
                 'minutes' => $service->minutes,
             ]),
+            'practitioners' => User::query()->treating()->get(['id', 'name']),
+            'practitioner' => $from->practitioner_id ?? ($request->integer('practitioner') ?: $request->user()->id),
             'proposal' => $from ? [
                 'service_id' => $from->service_id,
                 'date' => $start->toDateString(),
@@ -51,7 +54,7 @@ class AppointmentController extends Controller
     public function store(AppointmentRequest $request, BookAppointment $book): RedirectResponse
     {
         $service = Service::query()->whereKey($request->validated('service_id'))->firstOrFail();
-        $appointment = $request->orTaken(fn () => $book->handle($service, $request->startsAt(), $request->person()));
+        $appointment = $request->orTaken(fn () => $book->handle($service, $request->practitioner(), $request->startsAt(), $request->person()));
 
         return $this->saved($appointment, __('Appointment made.'));
     }
@@ -67,6 +70,7 @@ class AppointmentController extends Controller
                 'moment' => $start->isoFormat('dddd D MMMM YYYY, LT'),
                 'service' => (string) $appointment->service->name,
                 'minutes' => $appointment->minutes(),
+                'practitioner' => $appointment->practitioner->name,
                 'price' => $appointment->price,
                 'status' => $appointment->status->value,
                 'name' => $appointment->name,
@@ -95,6 +99,8 @@ class AppointmentController extends Controller
             'moment' => PracticeClock::words($appointment->starts_at),
             'date' => $start->toDateString(),
             'time' => $start->format('H:i'),
+            'practitioner' => $appointment->practitioner_id,
+            'practitioners' => User::query()->treating()->get(['id', 'name']),
         ]);
     }
 
@@ -103,7 +109,7 @@ class AppointmentController extends Controller
     {
         abort_unless($appointment->status === AppointmentStatus::Booked, 409);
 
-        $request->orTaken(fn () => $move->handle($appointment, $request->startsAt()));
+        $request->orTaken(fn () => $move->handle($appointment, $request->startsAt(), $request->has('practitioner') ? $request->practitioner() : null));
 
         return $this->saved($appointment, __('Appointment moved.'));
     }

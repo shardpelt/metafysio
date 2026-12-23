@@ -7,6 +7,7 @@ use App\Enums\Scheduling\AppointmentStatus;
 use App\Exceptions\TimeTaken;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 
 /**
@@ -22,11 +23,12 @@ class BookAppointment
      *
      * @throws TimeTaken
      */
-    public function handle(Service $service, CarbonImmutable $startsAt, array $details): Appointment
+    public function handle(Service $service, User $practitioner, CarbonImmutable $startsAt, array $details): Appointment
     {
         return $this->save->handle(new Appointment([
             ...$details,
             'service_id' => $service->id,
+            'practitioner_id' => $practitioner->id,
             'starts_at' => $startsAt->utc(),
             'ends_at' => $startsAt->utc()->addMinutes($service->minutes),
             'status' => AppointmentStatus::Booked,

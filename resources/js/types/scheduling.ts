@@ -1,6 +1,12 @@
 import type { TranslatedText } from './content';
 
-/** One stretch of the week in which the practice can be booked. */
+/** Something to choose from a list. */
+export type Option<Id = string> = { id: Id; name: string };
+
+/** An appointment that someone has to look at, with when it is. */
+export type AppointmentLink = { id: string; moment: string; name: string };
+
+/** One stretch of the week in which a practitioner can be booked. */
 export type OpeningHour = {
     /** 1 is Monday, 7 is Sunday. */
     weekday: number;
@@ -8,14 +14,15 @@ export type OpeningHour = {
     closes_at: string;
 };
 
-/** A stretch in which it can't be booked. The times are texts, as shown on Aruba. */
+/** A stretch in which a practitioner, or everyone, can't be booked. The times are texts, as shown on Aruba. */
 export type TimeOff = {
     id: string;
     from: string;
     until: string;
+    everyone: boolean;
     note: string | null;
     /** Appointments to move or cancel. */
-    inTheWay: { id: string; moment: string; name: string }[];
+    inTheWay: AppointmentLink[];
 };
 
 export type Service = {

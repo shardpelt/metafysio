@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Enums\Scheduling\AppointmentStatus;
 use App\Enums\StaffRole;
+use App\Models\Scheduling\Appointment;
+use App\Models\Scheduling\Service;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -50,5 +57,44 @@ class User extends Authenticatable implements PasskeyUser
             'is_active' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * What this practitioner does, and so can be booked for.
+     *
+     * @return BelongsToMany<Service, $this>
+     */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class, 'practitioner_service', 'practitioner_id');
+    }
+
+    /**
+     * @return HasMany<Appointment, $this>
+     */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'practitioner_id');
+    }
+
+    /**
+     * Appointments that are still going to happen, the first one first.
+     *
+     * @return HasMany<Appointment, $this>
+     */
+    public function comingAppointments(): HasMany
+    {
+        return $this->appointments()->where('status', AppointmentStatus::Booked)->where('ends_at', '>', now())->orderBy('starts_at');
+    }
+
+    /**
+     * The practitioners who work here now, in the order of every list of them.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function treating(Builder $query): void
+    {
+        $query->where('is_active', true)->where('role', '!=', StaffRole::Owner)->orderBy('id');
     }
 }

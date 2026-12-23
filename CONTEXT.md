@@ -9,7 +9,7 @@ The business: one practice, in one place.
 _Avoid_: clinic, company, tenant
 
 **Practitioner**:
-The physiotherapist who treats patients. Today there is one, and the practice is theirs.
+A physiotherapist who treats patients here. Each has their own opening hours, time off and calendar.
 _Avoid_: therapist, doctor, provider
 
 **Staff**:
@@ -65,10 +65,10 @@ What is booked: a kind of visit with a length and a price, such as "First visit"
 _Avoid_: treatment, product, appointment type
 
 **Opening hours**:
-The weekly pattern in which the practice can be booked.
+The weekly pattern in which a practitioner can be booked. The site shows those of everyone together.
 
 **Time off**:
-A stretch in which the practice can't be booked, whatever the opening hours say: a holiday, a course, a morning off.
+A stretch in which a practitioner, or everyone, can't be booked, whatever the opening hours say: a vacation, a course, a public holiday.
 _Avoid_: closure, block, holiday
 
 **Slot**:
@@ -79,7 +79,7 @@ _Avoid_: timeslot, availability
 The act of making an appointment. The result is an appointment.
 
 **Appointment**:
-One service, at one time, for one person. It is booked, cancelled, attended or missed.
+One service, at one time, for one person, with one practitioner. It is booked, cancelled, attended or missed.
 _Avoid_: booking, reservation, session
 
 **Booking question**:

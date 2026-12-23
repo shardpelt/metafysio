@@ -42,6 +42,6 @@ test('an appointment given to a page as a whole says nothing about the person', 
     $appointment = $this->appointment->create(['guardian_name' => 'Example Guardian']);
 
     expect(array_keys($appointment->fresh()->toArray()))->toBe([
-        'id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'locale', 'campaign', 'mail_failed_at', 'reminded_at', 'created_at', 'updated_at',
+        'id', 'service_id', 'practitioner_id', 'starts_at', 'ends_at', 'status', 'price', 'locale', 'campaign', 'mail_failed_at', 'reminded_at', 'created_at', 'updated_at',
     ]);
 });

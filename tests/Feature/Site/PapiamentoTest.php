@@ -1,10 +1,9 @@
 <?php
 
-use App\Models\Scheduling\OpeningHour;
 use App\Support\PracticeClock;
 
 test('the site is there in the Papiamento of Aruba', function () {
-    OpeningHour::create(['weekday' => 3, 'opens_at' => '08:00', 'closes_at' => '17:00']);
+    opened(3, '08:00', '17:00');
 
     $this->get('/pap')->assertOk()
         ->assertSee('<html lang="pap">', escape: false)

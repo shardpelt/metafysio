@@ -8,8 +8,8 @@
 
         <h1 class="text-4xl leading-none font-black tracking-tight text-balance uppercase">{{ __('Your details') }}</h1>
 
-        <x-site.appointment :$service :$start :minutes="$service->minutes" :price="$service->price" class="mt-6">
-            <a href="{{ route('booking.services.show', $service) }}" class="mt-3 flex min-h-11 w-fit items-center font-medium text-teal-strong underline underline-offset-4">{{ __('Choose another time') }}</a>
+        <x-site.appointment :$service :$practitioner :$start :minutes="$service->minutes" :price="$service->price" class="mt-6">
+            <a href="{{ route('booking.services.show', ['service' => $service, 'practitioner' => $practitioner]) }}" class="mt-3 flex min-h-11 w-fit items-center font-medium text-teal-strong underline underline-offset-4">{{ __('Choose another time') }}</a>
             <p class="mt-2">
                 @if ($deadline->isFuture())
                     {{ __('You can move or cancel it yourself until :moment.', ['moment' => App\Support\PracticeClock::words($deadline)]) }}
@@ -22,6 +22,7 @@
         <form method="post" action="{{ route('booking.appointments.store', $service) }}" class="mt-10 space-y-6">
             @csrf
             <input type="hidden" name="start" value="{{ request()->query('start') }}">
+            <input type="hidden" name="practitioner" value="{{ $practitioner?->id }}">
 
             <h2 class="text-2xl font-black tracking-tight">{{ __('Who comes?') }}</h2>
             <x-site.field name="name" :label="__('First and last name')" autocomplete="name" maxlength="100" required />

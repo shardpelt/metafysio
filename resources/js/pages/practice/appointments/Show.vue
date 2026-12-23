@@ -28,6 +28,7 @@ const { appointment } = defineProps<{
         moment: string;
         service: string;
         minutes: number;
+        practitioner: string;
         price: string | null;
         status: AppointmentStatus;
         name: string;
@@ -64,6 +65,8 @@ const labels = {
                         · AWG {{ appointment.price }}
                     </template>
                 </dd>
+                <dt class="text-muted-foreground">With</dt>
+                <dd>{{ appointment.practitioner }}</dd>
                 <template v-if="appointment.date_of_birth">
                     <dt class="text-muted-foreground">Date of birth</dt>
                     <dd>{{ appointment.date_of_birth }}</dd>

@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\Scheduling\Appointment;
-use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 use App\Models\Scheduling\TimeOff;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -37,7 +37,7 @@ test('the week starts on Monday and has each appointment on its day, in minutes 
 });
 
 test('it shows the opening hours, and the part of time off that falls on a day', function () {
-    OpeningHour::create(['weekday' => 2, 'opens_at' => '08:00', 'closes_at' => '12:00']);
+    opened(2, '08:00', '12:00');
     TimeOff::create(['starts_at' => PracticeClock::utc('2027-01-05 10:00'), 'ends_at' => PracticeClock::utc('2027-01-06 09:00'), 'note' => 'Course']);
 
     $this->get(route('practice.calendar'))->assertInertia(fn (Assert $page) => $page
@@ -61,4 +61,16 @@ test('today lists who comes today', function () {
 
     $this->get(route('practice.today'))->assertInertia(fn (Assert $page) => $page
         ->has('appointments', 2)->where('appointments.0.name', 'First Person')->where('appointments.1.time', '2:00 PM'));
+});
+
+test('everyone starts at their own calendar, and can open that of a colleague', function () {
+    $colleague = User::factory()->create();
+    opened(1, '10:00', '15:00', $colleague);
+    Appointment::factory()->for($colleague, 'practitioner')->at('2027-01-04 11:00')->create(['name' => 'Theirs']);
+
+    $this->get(route('practice.calendar'))->assertInertia(fn (Assert $page) => $page
+        ->where('practitioner', auth()->id())->has('practitioners', 2)->has('days.0.appointments', 0)->has('days.0.open', 0));
+    $this->get(route('practice.calendar', ['practitioner' => $colleague]))->assertInertia(fn (Assert $page) => $page
+        ->where('practitioner', $colleague->id)->where('days.0.appointments.0.name', 'Theirs')->has('days.0.open', 1));
+    $this->get(route('practice.today'))->assertInertia(fn (Assert $page) => $page->has('appointments', 0));
 });

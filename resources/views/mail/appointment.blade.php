@@ -13,7 +13,7 @@
 @else
 **{{ Str::ucfirst(PracticeClock::words($appointment->starts_at)) }}** ({{ __('Aruba time') }})
 
-{{ __(':minutes min', ['minutes' => $appointment->minutes()]) }}@if ($appointment->price !== null) · {{ __('about :price', ['price' => Number::currency($appointment->price)]) }}@endif
+{{ __('With :name', ['name' => $appointment->practitioner->name]) }} · {{ __(':minutes min', ['minutes' => $appointment->minutes()]) }}@if ($appointment->price !== null) · {{ __('about :price', ['price' => Number::currency($appointment->price)]) }}@endif
 
 
 @if (filled($address))

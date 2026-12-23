@@ -13,7 +13,7 @@ use Illuminate\Testing\TestResponse;
 beforeEach(function () {
     $this->travelTo(PracticeClock::utc('2027-01-04 08:00'));
 
-    OpeningHour::create(['weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '17:00']);
+    opened(1, '08:00', '17:00');
 
     $this->service = Service::factory()->create(['name' => ['en' => 'First visit', 'nl' => 'Eerste afspraak'], 'minutes' => 45, 'price' => '120.00']);
 });

@@ -3,10 +3,9 @@
 namespace App\Http\Requests\Practice;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-class OpeningHoursRequest extends FormRequest
+class OpeningHoursRequest extends PractitionerRequest
 {
     /**
      * Get the validation rules that apply to the request.
@@ -16,6 +15,7 @@ class OpeningHoursRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             // A browser sends nothing for a week without hours.
             'hours' => ['array', 'max:50'],
             'hours.*.weekday' => ['required', 'integer', 'between:1,7'],

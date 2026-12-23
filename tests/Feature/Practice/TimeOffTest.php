@@ -1,9 +1,11 @@
 <?php
 
 use App\Enums\Scheduling\AppointmentStatus;
+use App\Enums\StaffRole;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\Scheduling\TimeOff;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -13,7 +15,7 @@ beforeEach(function () {
 });
 
 test('time off is typed as the clock on Aruba says, four hours behind UTC', function () {
-    $this->post(route('practice.time-off.store'), [
+    $this->from(route('practice.hours.edit'))->post(route('practice.time-off.store'), [
         'starts_at' => '2026-12-24T09:00',
         'ends_at' => '2026-12-24T23:59',
         'note' => 'Course',
@@ -41,7 +43,7 @@ test('time off is on the list until it is over, the first one first', function (
 test('time off can be removed', function () {
     $timeOff = TimeOff::create(['starts_at' => now(), 'ends_at' => now()->addDay()]);
 
-    $this->delete(route('practice.time-off.destroy', $timeOff))->assertRedirect(route('practice.hours.edit'));
+    $this->from(route('practice.hours.edit'))->delete(route('practice.time-off.destroy', $timeOff))->assertRedirect(route('practice.hours.edit'));
 
     expect(TimeOff::count())->toBe(0);
 });
@@ -76,4 +78,38 @@ test('time off shows which appointments are in the way', function () {
         ->has('timeOff.1.inTheWay', 2)
         ->where('timeOff.1.inTheWay.0.name', 'First Person')
         ->where('timeOff.1.inTheWay.1.moment', 'Thursday 24 December, 11:00 AM'));
+});
+
+test('time off is for one practitioner, or for everyone when the boss says so', function () {
+    $colleague = User::factory()->withTwoFactor()->create(['role' => StaffRole::Practitioner]);
+    $times = ['starts_at' => '2026-12-24T09:00', 'ends_at' => '2026-12-24T12:00'];
+
+    $this->post(route('practice.time-off.store'), $times)->assertSessionHasNoErrors();
+    $this->post(route('practice.time-off.store'), [...$times, 'practitioner' => $colleague->id])->assertSessionHasNoErrors();
+    $this->post(route('practice.time-off.store'), [...$times, 'everyone' => '1'])->assertSessionHasNoErrors();
+    expect(TimeOff::query()->orderBy('created_at')->orderBy('id')->pluck('practitioner_id')->all())->toBe([practitioner()->id, $colleague->id, null]);
+
+    $this->get(route('practice.hours.edit', ['practitioner' => $colleague]))->assertInertia(fn (Assert $page) => $page
+        ->has('timeOff', 2)->where('timeOff', fn ($timeOff) => $timeOff->pluck('everyone')->sort()->values()->all() === [false, true]));
+
+    // The colleague decides about themselves, and not about the others.
+    $this->actingAs($colleague->refresh());
+    $this->post(route('practice.time-off.store'), [...$times, 'everyone' => '1'])->assertForbidden();
+    $this->post(route('practice.time-off.store'), [...$times, 'practitioner' => practitioner()->id])->assertForbidden();
+    foreach (TimeOff::all() as $timeOff) {
+        $answer = $this->delete(route('practice.time-off.destroy', $timeOff));
+        $timeOff->practitioner_id === $colleague->id ? $answer->assertRedirect() : $answer->assertForbidden();
+    }
+    expect(TimeOff::count())->toBe(2);
+});
+
+test('only appointments of who is away are in the way', function () {
+    $colleague = User::factory()->create();
+    foreach ([practitioner(), $colleague] as $who) {
+        Appointment::factory()->for($who, 'practitioner')->at('2026-12-24 10:00')->create(['name' => $who->name]);
+    }
+    $times = ['starts_at' => PracticeClock::utc('2026-12-24 09:00'), 'ends_at' => PracticeClock::utc('2026-12-24 12:00')];
+
+    expect(TimeOff::create([...$times, 'practitioner_id' => $colleague->id])->inTheWay()->pluck('name')->all())->toBe([$colleague->name])
+        ->and(TimeOff::create($times)->inTheWay())->toHaveCount(2);
 });

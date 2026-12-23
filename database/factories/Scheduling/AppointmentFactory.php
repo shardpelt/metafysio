@@ -5,6 +5,7 @@ namespace Database\Factories\Scheduling;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,6 +23,7 @@ class AppointmentFactory extends Factory
     {
         return [
             'service_id' => Service::factory(),
+            'practitioner_id' => fn () => User::query()->treating()->value('id') ?? User::factory(),
             'starts_at' => now()->addWeek()->startOfHour(),
             'ends_at' => fn (array $appointment) => $appointment['starts_at']->addMinutes(Service::query()->whereKey($appointment['service_id'])->value('minutes')),
             'status' => AppointmentStatus::Booked,

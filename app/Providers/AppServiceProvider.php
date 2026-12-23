@@ -48,8 +48,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Who may open what. Every route of the practice names one of these gates, and a page asks for them as
-     * auth.can (HandleInertiaRequests).
+     * Who may open what. Every route of the practice names one of the first three gates, and a page asks for those
+     * as auth.can (HandleInertiaRequests).
      */
     protected function guardThePractice(): void
     {
@@ -62,6 +62,9 @@ class AppServiceProvider extends ServiceProvider
         // What visitors see, and what the ads bring.
         Gate::define('site', fn (User $user) => $user->role !== StaffRole::Practitioner);
         Gate::define('staff', fn (User $user) => $user->role === StaffRole::Lead);
+
+        // Changing when someone can be booked: your own hours, or as the boss also those of the others. Null is everyone.
+        Gate::define('schedule', fn (User $user, ?User $practitioner) => $user->role === StaffRole::Lead || $user->is($practitioner));
     }
 
     /**

@@ -4,7 +4,6 @@ use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
-use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\Service;
 use App\Support\PracticeClock;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -12,7 +11,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 // It is Monday 4 January 2027, eight in the morning on Aruba.
 beforeEach(function () {
     $this->travelTo(PracticeClock::utc('2027-01-04 08:00'));
-    OpeningHour::create(['weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '17:00']);
+    opened(1, '08:00', '17:00');
     $this->service = Service::factory()->create(['minutes' => 45]);
 });
 

@@ -3,9 +3,8 @@
 namespace App\Http\Requests\Practice;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class TimeOffRequest extends FormRequest
+class TimeOffRequest extends PractitionerRequest
 {
     /**
      * Get the validation rules that apply to the request. Times are those of the clock on Aruba.
@@ -15,8 +14,10 @@ class TimeOffRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
+            'everyone' => ['boolean'],
             'note' => ['nullable', 'string', 'max:100'],
         ];
     }

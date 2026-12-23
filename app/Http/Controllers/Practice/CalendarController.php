@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Practice;
 
 use App\Actions\Scheduling\ReadCalendar;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Practice\PractitionerRequest;
+use App\Models\User;
 use App\Support\PracticeClock;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CalendarController extends Controller
 {
-    public function __invoke(Request $request, ReadCalendar $calendar): Response
+    public function __invoke(PractitionerRequest $request, ReadCalendar $calendar): Response
     {
         $request->validate(['date' => ['date_format:Y-m-d'], 'view' => ['in:day,week']]);
 
@@ -20,7 +21,11 @@ class CalendarController extends Controller
         $first = $view === 'week' ? $date->startOfWeek() : $date;
         $days = $view === 'week' ? 7 : 1;
 
+        $practitioner = $request->practitioner();
+
         return Inertia::render('practice/Calendar', [
+            'practitioner' => $practitioner->id,
+            'practitioners' => User::query()->treating()->get(['id', 'name']),
             'view' => $view,
             'date' => $date->toDateString(),
             'title' => $view === 'week'
@@ -28,7 +33,7 @@ class CalendarController extends Controller
                 : $first->isoFormat('dddd D MMMM YYYY'),
             'previous' => $date->subDays($days)->toDateString(),
             'next' => $date->addDays($days)->toDateString(),
-            'days' => $calendar->handle($first, $days),
+            'days' => $calendar->handle($practitioner, $first, $days),
         ]);
     }
 }

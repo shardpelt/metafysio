@@ -1,25 +1,35 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, usePage } from '@inertiajs/vue3';
 import { Plus, X } from '@lucide/vue';
 import { ref, watch } from 'vue';
+import AppointmentLinks from '@/components/AppointmentLinks.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import PractitionerSwitch from '@/components/PractitionerSwitch.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { show } from '@/routes/practice/appointments';
 import { edit, update } from '@/routes/practice/hours';
 import { destroy, store } from '@/routes/practice/time-off';
-import type { OpeningHour, TimeOff } from '@/types';
+import type { AppointmentLink, OpeningHour, Option, TimeOff } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Opening hours', href: edit() }] },
 });
 
 const { hours } = defineProps<{
+    /** Whose hours these are. */
+    practitioner: number;
+    practitioners: Option<number>[];
     hours: OpeningHour[];
+    /** Booked at a time that isn't in the hours. */
+    outside: AppointmentLink[];
     timeOff: TimeOff[];
 }>();
+
+/** Only the boss has something to say about everyone. */
+const isBoss = usePage().props.auth.can.staff;
 
 const weekdays = [
     'Monday',
@@ -73,6 +83,13 @@ watch(firstDay, (day) => {
     <Head title="Opening hours" />
 
     <div class="max-w-2xl space-y-12 px-4 py-6">
+        <PractitionerSwitch
+            :practitioners="practitioners"
+            :current="practitioner"
+            :address="(id) => edit({ query: { practitioner: id } })"
+            class="mb-6"
+        />
+
         <section>
             <Heading
                 title="Opening hours"
@@ -84,6 +101,11 @@ watch(firstDay, (day) => {
                 class="space-y-6"
                 v-slot="{ errors, processing, clearErrors }"
             >
+                <input
+                    type="hidden"
+                    name="practitioner"
+                    :value="practitioner"
+                />
                 <div class="divide-y rounded-xl border bg-card">
                     <fieldset
                         v-for="(name, i) in weekdays"
@@ -180,6 +202,14 @@ watch(firstDay, (day) => {
 
                 <Button size="lg" :disabled="processing">Save</Button>
             </Form>
+
+            <div v-if="outside.length > 0" class="mt-8">
+                <p class="text-sm text-destructive">
+                    Booked outside these hours. Move or cancel them, or leave
+                    them if that is right:
+                </p>
+                <AppointmentLinks :appointments="outside" />
+            </div>
         </section>
 
         <section>
@@ -202,6 +232,12 @@ watch(firstDay, (day) => {
                             {{ stretch.from }} – {{ stretch.until }}
                         </p>
                         <p
+                            v-if="stretch.everyone && practitioners.length > 1"
+                            class="text-sm text-muted-foreground"
+                        >
+                            Everyone
+                        </p>
+                        <p
                             v-if="stretch.note"
                             class="text-sm text-muted-foreground"
                         >
@@ -211,17 +247,13 @@ watch(firstDay, (day) => {
                             <p class="mt-2 text-sm text-destructive">
                                 Still booked then. Move or cancel:
                             </p>
-                            <Link
-                                v-for="appointment in stretch.inTheWay"
-                                :key="appointment.id"
-                                :href="show(appointment.id)"
-                                class="flex min-h-11 items-center text-sm underline underline-offset-4"
-                                >{{ appointment.moment }}:
-                                {{ appointment.name }}</Link
-                            >
+                            <AppointmentLinks
+                                :appointments="stretch.inTheWay"
+                            />
                         </template>
                     </div>
                     <Form
+                        v-if="!stretch.everyone || isBoss"
                         v-bind="destroy.form(stretch.id)"
                         v-slot="{ processing }"
                     >
@@ -243,6 +275,8 @@ watch(firstDay, (day) => {
                         starts_at: `${data.first_day}T${data.from}`,
                         ends_at: `${data.last_day}T${data.until}`,
                         note: data.note,
+                        everyone: data.everyone,
+                        practitioner,
                     })
                 "
                 reset-on-success
@@ -295,10 +329,18 @@ watch(firstDay, (day) => {
                     </div>
                 </div>
                 <div class="grid gap-2">
-                    <Label for="note">Note, only for you</Label>
+                    <Label for="note">Note, only for staff</Label>
                     <Input id="note" name="note" maxlength="100" />
                     <InputError :message="errors.note" />
                 </div>
+                <Label
+                    v-if="isBoss && practitioners.length > 1"
+                    for="everyone"
+                    class="flex min-h-11 items-center gap-3"
+                >
+                    <Checkbox id="everyone" name="everyone" value="1" />
+                    For everyone, like a public holiday
+                </Label>
                 <Button size="lg" :disabled="processing">Add time off</Button>
             </Form>
         </section>

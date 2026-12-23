@@ -17,10 +17,18 @@ return new class extends Migration
             $table->boolean('is_published')->default(true);
             $table->timestampsTz();
         });
+
+        // Who does what. A visitor can only book a service with someone who does it.
+        Schema::create('practitioner_service', function (Blueprint $table) {
+            $table->foreignId('practitioner_id')->constrained('users');
+            $table->foreignUuid('service_id')->constrained();
+            $table->primary(['service_id', 'practitioner_id']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('practitioner_service');
         Schema::dropIfExists('services');
     }
 };

@@ -107,6 +107,8 @@ When a step does more than save one model (two models, a transaction, an email, 
   | Practitioner | yes | | |
   | Owner of the app (`owner`) | | yes | |
 
+  Everyone who treats sees each other's calendar and appointments. Hours and time off are your own; the main practitioner also changes those of the others (the gate `schedule`).
+
 - **Someone who leaves is switched off,** never removed, because their work points to them. The login isn't found any more, so what they had open stops at the next request, and a new password doesn't help.
 - **Two factors.** A password plus a code from an authenticator app, or a passkey (Face ID on the tablet), which is two factors by itself. A login without the code set up gets no further than Settings, also when it has a passkey, because its password would still work alone.
 - **Defaults are those of the live site,** so forgetting a setting is safe: booking closed, sessions encrypted and in Redis, no server-side rendering process, no public address for stored files.
@@ -119,9 +121,9 @@ When a step does more than save one model (two models, a transaction, an email, 
 
 ## Data model
 
-Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services`, `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (weekday 1 is Monday; saved as a whole week), `time_off`, `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
+Built tables: `users` (staff, with their role), `passkeys`, `password_reset_tokens`, `services`, `practitioner_service` (who does what), `specialties` (its `slug` never changes, because ads point to it), `texts` (only what the practice changed, by key), `opening_hours` (per practitioner; weekday 1 is Monday; saved as a whole week), `time_off` (without a practitioner it is for everyone), `appointments` (below), `messages` (from the contact form; the text is encrypted, and staff removes one when it is answered), and the framework's `failed_jobs` and `job_batches`. Sessions, cache and queue are in Redis.
 
-**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Later it gets the patient, empty until staff links one.
+**Appointments** are the first table that says something about a person. Length and price are copied from the service at booking. PostgreSQL itself refuses two of one practitioner that overlap, unless one is cancelled ([design/booking.md](design/booking.md#two-people-one-time)). The model hides who it is about: a page gets those fields one by one, or not at all. Later it gets the patient, empty until staff links one.
 
 Designed tables, with what is special about each. Common to all: a UUID, `timestamptz`, no soft deletes.
 
@@ -139,7 +141,7 @@ Designed tables, with what is special about each. Common to all: a UUID, `timest
 | `accounts` | M5 | Patient, email | Apart from `users`: a patient can never become staff by a mistake in a role |
 
 - **Regions** of the body are a fixed list in code (an enum), because each one is a shape in the drawing. **Complaints** are data, because the practitioner changes them.
-- **A second practitioner** would add who treats to opening hours, time off, appointments and the no-overlap rule. That is one migration with today's practitioner as the default, so it isn't prepared.
+- **A practitioner is a row of `users`** whose role treats patients and who isn't switched off: the scope `User::treating()`. Whoever leaves stops being offered, and keeps their appointments until staff give them to someone else.
 
 ## Patient data, designed
 
@@ -179,4 +181,4 @@ Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUE
 - **The demo:** `Dockerfile`, `compose.demo.yaml` and `tools/demo.*` ([recipes.md](recipes.md#put-the-demo-online)). The environment is called `demo`: only there the scheduler empties the database every night and fills it with the examples. The image has no development packages and is meant for the live site too; what that needs besides it is above.
 - **On your own machine:** Laravel Sail, from `compose.yaml` ([README.md](../README.md)).
 - **In a cloud session, and in CI:** `tools/cloud-setup.sh` installs PHP, starts PostgreSQL, Redis and Mailpit, and fills the database.
-- `database/seeders/DatabaseSeeder.php` makes a staff login and three services. It refuses to run in production.
+- `database/seeders/DatabaseSeeder.php` makes a login for each role and three services. It refuses to run in production.

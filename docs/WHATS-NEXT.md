@@ -30,6 +30,7 @@ None of these depends on the answers above. In this order; the last two are in t
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **More than one practitioner.** Each has their own hours, time off, calendar and services. A booker can choose one, or leave it at "Doesn't matter".
 - 2026-12-23: **Roles and staff.** The main practitioner adds people, says what they may open, and switches off who leaves. Only he and the owner change the site; the owner sees nothing about patients.
 - 2026-12-23: **A demo to show around.** One command puts it on a small server, with made-up people and a password in front; every night it starts afresh.
 - 2026-12-23: **Messages.** A contact form, kept on the practice side; the email says only that there is one. Closed as long as booking is.
@@ -39,4 +40,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Appointments by phone.** Staff make one at any time, and the next visit of someone with everything filled in.
 - 2026-12-23: **The calendar.** A day and a week for the practice, a list of who comes today, and an appointment's page to move it, cancel it or say whether someone came.
 - 2026-12-23: **Emails.** The booker and the practice get one about a booking, a move and a cancellation, with a file for the calendar. Today shows whom to call when one doesn't arrive.
-- 2026-12-23: **Papiamento**, in the spelling of Aruba, on the site and in booking. A draft until the owner has read it.

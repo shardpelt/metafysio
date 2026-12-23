@@ -2,6 +2,8 @@
 
 namespace App\Models\Scheduling;
 
+use App\Models\User;
+use App\Support\Stretches;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -13,22 +15,23 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * One stretch of the week in which the practice can be booked. Two on a day have a break between them.
+ * One stretch of the week in which a practitioner can be booked. Two on a day have a break between them.
  *
  * @property string $id
+ * @property int $practitioner_id
  * @property int $weekday 1 is Monday, 7 is Sunday
  * @property string $opens_at what the clock on Aruba says, "08:00"
  * @property string $closes_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['weekday', 'opens_at', 'closes_at'])]
+#[Fillable(['practitioner_id', 'weekday', 'opens_at', 'closes_at'])]
 class OpeningHour extends Model
 {
     use HasUuids;
 
     /**
-     * The week as visitors read it, in their language, days with the same hours together:
+     * The week as visitors read it: when anyone is there, in their language, days with the same hours together:
      * "Monday – Friday: 8:00 AM–12:00 PM, 1:00 PM–5:00 PM".
      */
     public static function week(): string
@@ -37,11 +40,13 @@ class OpeningHour extends Model
         $day = fn (int $weekday) => CarbonImmutable::create(2024, 1, $weekday)->isoFormat('dddd');
         $time = fn (string $time) => CarbonImmutable::parse($time)->isoFormat('LT');
         // Hard spaces and a joiner after the dash: on a phone "8:00 AM–12:00 PM" stays on one line.
-        $range = fn (OpeningHour $hour) => str_replace([' ', '–'], ["\u{A0}", "–\u{2060}"], "{$time($hour->opens_at)}–{$time($hour->closes_at)}");
+        $range = fn (array $hours) => str_replace([' ', '–'], ["\u{A0}", "–\u{2060}"], "{$time($hours[0])}–{$time($hours[1])}");
         $stretches = [];
+        $week = self::query()->whereIn('practitioner_id', User::query()->treating()->select('id'))->listed()->get()->groupBy('weekday');
 
-        foreach (self::query()->listed()->get()->groupBy('weekday') as $weekday => $hours) {
-            $text = $hours->map($range)->join(', ');
+        foreach ($week as $weekday => $hours) {
+            $open = Stretches::merge($hours->map(fn (OpeningHour $hour) => [$hour->opens_at, $hour->closes_at]));
+            $text = implode(', ', array_map($range, $open));
             $before = array_key_last($stretches);
 
             if ($before !== null && $stretches[$before]['until'] === $weekday - 1 && $stretches[$before]['text'] === $text) {

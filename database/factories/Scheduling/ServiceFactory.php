@@ -3,6 +3,7 @@
 namespace Database\Factories\Scheduling;
 
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,6 +25,12 @@ class ServiceFactory extends Factory
             'price' => 95,
             'is_published' => true,
         ];
+    }
+
+    /** Everyone who works here does it. */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (Service $service) => $service->practitioners()->attach(User::query()->treating()->pluck('id')));
     }
 
     public function unpublished(): static

@@ -11,6 +11,8 @@ return new class extends Migration
     {
         Schema::create('time_off', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            // Empty is everyone.
+            $table->foreignId('practitioner_id')->nullable()->constrained('users');
             $table->timestampTz('starts_at');
             $table->timestampTz('ends_at');
             $table->string('note')->nullable();

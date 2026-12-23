@@ -11,13 +11,14 @@ return new class extends Migration
     {
         Schema::create('opening_hours', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignId('practitioner_id')->constrained('users');
             $table->unsignedSmallInteger('weekday');
             $table->time('opens_at');
             $table->time('closes_at');
             $table->timestampsTz();
 
             // Saving the week twice at the same moment can't leave everything in it double.
-            $table->unique(['weekday', 'opens_at']);
+            $table->unique(['practitioner_id', 'weekday', 'opens_at']);
         });
 
         DB::statement('ALTER TABLE opening_hours ADD CONSTRAINT opening_hours_are_possible CHECK (weekday BETWEEN 1 AND 7 AND closes_at > opens_at)');

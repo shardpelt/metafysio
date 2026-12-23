@@ -10,6 +10,7 @@ use App\Mail\PracticeNotice;
 use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\AppointmentLink;
 use App\Support\PracticeClock;
 use Illuminate\Support\Collection;
@@ -27,12 +28,13 @@ beforeEach(function () {
 
     Text::create(['key' => 'contact.email', 'value' => ['en' => 'practice@example.com']]);
     Text::create(['key' => 'contact.address', 'value' => ['en' => "Example Street 1, upstairs\nOranjestad"]]);
+    $this->practitioner = User::factory()->create(['email' => 'practitioner@example.com']);
     $this->service = Service::factory()->create(['name' => ['en' => 'Shockwave therapy'], 'minutes' => 45, 'price' => '120.00']);
 });
 
 function bookByMail(string $locale = 'en', ?string $email = 'booker@example.com'): Appointment
 {
-    return app(BookAppointment::class)->handle(test()->service, PracticeClock::utc('2027-01-11 09:00'), [
+    return app(BookAppointment::class)->handle(test()->service, practitioner(), PracticeClock::utc('2027-01-11 09:00'), [
         'name' => 'Example Person', 'phone' => '+297 560 1234', 'email' => $email, 'locale' => $locale,
     ]);
 }
@@ -94,7 +96,8 @@ test('the practice gets them too, and learns when but not who', function () {
     $notices = sentTo('practice@example.com');
 
     expect($notices->map->getSubject()->all())->toBe(['New appointment', 'Appointment moved', 'Appointment cancelled'])
-        ->and($notices[0]->getTextBody())->toContain('Monday 11 January, 9:00 AM', route('practice.today'));
+        ->and($notices[0]->getTextBody())->toContain('Monday 11 January, 9:00 AM', "with {$this->practitioner->name}", route('practice.today'))
+        ->and(array_map(fn ($address) => $address->getAddress(), $notices[0]->getTo()))->toBe(['practice@example.com', 'practitioner@example.com']);
 });
 
 test('no email names the person, the service or how to reach them', function () {
@@ -129,14 +132,15 @@ test('the email is in the language of the booking, and its button opens the page
     'Papiamento' => ['pap', 'Bo cita ta confirma', 'Dialuna 11 januari, 09:00', 'AWG 120.00'],
 ]);
 
-test('without an email address nobody gets one but the practice, and without its address not even that', function () {
+test('without an email address nobody gets one but the practice, and without its address only the practitioner', function () {
     $appointment = bookByMail(email: null);
     expect(sentTo('practice@example.com'))->toHaveCount(1);
 
     Text::query()->where('key', 'contact.email')->delete();
     app(CancelAppointment::class)->handle($appointment);
 
-    expect(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(1);
+    expect(sentTo('practitioner@example.com'))->toHaveCount(1)
+        ->and(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(2);
 });
 
 test('nothing is sent when nothing changed', function () {

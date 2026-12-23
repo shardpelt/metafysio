@@ -3,6 +3,7 @@
 namespace App\Models\Scheduling;
 
 use App\Enums\Scheduling\AppointmentStatus;
+use App\Models\User;
 use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
 use Database\Factories\Scheduling\AppointmentFactory;
@@ -17,13 +18,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One service, at one time, for one person. PostgreSQL refuses two that overlap.
+ * One service, at one time, for one person, with one practitioner. PostgreSQL refuses two that overlap.
  *
  * Who comes is what was typed in the form, not a patient (docs/adr/0004). What says something about a person is
  * hidden: a page gets it field by field, or not at all.
  *
  * @property string $id
  * @property string $service_id
+ * @property int $practitioner_id
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at copied from the service's length when it was booked
  * @property AppointmentStatus $status
@@ -41,8 +43,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Service $service
+ * @property-read User $practitioner
  */
-#[Fillable(['service_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'locale', 'campaign'])]
+#[Fillable(['service_id', 'practitioner_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'locale', 'campaign'])]
 #[Hidden(['name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone'])]
 class Appointment extends Model
 {
@@ -73,6 +76,14 @@ class Appointment extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function practitioner(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     /** Its own length, which the service may have changed since. */

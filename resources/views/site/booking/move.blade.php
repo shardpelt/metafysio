@@ -13,7 +13,7 @@
         <h1 class="text-4xl leading-none font-black tracking-tight text-balance uppercase">{{ $title }}</h1>
 
         @if ($start)
-            <x-site.appointment :service="$appointment->service" :$start :minutes="$appointment->minutes()" :price="$appointment->price" class="mt-6">
+            <x-site.appointment :service="$appointment->service" :practitioner="$appointment->practitioner" :$start :minutes="$appointment->minutes()" :price="$appointment->price" class="mt-6">
                 <a href="{{ $address }}" class="mt-3 flex min-h-11 w-fit items-center font-medium text-teal-strong underline underline-offset-4">{{ __('Choose another time') }}</a>
             </x-site.appointment>
         @endif

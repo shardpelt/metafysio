@@ -46,7 +46,7 @@ cp .env.example .env && ./vendor/bin/sail up -d
 
 Now open http://localhost for the site and http://localhost/practice for the practice. While you change pages, keep `./vendor/bin/sail npm run dev` running instead of building.
 
-**Log in** as `practice@example.com` with `password`. The six digits come from:
+**Log in** as `practice@example.com` with `password`: the main practitioner. `colleague@example.com` is a second practitioner and `owner@example.com` maintains the app, with the same password. The six digits come from:
 
 ```bash
 ./vendor/bin/sail artisan tinker --execute="echo app(PragmaRX\Google2FA\Google2FA::class)->getCurrentOtp(Database\Factories\UserFactory::TWO_FACTOR_SECRET);"
