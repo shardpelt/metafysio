@@ -35,9 +35,9 @@ class EpisodeController extends Controller
         return $this->saved($open->handle($patient, $request->details(), $request->appointment()), __('Episode opened.'));
     }
 
-    public function show(string $episode): Response
+    public function show(Episode $episode): Response
     {
-        $episode = Episode::query()->listed()->with('patient')->whereKey($episode)->firstOrFail();
+        $episode = Episode::query()->listed()->with('patient')->findOrFail($episode->id);
 
         return Inertia::render('practice/episodes/Show', [
             'patient' => $episode->patient->line(),
