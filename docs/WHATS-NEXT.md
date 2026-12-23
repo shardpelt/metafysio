@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 23 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. GitHub still opens the old work branch first, until point 5 below is done.
+- **Branches:** `main` has everything, landed at the owner's request on 23 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-audit` is not in it yet: the review of the audit, and the fixes that came out of it. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,7 +22,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Fix what the review of the audit found:** the five rows under "Open" in [code-audit.md](code-audit.md#open), the way step 3 there says. A5 and A13 first: they are about who gets in. Then another chat reviews those fixes (step 4).
+1. **Review the second round of fixes of the audit,** in a chat that didn't make them: the five rows under "To review" in [code-audit.md](code-audit.md#to-review), the way step 4 there says.
 2. **Review everything around booking,** in a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)). What it has to do is in [design/booking.md](design/booking.md). What it finds goes into the same list.
 
 After these two, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
@@ -31,7 +31,7 @@ After these two, everything in the roadmap waits for an answer or for the practi
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-23: **The fixes of the audit, reviewed** by a chat that didn't make them. Of 29, 26 are done and three went back to "Open", with two new findings: [code-audit.md](code-audit.md).
+- 2026-12-23: **The fixes of the audit, reviewed** by a chat that didn't make them. Of 29, 26 are done. Three weren't right yet and two were new; those five are fixed since, and wait for a review of their own: [code-audit.md](code-audit.md).
 - 2026-12-23: **An audit of all the code,** in slices. 29 findings, all fixed, most with a test: [code-audit.md](code-audit.md). About 300 rules were broken on purpose to see whether a test notices.
 - 2026-12-23: **Every way in, tried.** Every address by every role, by nobody, without the second factor and on a locked tablet; and what an attacker would try on the login, the lock, the links and the forms. Settings, logins and erasing a dossier now ask for the password again after five minutes.
 - 2026-12-23: **Your visits.** Whoever booked before asks for a link by email and sees all their visits: move, cancel, book again. No password.

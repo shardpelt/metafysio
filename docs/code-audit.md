@@ -23,17 +23,19 @@ Groups: **must** is wrong, unsafe or loses something. **Should** will go wrong o
 
 ## Open
 
-| Id | Group | What happens | Where |
-|---|---|---|---|
-| A5 | should | Round 1. "Forgot your password?" itself gives one answer now (b879d6e), but two ways to find out who has a login are left. **The next page:** `/reset-password` with any token says "This password reset token is invalid" for an address with a login, and "We can't find a user with that email address" for another. It has no limit on tries either. **The time it takes:** the email is sent while the visitor waits. With a mail server that needs 60 milliseconds for each reply, an address with a login took 260 milliseconds and another one 203, every time | Fortify's `FailedPasswordResetResponse` and the route `password.update`; the notification `ResetPassword`, which isn't queued |
-| A13 | should | Round 1. One half of an IPv6 address counts as one line now (03d972b), but many providers give a line far more than one: 256 of those halves (a /56) or 65,536 (a /48). Someone at home with a /56 can still send 7,680 forms an hour, and try 1,280 passwords a minute for one login | `App\Support\InternetLine` |
-| A25 | nice | Round 1. The logo is lighter (7b74128), but the home page isn't 94 KB: the font is 48 KB and not 40, as it was before. Together it is 99 to 101 KB, depending on how it is compressed, and the icon in the browser's tab adds 8 KB. Our own rule says at most 100. The test only weighs the pictures | `docs/design/site.md`, `HomeTest`, `favicon.ico` |
-| A30 | should | Of three fixes, a part can be taken out and all 450 tests still pass: that removing a passkey shows in the log (A7), that the live site refuses a name in front of its own, such as `x.metafysio.com` (A3), and where one IPv6 line ends and the next begins (A13). All three are right today | `AuditTest`, `TakeoverTest`, `MessageTest` |
-| A31 | nice | An id that can't be one, in the address of a login or a passkey, gives an error page and an email to the owner: `/practice/staff/x/edit`, or a number of twenty digits. Everywhere else in the practice that is "not found". Only someone who is logged in can do it | the routes `practice.staff.edit`, `practice.staff.update` and `passkey.destroy` |
+Nothing.
 
 ## To review
 
-Nothing.
+The second round for A5, A13 and A25. If one of those still isn't right, the owner decides.
+
+| Id | Group | What happened | Fix, and the test that holds it | Commit |
+|---|---|---|---|---|
+| A5 | should | "Forgot your password?" gave one answer since b879d6e, but there were other ways to find out who has a login. **In words:** `/reset-password` with any token had another message for an address without one. **In time:** comparing a password takes about 250 milliseconds, and Laravel only hides the first 200, so a wrong login and `/reset-password` took 260 for an address with a login and 203 for another. "Forgot your password?" sent the email while the visitor waited, with the same result | One message (`FortifyServiceProvider`); every such answer takes half a second (`timebox_duration` in `config/auth.php`), measured on all three; the email goes through the queue, encrypted (`App\Mail\PasswordLink`). `PasswordResetTest` | d6089aa |
+| A13 | should | Since 03d972b one half of an IPv6 address counted as a line, but providers give a line 256 of those (a /56) or 65,536 (a /48). Someone at home with a /56 could still send 7,680 forms an hour, and try 1,280 passwords a minute for one login | The first 48 bits count (`App\Support\InternetLine`). The price: where a provider gives less than a /48, some lines share the 30 forms an hour, as over IPv4; `MessageTest`, `TakeoverTest` | 11e77b3 |
+| A25 | nice | The home page wasn't 94 KB since 7b74128: the font is 48 KB and not 40. Together 99 to 101 KB, and 8 more for the icon in the browser's tab, where our own rule says at most 100 | The same logo saved smaller, and the icon without its size of 48 pixels: 97 to 99 KB with everything. The test weighs the icon too; `HomeTest` | 6160bd1 |
+| A30 | should | Of three fixes, a part could be taken out and all tests still passed: that removing a passkey shows in the log (A7), that the live site refuses a name in front of its own (A3), and where one IPv6 line ends and the next begins (A13) | A line in the test of each; `AuditTest`, `TakeoverTest`, `MessageTest` | d073d23, 11e77b3 |
+| A31 | nice | An id that can't be one, in the address of a login or a passkey, gave an error page and an email to the owner: `/practice/staff/x/edit`, or a number of twenty digits. Only for someone who was logged in | "Not found", like everywhere else (`AppServiceProvider`); `ErrorNoticeTest` | b6f5dad |
 
 ## Done
 
