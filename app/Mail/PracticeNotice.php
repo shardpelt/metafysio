@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Enums\Scheduling\AppointmentChange;
 use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
+use App\Models\User;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -14,21 +15,30 @@ use Illuminate\Mail\Mailables\Envelope;
 class PracticeNotice extends AboutAppointment
 {
     /**
-     * The practice's own address, and the practitioner.
+     * @param  User|null  $before  who had it, when a colleague took it over
+     */
+    public function __construct(Appointment $appointment, AppointmentChange $change, public readonly ?User $before = null)
+    {
+        parent::__construct($appointment, $change);
+    }
+
+    /**
+     * The practice's own address, the practitioner, and who had it before.
      *
      * @return list<string>
      */
-    public static function receivers(Appointment $appointment): array
+    public static function receivers(Appointment $appointment, ?User $before = null): array
     {
         return array_values(array_unique(array_filter([
             (string) Text::current()['contact.email'],
             $appointment->practitioner->is_active ? $appointment->practitioner->email : null,
+            $before?->is_active ? $before->email : null,
         ])));
     }
 
     public function envelope(): Envelope
     {
-        return new Envelope(to: self::receivers($this->appointment), subject: $this->title());
+        return new Envelope(to: self::receivers($this->appointment, $this->before), subject: $this->title());
     }
 
     public function content(): Content

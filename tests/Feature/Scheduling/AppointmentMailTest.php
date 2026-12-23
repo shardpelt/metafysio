@@ -6,6 +6,7 @@ use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentChange;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Mail\AppointmentMail;
+use App\Mail\AppointmentReminder;
 use App\Mail\PracticeNotice;
 use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
@@ -161,6 +162,36 @@ test('what still waits when the appointment is cancelled is not sent', function 
     Mail::send(new PracticeNotice($appointment, AppointmentChange::Moved));
 
     expect(Mail::mailer()->getSymfonyTransport()->messages())->toBeEmpty();
+});
+
+test('what still waits when the visit has started is not sent', function () {
+    $appointment = Appointment::factory()->for($this->service)->at('2027-01-04 08:30')->create(['email' => 'booker@example.com']);
+    $this->travelTo(PracticeClock::utc('2027-01-04 08:31'));
+
+    Mail::send(new AppointmentReminder($appointment));
+    Mail::send(new AppointmentMail($appointment, AppointmentChange::Moved));
+    Mail::send(new PracticeNotice($appointment, AppointmentChange::Booked));
+
+    expect(Mail::mailer()->getSymfonyTransport()->messages())->toBeEmpty();
+});
+
+test('whoever loses an appointment to a colleague hears it too, unless they left', function () {
+    $colleague = User::factory()->create(['email' => 'colleague@example.com']);
+    $appointment = bookByMail();
+    $to = fn (Email $email) => array_map(fn ($address) => $address->getAddress(), $email->getTo());
+
+    app(MoveAppointment::class)->handle($appointment, $appointment->starts_at, $colleague);
+    // Moved again, it is no news for the first one.
+    app(MoveAppointment::class)->handle($appointment, PracticeClock::utc('2027-01-12 14:00'));
+    $colleague->update(['is_active' => false]);
+    app(MoveAppointment::class)->handle($appointment->fresh(), PracticeClock::utc('2027-01-12 14:00'), $this->practitioner);
+
+    [, $taken, $moved, $back] = sentTo('practice@example.com')->all();
+    expect($to($taken))->toBe(['practice@example.com', 'colleague@example.com', 'practitioner@example.com'])
+        ->and($taken->getTextBody())->toContain("with {$colleague->name}", "It was with {$this->practitioner->name}")
+        ->and($to($moved))->toBe(['practice@example.com', 'colleague@example.com'])
+        ->and($moved->getTextBody())->not->toContain('It was with')
+        ->and($to($back))->toBe(['practice@example.com', 'practitioner@example.com']);
 });
 
 test('the queue tries for an hour and a half, and holds nothing about a person', function () {

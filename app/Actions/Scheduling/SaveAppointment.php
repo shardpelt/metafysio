@@ -7,6 +7,7 @@ use App\Exceptions\TimeTaken;
 use App\Mail\AppointmentMail;
 use App\Mail\PracticeNotice;
 use App\Models\Scheduling\Appointment;
+use App\Models\User;
 use App\Support\Languages;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -50,8 +51,10 @@ class SaveAppointment
             Mail::queue(new AppointmentMail($appointment, $change)->locale($appointment->locale));
         }
 
-        if (PracticeNotice::receivers($appointment)) {
-            Mail::queue(new PracticeNotice($appointment, $change)->locale(Languages::main()));
+        $before = $appointment->wasChanged('practitioner_id') ? User::query()->whereKey($appointment->getPrevious()['practitioner_id'])->first() : null;
+
+        if (PracticeNotice::receivers($appointment, $before)) {
+            Mail::queue(new PracticeNotice($appointment, $change, $before)->locale(Languages::main()));
         }
     }
 }

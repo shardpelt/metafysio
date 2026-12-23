@@ -20,6 +20,11 @@ abstract class AboutAppointment extends QueuedMail
             return null;
         }
 
+        // The queue stood still, and by now it is no news.
+        if ($this->appointment->starts_at->isPast()) {
+            return null;
+        }
+
         return parent::send($mailer);
     }
 }
