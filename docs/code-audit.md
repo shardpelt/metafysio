@@ -16,27 +16,56 @@ Groups: **must** is wrong, unsafe or loses something. **Should** will go wrong o
 | | Slice | Holds | Last read |
 |---|---|---|---|
 | 1 | The front door | logging in, roles, middleware, settings, configuration, the demo, GitHub's checks | 23 December 2026 |
-| 2 | Site and booking | what visitors see and send, their links, the emails, free times | 23 December 2026 |
+| 2 | Site and booking | what visitors see and send, their links, the emails, free times | 23 December 2026, booking twice |
 | 3 | The practice | what staff read and change, patients, the dossier, the tables | 23 December 2026 |
 | 4 | The pages for staff | `resources/js` | 23 December 2026 |
 | 5 | Tests, guards and documents | `tests`, `docs`, `tools` | 23 December 2026 |
 
+### How booking was reviewed
+
+What had to be true was written down first, from [design/booking.md](design/booking.md). Then the code was read, and the app was run with eight places for requests, a queue and a mailbox:
+
+- **On a phone,** 390 and 320 pixels wide, without a script: from the list of services to cancelling, in English, Dutch and Papiamento, with the questions, the guardian and the messages about a mistake. Nothing was too wide.
+- **With another person's link:** another id, page, language, date or method with the same signature. All refused.
+- **As a robot:** the hidden field, the limits, and what the answers tell. "Your visits" says the same for an address that is known and one that isn't, in the same time.
+- **At once:** two and eight people for one time, six who move to one time, and five taps of one person.
+- **300 emails** were searched for names, phone numbers, services and dates of birth: none. Nor were any in the log.
+- **Staff,** on a tablet: moving, an overlap, cancelling, missed and undo.
+
+Not looked at: a real iPhone or Android phone, a screen reader, a real mail service and what a mail program makes of our emails, the calendar file in a real calendar, and the image of the demo.
+
 ## Open
 
-Nothing.
+Found on 23 December 2026, when everything around booking was reviewed by a chat that didn't build it. Nothing of this is fixed yet. How it was tried is under "How booking was reviewed".
+
+**A5 waits for the owner:** this was the third round.
+
+| Id | Group | What still happens | Advice | Fixed so far |
+|---|---|---|---|---|
+| A5 | should | Finding out who has a login is closed: 72 kinds of wrong requests to `/reset-password` and `/forgot-password`, each for an address with and without a login, gave the same answer. The limit on those two pages holds too, also with other headers, another spelling of the address and a new session. **But the site can still be filled in the same way, through `/login`.** Its limit counts per email address, so with another made-up address each time there is none, and each request keeps a place busy for the same half second. Measured on 8 places: 24 requests at once, from one line, and a page that takes 0.05 seconds took 1.1. Behind `/forgot-password` the same took 0.3. On the four places of the demo's server about eight a second fill it | One more limit on `/login`, per internet line whatever the address: 20 a minute. That is enough for a whole practice behind one line. A line or two in `FortifyServiceProvider`, no code of our own around it | d6089aa, 9363822 |
+
+| Id | Group | What happens | Advice |
+|---|---|---|---|
+| A32 | must | **Two people book the same time at the same moment, and one gets an error page.** Usually PostgreSQL refuses the second (`23P01`) and that person chooses again. But when both are stored at once, each waits for the other. PostgreSQL then ends one with another code, `40P01` (deadlock), and `SaveAppointment` only knows the first. It says "something went wrong" instead of "That time is no longer free", the form isn't shown again with what was typed, and the owner gets an email. Seen in the running app in 2 of 70 rounds with two people and in 1 of 25 with eight, where six got the error. Never two appointments at one time. Staff save the same way. Moving was tried 24 rounds with six people, without an error | Let the transaction try again (`attempts:` of `DB::transaction`): the second try meets the appointment that is there now, and gives `23P01`. The test needs two connections, or a query that fails with `40P01` once |
+| A33 | must | **Someone under 18 comes without a guardian who agreed.** Someone turns 18 on 15 February and books that day, so the form asks no guardian. Then they move it to 12 February through the link. They are 17 at the visit, there is no guardian, and nobody is told. Tried in the running app. The law asks for one ([privacy-and-law.md](privacy-and-law.md)) | Offer no day before the 18th birthday when there is no guardian, and say to call for an earlier one; checked again on the server. Asking for the guardian while moving is more work for a rare case |
+| A34 | should | **Someone's inbox gets 25 emails in an hour, where our rule means five.** Someone books five times with the address of someone else. The link to each appointment is on the screen at once, without the inbox: three moves each, and then cancelling. That is 5, 15 and 5 emails, counted in the running app, and the practice gets as many. The next hour the old appointments can move again, so it grows | Count moves by the booker per email address too, next to the three per appointment, with one limit for all emails that visitors cause. Cancelling stays possible |
+| A35 | should | **A correction of the questions before the visit gets lost, and we say that we have it.** Someone sends the answers, goes back in the browser, changes "No" to "Yes" at "Were you ever operated on for it?" and sends again. The page says "Thank you. We have your answers.", but the first ones are kept. The page did say that they can be sent once | Only thank for answers that were stored, or that are equal to them (a second tap). Otherwise say that we have the first ones, and to tell us the rest at the visit |
+| A36 | should | **Staff change an appointment that isn't where they saw it.** Staff open "Move" for Monday at nine. The booker moves it to two o'clock. Staff only choose a colleague and save: it goes back to nine. The same with Cancel: they cancel what they saw on Monday, and the visit that is now a week later is gone, for good | Send along the time that the page showed, and refuse when it is another one now: "The booker moved this to …" |
+| A37 | nice | **When the booker cancelled in the meantime, staff read that they have to try again.** The page of the appointment is still open, staff tap Cancel, Attended or Move: "Something went wrong. What you typed is still here, so try again in a moment." That never helps | A line for 409 in `failureToast.ts`: this changed in the meantime, load the page again. Together with A36 |
+| A38 | nice | **"Next visit" proposes a day that is over.** From the page of a visit of two months ago it fills in a week after that visit. Whoever only looks at the hour makes an appointment in the past: "Appointment made", no email, and the patient has no visit | The first such day that is still to come |
+| A39 | nice | **Whoever loses an appointment to a colleague hears nothing.** Staff move a visit from one practitioner to another. The email goes to the practice and to the new one, not to the first, who still counts on it | Tell the practitioner who had it too (`PracticeNotice`) |
+| A40 | nice | **An old link still opens after the visit.** A visit on the 25th is moved to the 11th. The link of the first email works until the 25th, so on the 12th the page still says "Your appointment is booked". The design says that a link stops when the visit starts. It says nothing about who came | Check the start of the appointment itself as well, not only the date in the link |
+| A41 | nice | **The link stops working when Facebook adds something to it.** Someone books for a partner and sends them the link through Messenger. Facebook puts `fbclid=…` behind links, and then the signature is wrong: "This link no longer works". Tried with `fbclid` and `utm_source` behind it; that Messenger does it wasn't tried | Leave out `fbclid` and `utm_…` when checking the signature (`AppointmentLink::SIGNED`) |
+| A42 | nice | **A reminder can come after the visit.** The queue stands still for a day, and then sends what waits. The booker gets "Reminder of your appointment" for yesterday, with a link that no longer works | Don't send an email about a visit that has started (`AboutAppointment::send()`) |
+| A43 | should | **Ten rules of booking can be broken without a test noticing.** 102 were broken on purpose, one at a time. All ten work today, but the next change can break them and nobody would know. That the hidden field against robots is in the booking form and in the contact form (the tests only send it). That two taps at the same moment wait for each other: booking, moving, and the questions before a visit. That a second tap on "Yes, move it" doesn't count for the three an hour. That bookings and messages each have their own 30 an hour. That "Several messages" and "Several links" are said on the page. That a service that is off the site has no "Book this again" | A line in the test of each |
 
 ## To review
 
-The second round for A31, and the third for A5. After the second the owner decided how far it goes: what is left of the time is accepted ("Looked at" below).
-
-| Id | Group | What happened | Fix, and the test that holds it | Commit |
-|---|---|---|---|---|
-| A5 | should | Since d6089aa the words and the time of one request tell nothing. But who asked for a link for an address, and then sent a list as token (`token[]=x`) to `/reset-password`, got an error page when it has a login, and the usual message when not. And that page and "Forgot your password?" had no limit: each request keeps one of the four places of the demo's server busy for half a second, so eight a second filled the whole site | A token that is no text is refused before anyone looks for a login, and both pages take five requests a minute from one internet line (`GuardForgottenPassword`); `PasswordResetTest`, `TakeoverTest` | 9363822 |
-| A31 | nice | Since b6f5dad a login and a passkey with an id that can't be one are "not found", but `/practice/episodes/x` still gave an error page and an email to the owner. Of all addresses with an id, tried with 15 ids that can't exist, it was the only one left | "Not found" there too: Laravel looks the episode up and checks the id (`EpisodeController::show()`); `ErrorNoticeTest` | 7ddabde |
+Nothing.
 
 ## Done
 
-Reviewed on 23 December 2026, by a chat that made none of these fixes. The test of each row was run on the code from before its commit, and failed there. For A8, A22, A23 and A30, which only added tests, rules were broken on purpose instead: of A23 a sample of 22, of A30 each of the three in two or three ways, and a test noticed every one. A13 and A25 needed a second round, by a third chat. What only shows in a browser was tried in one.
+Reviewed on 23 December 2026, by a chat that made none of these fixes. The test of each row was run on the code from before its commit, and failed there. For A8, A22, A23 and A30, which only added tests, rules were broken on purpose instead: of A23 a sample of 22, of A30 each of the three in two or three ways, and a test noticed every one. A13, A25 and A31 needed a second round, by another chat again. For A31, every address with an id was tried with 20 ids that can't exist, and every form with the same in each field: 4,024 requests, none an error. What only shows in a browser was tried in one.
 
 | Id | Group | What happened | Fix, and the test that holds it | Commit |
 |---|---|---|---|---|
@@ -69,6 +98,7 @@ Reviewed on 23 December 2026, by a chat that made none of these fixes. The test 
 | A28 | nice | The calendar had a copy of its own of what `lib/clock.ts` does | It uses that one (`Calendar.vue`) | 7694365 |
 | A29 | nice | Two more lines in the documents that were no longer true: erasing a dossier comes later, and the limits count an address | Corrected (`design/patients.md`, `design/booking.md`) | with this row |
 | A30 | should | Of three fixes, a part could be taken out and all tests still passed: that removing a passkey shows in the log (A7), that the live site refuses a name in front of its own (A3), and where one IPv6 line ends and the next begins (A13) | A line in the test of each; `AuditTest`, `TakeoverTest`, `MessageTest` | d073d23, 11e77b3 |
+| A31 | nice | Since b6f5dad a login and a passkey with an id that can't be one are "not found", but `/practice/episodes/x` still gave an error page and an email to the owner. Of all addresses with an id, tried with 15 ids that can't exist, it was the only one left | "Not found" there too: Laravel looks the episode up and checks the id (`EpisodeController::show()`); `ErrorNoticeTest` | 7ddabde |
 
 ## Looked at, and not a bug
 
@@ -86,3 +116,5 @@ So the next audit doesn't start over on these.
 - The limit for a passkey (A26) counts per passkey and line, so another made-up passkey each time gets around it. There is nothing to guess: a passkey is a key and no password.
 - The test of the home page (A25) weighs the pictures and the icon, not the font, the styles and the text. With everything it is 98 KB now, so a few KB more of those would pass the 100 without a test noticing.
 - With a few requests at once the time still tells who has a login (A5): accepted by the owner on 23 December 2026. On two processors, four at once took 0.63 to 0.66 seconds for an address with a login and 0.54 to 0.55 for another, on `/login` and `/reset-password`. A longer wait only asks for more requests at once. It tells no more than that there is a login; the password, the limits and the second factor still stand in between. Closing it means comparing a password for every address: more code of our own in the most delicate place.
+- Whether an email address was used can be found out with five appointments (`VisitorRequest`): after four of your own with that address, a fifth is refused when its owner also booked within the hour. It costs four real appointments and as many emails to that person, and any limit per address tells this much.
+- Who was just too late finds what they typed again at every next time they choose, for as long as the session lasts (two hours). On a shared phone the next person can see it, as with any form that a browser remembers.
