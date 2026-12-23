@@ -116,4 +116,18 @@ return [
 
     'password_timeout' => 300,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Timebox Duration
+    |--------------------------------------------------------------------------
+    |
+    | How many microseconds a wrong login, and a request about a forgotten
+    | password, take at least. Comparing a password takes about 250,000, and
+    | that is only done for an address that has a login: with less than that
+    | here, whoever measures the time knows which addresses have one.
+    |
+    */
+
+    'timebox_duration' => 500_000,
+
 ];

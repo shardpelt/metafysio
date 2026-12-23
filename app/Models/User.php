@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\Audited;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Enums\StaffRole;
+use App\Mail\PasswordLink;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\ExtraHours;
 use App\Models\Scheduling\Service;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -47,6 +49,16 @@ class User extends Authenticatable implements PasskeyUser
 
     /** None: a cookie that keeps someone logged in skips the second factor and the lock. */
     protected $rememberTokenName = '';
+
+    /**
+     * In the queue, so that the page which asks for it takes as long for an address without a login.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        Mail::queue(new PasswordLink($this, $token));
+    }
 
     /**
      * Get the attributes that should be cast.

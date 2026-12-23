@@ -1,9 +1,11 @@
 <?php
 
+use App\Mail\PasswordLink;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
 
 test('reset password link screen can be rendered', function () {
     $response = $this->get(route('password.request'));
@@ -12,24 +14,25 @@ test('reset password link screen can be rendered', function () {
 });
 
 test('reset password link can be requested', function () {
-    Notification::fake();
+    Mail::fake();
 
     $user = User::factory()->create();
 
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class);
+    // Not while they wait: that takes longer than for an address without a login. Encrypted, because the token is a key.
+    Mail::assertQueued(fn (PasswordLink $mail) => $mail->staff->is($user) && $mail instanceof ShouldBeEncrypted);
 });
 
 test('reset password screen can be rendered', function () {
-    Notification::fake();
+    Mail::fake();
 
     $user = User::factory()->create();
 
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-        $response = $this->get(route('password.reset', $notification->token));
+    Mail::assertQueued(function (PasswordLink $mail) {
+        $response = $this->get(route('password.reset', $mail->token));
 
         $response->assertOk();
 
@@ -38,15 +41,15 @@ test('reset password screen can be rendered', function () {
 });
 
 test('password can be reset with valid token', function () {
-    Notification::fake();
+    Mail::fake();
 
     $user = User::factory()->create();
 
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+    Mail::assertQueued(function (PasswordLink $mail) use ($user) {
         $response = $this->post(route('password.update'), [
-            'token' => $notification->token,
+            'token' => $mail->token,
             'email' => $user->email,
             'password' => 'another password',
             'password_confirmation' => 'another password',
@@ -73,4 +76,33 @@ test('password cannot be reset with invalid token', function () {
     ]);
 
     $response->assertSessionHasErrors('email');
+});
+
+test('the email goes to that login, with a link that opens the page', function () {
+    $user = User::factory()->create(['email' => 'staff@example.com']);
+    $mail = new PasswordLink($user, 'the-token');
+
+    $mail->assertTo('staff@example.com');
+    $mail->assertSeeInHtml(route('password.reset', ['token' => 'the-token', 'email' => 'staff@example.com']));
+});
+
+test('the page to choose a new password doesn’t tell who has a login', function () {
+    $user = User::factory()->create();
+    Password::createToken($user);
+    $answer = function (string $email) {
+        $this->post(route('password.update'), ['token' => 'x', 'email' => $email, 'password' => 'another password', 'password_confirmation' => 'another password'])
+            ->assertSessionHasErrors('email');
+
+        return session('errors');
+    };
+
+    expect($answer($user->email))->toEqual($answer('nobody@example.com'));
+});
+
+test('no answer about a login is faster than comparing a password, so the time doesn’t tell who has one', function () {
+    $hash = password_hash('password', PASSWORD_BCRYPT, ['cost' => 12]);
+    $started = hrtime(true);
+    password_verify('wrong', $hash);
+
+    expect(config('auth.timebox_duration'))->toBeGreaterThan((hrtime(true) - $started) / 1000);
 });

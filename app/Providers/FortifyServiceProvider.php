@@ -6,15 +6,18 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Support\InternetLine;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedAnswer;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse as FailedReset;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse as SuccessfulAnswer;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Responses\FailedPasswordResetResponse;
 use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -40,6 +43,9 @@ class FortifyServiceProvider extends ServiceProvider
         foreach ([SuccessfulAnswer::class, FailedAnswer::class] as $answer) {
             $this->app->bind($answer, fn () => new SuccessfulPasswordResetLinkRequestResponse('If this address has a login, there is an email on its way with a link to choose a new password.'));
         }
+
+        // Nor does the page that the link opens: an address without a login has a wrong link too.
+        $this->app->bind(FailedReset::class, fn () => new FailedPasswordResetResponse(PasswordBroker::INVALID_TOKEN));
     }
 
     /**

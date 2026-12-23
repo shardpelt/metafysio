@@ -1,13 +1,12 @@
 <?php
 
 use App\Enums\StaffRole;
+use App\Mail\PasswordLink;
 use App\Mail\StaffWelcome;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the practice starts at today, or at the texts for who may not see patients', function () {
@@ -67,9 +66,9 @@ test('whoever is switched off is out at once, and cannot come back', function ()
     $this->withSession([$this->app['auth']->guard('web')->getName() => $colleague->id])->get(route('practice.today'))->assertRedirect(route('login'));
     $this->post(route('login.store'), ['email' => $colleague->email, 'password' => 'password'])->assertSessionHasErrors('email');
 
-    Notification::fake();
+    Mail::fake();
     $this->post(route('password.email'), ['email' => $colleague->email]);
-    Notification::assertNotSentTo($colleague, ResetPassword::class);
+    Mail::assertNotOutgoing(PasswordLink::class);
 });
 
 test('nobody changes their own role or switches themselves off', function () {

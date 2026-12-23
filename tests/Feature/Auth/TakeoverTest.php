@@ -9,7 +9,7 @@ use App\Models\Patients\Patient;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -89,7 +89,7 @@ test('the live site answers only to its own name, so the link in an email never 
 });
 
 test('the page for a forgotten password doesn’t tell who has a login', function () {
-    Notification::fake();
+    Mail::fake();
     $user = User::factory()->create();
     $answer = fn (string $email) => $this->post(route('password.email'), ['email' => $email])->assertSessionHasNoErrors()->getSession()->get('status');
 
