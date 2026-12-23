@@ -4,6 +4,7 @@ use App\Http\Controllers\Practice\AppointmentController;
 use App\Http\Controllers\Practice\AppointmentStatusController;
 use App\Http\Controllers\Practice\CalendarController;
 use App\Http\Controllers\Practice\CampaignController;
+use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
 use App\Http\Controllers\Practice\ServiceController;
 use App\Http\Controllers\Practice\SpecialtyController;
@@ -17,6 +18,8 @@ Route::get('/', TodayController::class)->name('today');
 Route::get('calendar', CalendarController::class)->name('calendar');
 Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
 Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
+
+Route::resource('messages', MessageController::class)->only(['index', 'destroy']);
 
 Route::resource('campaigns', CampaignController::class)->only(['index']);
 

@@ -33,7 +33,7 @@ Good to know: few phones are set to Papiamento, so visitors don't land there by 
 
 ## Add an email
 
-1. `php artisan make:mail <Name> --markdown=mail.<name>`. Let the class extend `App\Mail\QueuedMail`, or, when it isn't about an appointment, do what that one does: give it models, not texts, and name the receiver in `envelope()`. Then only ids are stored in the queue.
+1. `php artisan make:mail <Name> --markdown=mail.<name>`. Let the class extend `App\Mail\AboutAppointment`, or `App\Mail\QueuedMail` when it is about something else. Give it models, not texts, and name the receiver in `envelope()`: then only ids are stored in the queue.
 2. Send it from an action: `Mail::queue(new <Name>($model)->locale($locale))`. The view starts with `<x-mail>`, our frame.
 3. What it may say is in [design/booking.md](design/booking.md#emails) and [privacy-and-law.md](privacy-and-law.md#what-patient-data-needs). A test checks what it doesn't say.
 4. In development nothing is really sent. Every email is at http://localhost:8025, once a worker runs: `php artisan queue:work`.

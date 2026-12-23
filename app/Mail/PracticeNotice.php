@@ -10,7 +10,7 @@ use Illuminate\Mail\Mailables\Envelope;
 /**
  * Tells the practice when, not who: that is behind the login. In English, like the practice side.
  */
-class PracticeNotice extends QueuedMail
+class PracticeNotice extends AboutAppointment
 {
     public function envelope(): Envelope
     {

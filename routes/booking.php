@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Booking\AppointmentController;
 use App\Http\Controllers\Booking\CalendarFileController;
+use App\Http\Controllers\Booking\MessageController;
 use App\Http\Controllers\Booking\ServiceController;
 use App\Http\Middleware\BookingIsOpen;
 use App\Support\AppointmentLink;
@@ -14,6 +15,9 @@ Route::middleware(BookingIsOpen::class)->group(function () {
 
     // One at a time per visitor, so that a second tap finds the appointment that the first one made.
     Route::post('book/{service}', [AppointmentController::class, 'store'])->name('appointments.store')->block();
+
+    Route::get('contact', [MessageController::class, 'create'])->name('messages.create');
+    Route::post('contact', [MessageController::class, 'store'])->name('messages.store')->block();
 });
 
 // Whoever has an appointment keeps its page, also when booking closes. The link is all they need, so opening one

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Practice;
 use App\Actions\Scheduling\ReadCalendar;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Contact\Message;
 use App\Models\Scheduling\Appointment;
 use App\Support\PracticeClock;
 use Inertia\Inertia;
@@ -17,6 +18,7 @@ class TodayController extends Controller
         return Inertia::render('practice/Today', [
             'date' => PracticeClock::now()->isoFormat('dddd D MMMM'),
             'appointments' => $calendar->handle(PracticeClock::now()->startOfDay(), 1)[0]['appointments'],
+            'messages' => Message::query()->count(),
             'toCall' => Appointment::query()
                 ->whereNotNull('mail_failed_at')
                 ->where('starts_at', '>', now())

@@ -77,10 +77,7 @@
             <x-site.field name="phone" :label="__('Phone number')" type="tel" autocomplete="tel" maxlength="30" required />
             <x-site.field name="email" :label="__('Email')" type="email" autocomplete="email" maxlength="200" required />
 
-            {{-- For robots only. --}}
-            <div aria-hidden="true" class="absolute -left-[9999px]">
-                <label>Website <input name="website" tabindex="-1" autocomplete="off"></label>
-            </div>
+            <x-site.trap />
 
             <button class="min-h-14 w-full rounded-xl bg-linear-to-r from-teal to-mint px-6 text-lg font-semibold">{{ __('Book this time') }}</button>
         </form>

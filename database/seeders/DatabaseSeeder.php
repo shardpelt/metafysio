@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Contact\Message;
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
 use App\Models\Scheduling\Appointment;
@@ -75,6 +76,8 @@ class DatabaseSeeder extends Seeder
         foreach ([[0, '09:00'], [1, '10:30'], [3, '14:00'], [4, '08:00'], [7, '08:30'], [8, '13:00'], [9, '15:30']] as $i => [$day, $time]) {
             Appointment::factory()->for($services[$i % 2])->at("{$monday->addDays($day)->toDateString()} {$time}")->create();
         }
+
+        Message::factory()->create(['text' => 'Do you also treat runners? And is there parking near the practice?']);
 
         // The six of the mockup (docs/design/mockup-2026-12.html).
         foreach ([

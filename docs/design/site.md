@@ -62,6 +62,7 @@ For whoever finishes it (P16):
 | Home | `/{locale}` | Built |
 | Specialty | `/{locale}/specialties/{slug}` | Built |
 | Booking | `/{locale}/book/…` | Built: [booking.md](booking.md) |
+| Contact form | `/{locale}/contact` | Built, closed as long as booking is |
 | Privacy, grievance procedure, rules for cancelling | `/{locale}/privacy` and so on | Wait for texts (L5, P6) |
 | Something isn't there, or went wrong | any | Built |
 
@@ -78,6 +79,8 @@ For whoever finishes it (P16):
 5. Where the practice is.
 
 The practice writes the first two (name, summary, text) under **Specialties**, picks the visit whose price is shown, and copies the page's address for the ad from there. The address is made once from the first name in the main language and stays when the name changes, because ads keep pointing to it. For the same reason a specialty can be hidden but not removed. The example data has the mockup's six.
+
+**The contact form** asks a name, a phone number or email address, and a question of at most 2000 characters. People write about their health in such a form, so the page asks to keep that for later, the text is stored encrypted, and the email to the practice says only that there is a message. It is linked under Contact on every page. Staff read it under **Messages**, whoever waits longest first, answer by phone or email, and then remove it. Today says how many wait. Nothing removes a message by itself.
 
 **When something isn't there or went wrong,** `resources/views/errors/minimal.blade.php` fills the page: what is the matter in one sentence, Book, the way home, and how to reach the practice. Ads and old links outlive the pages they point to, so this page has to keep someone who came to book. It is in the language of the address, or else of the browser, and it also works when the database is what broke: then without Book and contact. It never shows the message of the error itself. Staff get the same page, with the way back to the practice.
 

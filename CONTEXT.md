@@ -47,6 +47,10 @@ _Avoid_: service, treatment
 One ad or post, known by a short code in its link, so the practice sees how many appointments it brought.
 _Avoid_: tracking, source, UTM
 
+**Message**:
+What a visitor writes in the contact form. It is there until staff has answered it, and belongs to no patient.
+_Avoid_: inquiry, ticket, lead
+
 ## Booking
 
 **Service**:

@@ -19,14 +19,17 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-This doesn't depend on the answers above:
+None of these depends on the answers above. In this order; the last two are in the gate of M2 in [ROADMAP.md](ROADMAP.md#m2-booking). Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. `messages` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+1. A review of everything around booking by a chat that didn't build it.
+2. `lock`: a tablet left alone locks itself.
+3. `audit-log`: who looked at or changed what.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Messages.** A contact form, kept on the practice side; the email says only that there is one. Closed as long as booking is.
 - 2026-12-23: **Campaigns.** The link in an ad can carry a code, and the practice sees how many appointments each code brought. No cookie, nobody followed.
 - 2026-12-23: **Reminders.** An email the day before the visit, while there is still time to move or cancel it.
 - 2026-12-23: **Time off** shows which appointments are in the way, to move or cancel them.
@@ -36,4 +39,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Papiamento**, in the spelling of Aruba, on the site and in booking. A draft until the owner has read it.
 - 2026-12-22: **Moving and cancelling.** Whoever booked does it through the link of the appointment, until 24 hours before the visit.
 - 2026-12-22: **Error pages.** An old link or a mistake of ours shows a page in the visitor's language, with Book and the phone number. Staff keep what they typed when saving fails.
-- 2026-12-22: **Booking.** A visitor chooses a service, a day and a time and fills in one form, without an account and without a script. Two people never get the same time. Focus and errors are now easy to see on every page.

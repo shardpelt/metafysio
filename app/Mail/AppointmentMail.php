@@ -13,7 +13,7 @@ use Illuminate\Mail\Mailables\Envelope;
  * Tells the booker, who may be someone else than who comes. So it names neither the person nor the service: those
  * are on the page that the button opens.
  */
-class AppointmentMail extends QueuedMail
+class AppointmentMail extends AboutAppointment
 {
     public function send($mailer)
     {

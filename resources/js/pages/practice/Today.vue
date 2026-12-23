@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { today } from '@/routes/practice';
 import { create, show } from '@/routes/practice/appointments';
+import { index as messagesPage } from '@/routes/practice/messages';
 import type { CalendarAppointment } from '@/types';
 
 defineOptions({
@@ -15,6 +16,8 @@ defineOptions({
 defineProps<{
     date: string;
     appointments: CalendarAppointment[];
+    /** How many wait for an answer. */
+    messages: number;
     toCall: {
         id: string;
         moment: string;
@@ -60,6 +63,18 @@ defineProps<{
                 </ul>
             </AlertDescription>
         </Alert>
+
+        <Link
+            v-if="messages"
+            :href="messagesPage()"
+            class="mb-8 flex min-h-14 max-w-2xl items-center rounded-xl border bg-card px-4 font-medium hover:bg-accent"
+        >
+            {{
+                messages === 1
+                    ? '1 message waits for an answer'
+                    : `${messages} messages wait for an answer`
+            }}
+        </Link>
 
         <div class="flex items-start justify-between gap-4">
             <Heading

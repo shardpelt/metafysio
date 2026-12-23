@@ -3,14 +3,9 @@
 namespace App\Http\Requests\Booking;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 
-class BookingRequest extends FormRequest
+class BookingRequest extends VisitorRequest
 {
-    public const string PHONE = 'regex:/^[\d +().-]{7,30}$/';
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -66,23 +61,6 @@ class BookingRequest extends FormRequest
     }
 
     /**
-     * Nobody can fill the calendar, or someone's inbox. Not Laravel's middleware: its headers tell how often an
-     * email address was used, and so whether someone else booked.
-     */
-    public function isOverLimit(): bool
-    {
-        return array_any($this->limits(), fn (int $most, string $key) => RateLimiter::tooManyAttempts($key, $most));
-    }
-
-    /** Only for an appointment that was made; a mistake in the form costs nothing. */
-    public function countForLimit(): void
-    {
-        foreach (array_keys($this->limits()) as $key) {
-            RateLimiter::hit($key, decaySeconds: 3600);
-        }
-    }
-
-    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
@@ -90,16 +68,9 @@ class BookingRequest extends FormRequest
         $this->merge(['date_of_birth' => $this->birthday()]);
     }
 
-    /**
-     * @return array<string, int> appointments an hour, per email address and per internet address
-     */
-    private function limits(): array
+    protected function sender(): string
     {
-        return [
-            'booking:'.hash('sha256', Str::lower($this->validated('email'))) => 5,
-            // Not lower, because many phones on a mobile network share one.
-            'booking:'.hash('sha256', (string) $this->ip()) => 30,
-        ];
+        return $this->validated('email');
     }
 
     /**

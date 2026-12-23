@@ -6,6 +6,7 @@ import {
     FileText,
     HeartPulse,
     Megaphone,
+    MessageSquare,
     Sun,
     Tag,
 } from '@lucide/vue';
@@ -24,6 +25,7 @@ import {
 import { calendar, today } from '@/routes/practice';
 import { index as campaigns } from '@/routes/practice/campaigns';
 import { edit as hours } from '@/routes/practice/hours';
+import { index as messages } from '@/routes/practice/messages';
 import { index as services } from '@/routes/practice/services';
 import { index as specialties } from '@/routes/practice/specialties';
 import { index as texts } from '@/routes/practice/texts';
@@ -32,6 +34,7 @@ import type { NavItem } from '@/types';
 const navItems: NavItem[] = [
     { title: 'Today', href: today(), icon: Sun },
     { title: 'Calendar', href: calendar(), icon: CalendarDays },
+    { title: 'Messages', href: messages(), icon: MessageSquare },
     { title: 'Opening hours', href: hours(), icon: Clock },
     { title: 'Services', href: services(), icon: Tag },
     { title: 'Specialties', href: specialties(), icon: HeartPulse },
