@@ -10,12 +10,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', LockWhenLeftAlone::class])->group(function () {
     Route::redirect('settings', '/settings/profile');
 
-    Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
-
-    Route::get('settings/security', [SecurityController::class, 'edit'])
-        ->middleware(RequirePassword::class)
-        ->name('security.edit');
+    // The profile too: who can change the email address can have a new password sent to it.
+    Route::middleware(RequirePassword::class)->group(function () {
+        Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('settings/security', [SecurityController::class, 'edit'])->name('security.edit');
+    });
 
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')

@@ -6,6 +6,7 @@ import { index } from '@/routes/practice/audit';
 import { show as appointmentPage } from '@/routes/practice/appointments';
 import { show as episodePage } from '@/routes/practice/episodes';
 import { show as patientPage } from '@/routes/practice/patients';
+import { edit as staffPage } from '@/routes/practice/staff';
 import type { AuditLine } from '@/types';
 
 defineOptions({
@@ -29,6 +30,7 @@ const subjects = {
     intakes: 'a filled-in questionnaire',
     messages: 'a message',
     patients: 'a patient',
+    users: 'a login',
 } as const;
 
 /** The others have no page of their own. */
@@ -36,6 +38,7 @@ const pages = {
     appointments: appointmentPage,
     episodes: episodePage,
     patients: patientPage,
+    users: (id: string) => staffPage(Number(id)),
 };
 
 const about = appointment

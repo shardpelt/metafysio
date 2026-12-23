@@ -10,8 +10,11 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse as FailedAnswer;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse as SuccessfulAnswer;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -31,6 +34,11 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+
+        // The same answer whatever happened, because this page is open to everyone: it doesn't tell who has a login.
+        foreach ([SuccessfulAnswer::class, FailedAnswer::class] as $answer) {
+            $this->app->bind($answer, fn () => new SuccessfulPasswordResetLinkRequestResponse('If this address has a login, there is an email on its way with a link to choose a new password.'));
+        }
     }
 
     /**
@@ -69,19 +77,30 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+            $login = $request->session()->get('login.id');
+
+            // Per hour too: who has the password and tries five a minute, day and night, would be in within a month or two.
+            return [Limit::perMinute(5)->by("minute|{$login}"), Limit::perHour(20)->by("hour|{$login}")];
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower($this->text($request, Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
             return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
+                ($this->text($request, 'credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
             );
         });
+    }
+
+    /** Before anything is checked, a field can also be a list. */
+    private function text(Request $request, string $field): string
+    {
+        $value = $request->input($field);
+
+        return is_string($value) ? $value : '';
     }
 }

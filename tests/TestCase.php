@@ -16,9 +16,10 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
     }
 
-    /** Someone of the practice, past both factors. */
+    /** Someone of the practice, past both factors, who just gave the password. */
     protected function actingAsStaff(StaffRole $role = StaffRole::Lead): static
     {
-        return $this->actingAs(User::factory()->withTwoFactor()->create(['role' => $role]));
+        return $this->actingAs(User::factory()->withTwoFactor()->create(['role' => $role]))
+            ->withSession(['auth.password_confirmed_at' => now()->unix()]);
     }
 }

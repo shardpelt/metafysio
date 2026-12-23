@@ -7,6 +7,7 @@ test('profile page is displayed', function () {
 
     $response = $this
         ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => now()->unix()])
         ->get(route('profile.edit'));
 
     $response->assertOk();
@@ -17,6 +18,7 @@ test('profile information can be updated', function () {
 
     $response = $this
         ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => now()->unix()])
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
@@ -37,6 +39,7 @@ test('email is stored in lowercase so the user can still log in', function () {
 
     $this
         ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => now()->unix()])
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'Test@Example.com',
@@ -62,6 +65,7 @@ test('email must be unique regardless of case', function () {
 
     $response = $this
         ->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => now()->unix()])
         ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'name' => 'Test User',

@@ -1,0 +1,119 @@
+<?php
+
+/*
+ * Ways to get in, or to stay in, that someone with bad intentions would try. Each was tried on the app first.
+ */
+
+use App\Enums\StaffRole;
+use App\Models\Patients\Patient;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
+
+/** The next request of the same browser: what the guard found is forgotten, the session stays. */
+function laterOn(array $session = []): void
+{
+    Auth::forgetGuards();
+    test()->withSession($session);
+}
+
+test('nobody stays logged in through a cookie, which would skip the second factor and the lock', function () {
+    $user = User::factory()->create();
+    $cookie = $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password', 'remember' => 'on'])
+        ->getCookie(Auth::guard('web')->getRecallerName());
+
+    $this->flushSession();
+    laterOn();
+
+    $this->withCookie($cookie->getName(), $cookie->getValue())->get(route('profile.edit'))->assertRedirect(route('login'));
+});
+
+test('a new password ends what was open elsewhere, and not here', function () {
+    $user = User::factory()->withTwoFactor()->create();
+    $this->withSession([Auth::guard('web')->getName() => $user->id])->get(route('practice.today'))->assertOk();
+    $elsewhere = session()->all();
+
+    $this->put(route('user-password.update'), ['current_password' => 'password', 'password' => 'another password', 'password_confirmation' => 'another password'])
+        ->assertSessionHasNoErrors();
+    laterOn();
+    $this->get(route('practice.today'))->assertOk();
+
+    $this->flushSession();
+    laterOn($elsewhere);
+    $this->get(route('practice.today'))->assertRedirect(route('login'));
+});
+
+test('what decides who gets in, or can’t be undone, asks for the password again, also on a tablet that is open', function (string $method, string $route) {
+    $colleague = User::factory()->create(['role' => StaffRole::Practitioner]);
+    $parameters = match (true) {
+        str_contains($route, 'staff.edit'), str_contains($route, 'staff.update') => $colleague,
+        str_contains($route, 'erasure') => Patient::factory()->create(),
+        default => [],
+    };
+
+    $this->actingAsStaff()
+        ->withSession(['auth.password_confirmed_at' => now()->subMinutes(6)->unix(), 'seen_at' => now()->unix()])
+        ->call($method, route($route, $parameters), ['name' => 'Evil', 'email' => 'evil@example.com', 'role' => 'lead'])
+        ->assertRedirect(route('password.confirm'));
+
+    expect(User::query()->where('email', 'evil@example.com')->exists())->toBeFalse();
+})->with([
+    ['GET', 'profile.edit'], ['PATCH', 'profile.update'], ['GET', 'security.edit'],
+    ['POST', 'two-factor.enable'], ['DELETE', 'two-factor.disable'], ['GET', 'two-factor.recovery-codes'], ['GET', 'two-factor.secret-key'],
+    ['GET', 'passkey.registration-options'], ['POST', 'passkey.store'],
+    ['GET', 'practice.staff.create'], ['POST', 'practice.staff.store'], ['GET', 'practice.staff.edit'], ['PUT', 'practice.staff.update'],
+    ['GET', 'practice.patients.erasure.create'], ['POST', 'practice.patients.erasure.store'],
+]);
+
+test('nobody gives themselves another role on their own page', function () {
+    $user = User::factory()->create(['role' => StaffRole::Practitioner]);
+
+    $this->actingAs($user)->withSession(['auth.password_confirmed_at' => now()->unix()])
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'role' => 'lead', 'is_active' => 'on', 'password' => 'another password'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->role)->toBe(StaffRole::Practitioner)
+        ->and(Auth::validate(['email' => $user->email, 'password' => 'password']))->toBeTrue();
+});
+
+test('the live site answers only to its own name, so the link in an email never goes to someone else’s', function () {
+    app()->detectEnvironment(fn () => 'production');
+    $ours = route('password.request');
+
+    $this->get($ours)->assertOk();
+    $this->get('http://evil.example/forgot-password')->assertBadRequest();
+})->after(fn () => Request::setTrustedHosts([]));
+
+test('the page for a forgotten password doesn’t tell who has a login', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+    $answer = fn (string $email) => $this->post(route('password.email'), ['email' => $email])->assertSessionHasNoErrors()->getSession()->get('status');
+
+    $known = $answer($user->email);
+
+    expect($known)->not->toBeEmpty()
+        ->and($answer('nobody@example.com'))->toBe($known)
+        // A second one within a minute isn't sent.
+        ->and($answer($user->email))->toBe($known);
+});
+
+test('who has a password can’t keep on guessing the code', function () {
+    $user = User::factory()->withTwoFactor()->create();
+    $guess = fn () => $this->withSession(['login.id' => $user->id])->post(route('two-factor.login.store'), ['code' => '000000'])->getStatusCode();
+
+    $guesses = 0;
+    foreach (range(1, 30) as $minute) {
+        while ($guess() !== 429) {
+            $guesses++;
+        }
+        $this->travel(61)->seconds();
+    }
+
+    expect($guesses)->toBe(20);
+});
+
+test('a list where one text belongs is refused, and is no error', function () {
+    $this->post(route('login.store'), ['email' => ['x'], 'password' => 'y'])->assertSessionHasErrors('email');
+    $this->postJson(route('passkey.login'), ['credential' => ['id' => ['x']]])->assertUnprocessable();
+});

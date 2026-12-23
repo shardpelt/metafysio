@@ -98,7 +98,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 ## Security, as built
 
 - **Staff only.** Nobody can sign up. The main practitioner makes the logins on the page Staff; the very first one is made by hand ([recipes.md](recipes.md#make-a-staff-login)).
-- **Roles** (`App\Enums\StaffRole`) open gates, and every route of the practice names one. The gates are in `AppServiceProvider`; the menu asks for the same ones as `auth.can`. A login always has a role. Nobody changes their own role or switches themselves off, so there is always someone left who can.
+- **Roles** (`App\Enums\StaffRole`) open gates, and every route of the practice names one. The gates are in `AppServiceProvider`; the menu asks for the same ones as `auth.can`. `tests/Feature/AccessTest.php` holds who may use which address, and knocks on every one of them as every role and as nobody; a new address fails it until it is on the list. A login always has a role. Nobody changes their own role or switches themselves off, so there is always someone left who can.
 
   | Role | Today, calendar, appointments, patients, messages, hours | Services, specialties, texts, campaigns | Staff, audit log |
   |---|---|---|---|
@@ -108,10 +108,14 @@ When a step does more than save one model (two models, a transaction, an email, 
 
   Everyone who treats sees each other's calendar and appointments. Hours and time off are your own; the main practitioner also changes those of the others (the gate `schedule`).
 
+- **The password again** (`RequirePassword`), at most five minutes old, before anything that decides who gets in or that can't be undone: your own profile, password, second factor and passkeys, the logins of others, and erasing a dossier. A tablet that is unlocked and put down gives none of these away.
+- **Nothing keeps someone logged in for longer.** There is no "remember me" cookie, because it would skip the second factor and the lock. A new password ends what is open on every other device.
+- **Forgot your password** gives the same answer to every address, so it doesn't tell who has a login. A code of the second factor can be guessed at most twenty times an hour.
+- **One name.** The live site answers only to the host of `APP_URL`. With another one, the link in the email to choose a password would lead to that host.
 - **A tablet left alone locks.** After ten minutes without a touch (`lock_minutes` in `config/practice.php`) the page is covered by `LockScreen.vue` until the password or passkey is given; what was typed is still there. `App\Http\Middleware\LockWhenLeftAlone` does the same on the server, on every route behind a login (test), and counts from the last request: while someone only types, the page says once a minute that they are there. Inertia encrypts what it keeps in the browser's history, and the key goes when the tablet locks and at the login page, so the back button shows nothing of before; `no-store` keeps the browser from saving pages itself. This needs HTTPS, or `localhost`.
 - **Errors** go to the owner by email (`App\Support\ErrorNotice`, to `ERRORS_TO`): which kind, where in the code and on which page, never the message or the address, because those can hold something about a person. One an hour for each place. The rest is in the log on the server.
 - **Audit log** (`audit_lines`): who, when and what, never the data itself. Lines are only added, and the main practitioner reads them on the page Log.
-  - *Who changed something:* the trait `App\Concerns\Audited` writes a line for every change of a model that says something about a person, with the names of the fields. A test finds a model without it. An `update()` or `delete()` on a query skips the trait, so it isn't allowed on such a model.
+  - *Who changed something:* the trait `App\Concerns\Audited` writes a line for every change of a login or of a model that says something about a person, with the names of the fields. A new or removed passkey counts too. A test finds a model without it. An `update()` or `delete()` on a query skips the trait, so it isn't allowed on such a model.
   - *Who looked:* the middleware `LogLook` writes down the address of every page with people's data on it, and a test finds a page without it. So an address holds ids and dates, never a name: a search for a person is not a `GET` with the name in it.
   - Lines are kept for five years, our own choice until a lawyer says otherwise (question L8). Nothing is that old before 2032, so removing them isn't built.
 - **Someone who leaves is switched off,** never removed, because their work points to them. The login isn't found any more, so what they had open stops at the next request, and a new password doesn't help.

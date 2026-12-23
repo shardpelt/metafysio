@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\Scheduling\AppointmentStatus;
-use App\Enums\StaffRole;
 use App\Models\Contact\Message;
 use App\Models\Dossier\Episode;
 use App\Models\Intake\Intake;
@@ -69,13 +68,6 @@ test('messages that may be theirs are counted, because they stay', function () {
 
     $this->get(route('practice.patients.erasure.create', $this->patient))->assertInertia(fn (Assert $page) => $page->where('messages', 2));
 });
-
-test('only the main practitioner erases', function (StaffRole $role) {
-    $this->actingAsStaff($role);
-
-    $this->get(route('practice.patients.erasure.create', $this->patient))->assertForbidden();
-    ($this->erase)()->assertForbidden();
-})->with([StaffRole::Practitioner, StaffRole::Owner]);
 
 test('what a restored backup brings back is erased again, also a visit that was not linked yet then', function () {
     $rows = fn (string $table) => DB::table($table)->get()->map(fn ($row) => (array) $row)->all();

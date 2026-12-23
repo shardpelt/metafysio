@@ -10,18 +10,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('a role opens its own pages and no others', function (StaffRole $role, array $open) {
-    $this->actingAsStaff($role);
-
-    foreach (['calendar', 'messages.index', 'hours.edit', 'texts.index', 'services.index', 'campaigns.index', 'staff.index'] as $page) {
-        $this->get(route("practice.{$page}"))->assertStatus(in_array($page, $open) ? 200 : 403);
-    }
-})->with([
-    'the main practitioner' => [StaffRole::Lead, ['calendar', 'messages.index', 'hours.edit', 'texts.index', 'services.index', 'campaigns.index', 'staff.index']],
-    'a practitioner' => [StaffRole::Practitioner, ['calendar', 'messages.index', 'hours.edit']],
-    'who maintains the app' => [StaffRole::Owner, ['texts.index', 'services.index', 'campaigns.index']],
-]);
-
 test('the practice starts at today, or at the texts for who may not see patients', function () {
     $this->actingAsStaff(StaffRole::Practitioner)->get(route('practice.today'))
         ->assertInertia(fn (Assert $page) => $page->component('practice/Today')->where('auth.can', ['patients' => true, 'site' => false, 'staff' => false]));
@@ -80,9 +68,9 @@ test('whoever is switched off is out at once, and cannot come back', function ()
 });
 
 test('nobody changes their own role or switches themselves off', function () {
-    $lead = User::factory()->withTwoFactor()->create();
+    $lead = $this->actingAsStaff()->app['auth']->user();
 
-    $this->actingAs($lead)->put(route('practice.staff.update', $lead), ['name' => 'New Name', 'email' => $lead->email, 'role' => 'practitioner'])
+    $this->put(route('practice.staff.update', $lead), ['name' => 'New Name', 'email' => $lead->email, 'role' => 'practitioner'])
         ->assertSessionHasNoErrors();
 
     expect($lead->refresh())->name->toBe('New Name')->role->toBe(StaffRole::Lead)->is_active->toBeTrue();

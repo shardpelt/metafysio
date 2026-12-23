@@ -56,6 +56,18 @@ Nobody can sign up. The main practitioner adds people on the page Staff, and the
 2. They open `/login`, choose "Forgot your password?", and pick a password through the email.
 3. After logging in they are taken to Settings to turn on the second factor. Until they do, the practice stays closed to them.
 
+## Someone lost their phone or tablet
+
+1. **At once:** the main practitioner switches the login off on the page Staff. What was open on it stops at the next tap. Nobody can switch off their own login, so was it the main practitioner's, then go on with step 2 at once: that stops it too.
+2. On the server, take away the password, the second factor and the passkeys:
+
+   ```bash
+   php artisan tinker --execute="\$user = App\Models\User::where('email', 'their@address')->sole(); \$user->passkeys()->delete(); \$user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null, 'password' => Str::password(40)])->save();"
+   ```
+
+3. Switch the login on again. They choose a new password with "Forgot your password?" and set up the second factor on the new phone, as in "Make a staff login".
+4. See in the log what was opened with that login since it was lost. If a patient's page is among it, it may be a data breach (`breach` in [ROADMAP.md](ROADMAP.md#m2-booking)).
+
 ## Log in during development
 
 `practice@example.com` with `password`. For the six digits:

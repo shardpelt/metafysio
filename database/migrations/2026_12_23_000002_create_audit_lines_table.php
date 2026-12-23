@@ -17,7 +17,8 @@ return new class extends Migration
             $table->text('address')->nullable();
             // No foreign key: the line stays when what it is about is removed.
             $table->string('subject_type')->nullable();
-            $table->uuid('subject_id')->nullable()->index();
+            // A UUID, or the number of a login.
+            $table->string('subject_id', 36)->nullable()->index();
             $table->jsonb('fields')->nullable();
             $table->timestampTz('created_at');
         });

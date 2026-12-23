@@ -5,7 +5,10 @@ use App\Enums\StaffRole;
 use App\Models\Contact\Message;
 use App\Models\Records\AuditLine;
 use App\Models\Scheduling\Appointment;
+use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Passkeys\Events\PasskeyRegistered;
+use Laravel\Passkeys\Passkey;
 
 test('opening a page about people leaves a line that says who opened what', function () {
     $appointment = Appointment::factory()->create();
@@ -37,7 +40,7 @@ test('a change leaves the names of the fields, not what is in them', function ()
     $appointment = Appointment::factory()->create(['name' => 'Made Up']);
     $appointment->update(['name' => 'Somebody Else', 'phone' => '+297 000 1111']);
 
-    [$made, $changed] = AuditLine::query()->orderBy('id')->get();
+    [$made, $changed] = AuditLine::query()->where('subject_type', 'appointments')->orderBy('id')->get();
 
     expect($made->action)->toBe(AuditAction::Made)
         ->and($changed->action)->toBe(AuditAction::Changed)
@@ -45,6 +48,21 @@ test('a change leaves the names of the fields, not what is in them', function ()
         ->and($changed->subject_id)->toBe($appointment->id)
         ->and($changed->fields)->toBe(['name', 'phone'])
         ->and(AuditLine::query()->get()->toJson())->not->toContain('Made Up', 'Somebody Else', '1111');
+});
+
+test('a change of a login is in the log too: a role, a password, a passkey', function () {
+    $this->actingAsStaff();
+    $colleague = User::factory()->create(['role' => StaffRole::Practitioner]);
+
+    $this->put(route('practice.staff.update', $colleague), ['name' => $colleague->name, 'email' => $colleague->email, 'role' => 'lead', 'is_active' => 'on']);
+    $this->put(route('user-password.update'), ['current_password' => 'password', 'password' => 'another password', 'password_confirmation' => 'another password']);
+    PasskeyRegistered::dispatch(auth()->user(), new Passkey);
+
+    expect(AuditLine::query()->where('action', AuditAction::Changed)->orderBy('id')->get()->map->only(['user_id', 'subject_type', 'subject_id', 'fields'])->all())->toBe([
+        ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) $colleague->id, 'fields' => ['role']],
+        ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) auth()->id(), 'fields' => ['password']],
+        ['user_id' => auth()->id(), 'subject_type' => 'users', 'subject_id' => (string) auth()->id(), 'fields' => ['passkeys']],
+    ]);
 });
 
 test('the line about a removed message stays', function () {
@@ -64,17 +82,14 @@ test('the main practitioner reads the log, of everything or of one appointment',
     $this->get(route('practice.appointments.show', $other));
 
     $this->get(route('practice.audit.index'))->assertInertia(fn (Assert $page) => $page
-        ->has('lines.data', 5)
+        // The logins of the practitioner and of who looks, two appointments, three pages.
+        ->has('lines.data', 7)
         ->where('lines.data.0.address', "/practice/appointments/{$other->id}")
         ->where('lines.data.0.who', auth()->user()->name)
-        ->where('lines.data.4.who', null));
+        ->where('lines.data.6.who', null));
 
     $this->get(route('practice.audit.index', ['appointment' => $one->id]))->assertInertia(fn (Assert $page) => $page
         ->has('lines.data', 3)
         ->where('lines.data.0.address', "/practice/appointments/create?from={$one->id}")
         ->where('lines.data.2.action', 'made'));
 });
-
-test('nobody else reads the log', function (StaffRole $role) {
-    $this->actingAsStaff($role)->get(route('practice.audit.index'))->assertForbidden();
-})->with([[StaffRole::Practitioner], [StaffRole::Owner]]);

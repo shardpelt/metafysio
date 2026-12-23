@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\Records\AuditAction;
 use App\Enums\StaffRole;
 use App\Models\User;
 use App\Support\PostgresConnection;
@@ -23,6 +24,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Events\PasskeyDeleted;
+use Laravel\Passkeys\Events\PasskeyRegistered;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -65,6 +68,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Changing when someone can be booked: your own hours, or as the boss also those of the others. Null is everyone.
         Gate::define('schedule', fn (User $user, ?User $practitioner) => $user->role === StaffRole::Lead || $user->is($practitioner));
+
+        // A passkey opens the practice by itself, so a new one is in the log too. The package keeps it in a table of its own.
+        Event::listen(fn (PasskeyRegistered|PasskeyDeleted $event) => Auth::user()?->audit(AuditAction::Changed, ['passkeys']));
     }
 
     /**

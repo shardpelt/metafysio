@@ -2,7 +2,6 @@
 
 use App\Concerns\Audited;
 use App\Http\Middleware\LogLook;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Routes;
@@ -11,7 +10,6 @@ use Symfony\Component\Finder\Finder;
 test('every model that hides something about a person logs its changes', function () {
     $without = collect(Finder::create()->files()->in(app_path('Models'))->name('*.php'))
         ->map(fn (SplFileInfo $file) => 'App\\Models\\'.str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname()))
-        ->reject(fn (string $class) => $class === User::class)
         ->filter(fn (string $class) => is_subclass_of($class, Model::class) && (new $class)->getHidden() !== [])
         ->reject(fn (string $class) => in_array(Audited::class, class_uses_recursive($class), true));
 

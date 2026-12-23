@@ -1,4 +1,4 @@
-/** Someone opened a page with people's data on it, or changed something about a person. */
+/** Someone opened a page with people's data on it, or changed something about a person or a login. */
 export type AuditLine = {
     id: number;
     moment: string;
@@ -13,6 +13,7 @@ export type AuditLine = {
         | 'intakes'
         | 'messages'
         | 'patients'
+        | 'users'
         | null;
     subject_id: string | null;
     /** The names of what was changed. */

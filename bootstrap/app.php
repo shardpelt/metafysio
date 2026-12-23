@@ -21,6 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // Around everything, so that the page during an update has them too.
         $middleware->prepend(SecurityHeaders::class);
 
+        // The live site has one name. A request with another one would get links to that name, also in the email to choose
+        // a password.
+        $middleware->trustHosts(subdomains: false);
+
+        // A new password ends what is open on other devices.
+        $middleware->authenticateSessions();
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

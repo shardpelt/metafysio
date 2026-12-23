@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * For every model that says something about a person: each change leaves a line in the audit log, whoever makes it.
+ * For every model that says something about a person, and for logins: each change leaves a line in the audit log,
+ * whoever makes it.
  * An update() or delete() on a query skips this, so don't use those on such a model.
  *
  * @phpstan-require-extends Model
@@ -25,7 +26,7 @@ trait Audited
     /**
      * @param  list<string>|null  $fields  their names only: what was in them is about a person
      */
-    private function audit(AuditAction $action, ?array $fields = null): void
+    public function audit(AuditAction $action, ?array $fields = null): void
     {
         AuditLine::create([
             'user_id' => Auth::id(),

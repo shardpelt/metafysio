@@ -22,6 +22,7 @@ Every fact is written down in one place. What stands in two places is wrong in o
 | The questionnaires before a visit | [design/questionnaires.md](design/questionnaires.md) | the same |
 | How code is written, and what holds each rule | [codestyle.md](codestyle.md) | a rule changes |
 | The steps of something that comes back | [recipes.md](recipes.md) | the steps change |
+| What an audit of all the code found, and which fixes still need a review | [code-audit.md](code-audit.md) | something is found, fixed or reviewed |
 | What to type, who decides, branches, which model | [working.md](working.md) | how we work changes |
 
 ## Rules

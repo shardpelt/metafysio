@@ -24,6 +24,7 @@ use App\Http\Controllers\Practice\TextController;
 use App\Http\Controllers\Practice\TimeOffController;
 use App\Http\Controllers\Practice\TodayController;
 use App\Http\Middleware\LogLook;
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 // Which role opens which gate: App\Providers\AppServiceProvider.
@@ -42,7 +43,7 @@ Route::middleware(['can:patients', LogLook::class])->group(function () {
     Route::post('patients/search', PatientSearchController::class)->name('patients.search');
 
     Route::get('patients/{patient}/export', PatientExportController::class)->name('patients.export');
-    Route::resource('patients.erasure', PatientErasureController::class)->only(['create', 'store'])->middleware('can:staff');
+    Route::resource('patients.erasure', PatientErasureController::class)->only(['create', 'store'])->middleware(['can:staff', RequirePassword::class]);
     Route::resource('patients.episodes', EpisodeController::class)->shallow()->except(['index']);
     Route::put('appointments/{appointment}/episode', [AppointmentEpisodeController::class, 'update'])->name('appointments.episode.update');
 
@@ -67,6 +68,7 @@ Route::middleware('can:site')->group(function () {
 });
 
 Route::middleware('can:staff')->group(function () {
-    Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
+    Route::resource('staff', StaffController::class)->except(['show', 'destroy'])
+        ->middlewareFor(['create', 'store', 'edit', 'update'], RequirePassword::class);
     Route::resource('audit', AuditController::class)->only(['index']);
 });

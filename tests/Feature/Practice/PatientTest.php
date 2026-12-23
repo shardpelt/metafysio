@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\StaffRole;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use Carbon\CarbonImmutable;
@@ -137,11 +136,4 @@ test('only a patient without appointments can be removed', function () {
     $this->delete(route('practice.patients.destroy', $treated))->assertConflict();
 
     expect(Patient::query()->pluck('id')->all())->toBe([$treated->id]);
-});
-
-test('who looks after the site and not after people opens nothing about patients', function () {
-    $this->actingAsStaff(StaffRole::Owner);
-
-    $this->get(route('practice.patients.index'))->assertForbidden();
-    $this->postJson(route('practice.patients.search'), ['words' => 'jo'])->assertForbidden();
 });
