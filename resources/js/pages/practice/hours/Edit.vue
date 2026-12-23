@@ -88,7 +88,7 @@ watch(firstDay, (day) => {
                     <fieldset
                         v-for="(name, i) in weekdays"
                         :key="name"
-                        class="grid gap-3 px-4 py-3 sm:grid-cols-[8rem_1fr]"
+                        class="grid gap-3 px-4 py-3 lg:grid-cols-[8rem_1fr]"
                     >
                         <legend class="sr-only">{{ name }}</legend>
                         <p
@@ -102,7 +102,7 @@ watch(firstDay, (day) => {
                                 v-for="(hour, j) in hoursOn(i + 1)"
                                 :key="hour.key"
                             >
-                                <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <input
                                         type="hidden"
                                         :name="`hours[${week.indexOf(hour)}][weekday]`"
