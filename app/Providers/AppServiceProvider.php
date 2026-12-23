@@ -8,8 +8,11 @@ use Carbon\Translator;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Encryption\Encrypter;
+use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -35,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->encryptRecords();
         $this->writeDatesAsOnAruba();
+        $this->followTheLanguage();
     }
 
     /**
@@ -54,6 +58,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Fortify follows the models, but the second factor of staff is no health data.
         Fortify::encryptUsing(proxy(Encrypter::class, fn () => app('encrypter')));
+    }
+
+    /**
+     * Numbers and links are in the language of the page or the email, not only its texts.
+     */
+    protected function followTheLanguage(): void
+    {
+        Event::listen(function (LocaleUpdated $event) {
+            Number::useLocale($event->locale);
+            URL::defaults(['locale' => $event->locale]);
+        });
     }
 
     /**

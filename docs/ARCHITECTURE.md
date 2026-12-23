@@ -27,7 +27,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 | Surface | For | Address | Made with | Controllers | State |
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties |
-| **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation ([design/booking.md](design/booking.md)). Closed on the live site |
+| **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)). Closed on the live site |
 | **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, opening hours and time off, services, specialties, texts |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 | **Account** | patients | `/{locale}/account/…` | undecided | `App\Http\Controllers\Account` | Designed, for M5 |
@@ -44,7 +44,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | Area | Holds | State |
 |---|---|---|
 | **Content** | the practice's own texts, specialties | Built |
-| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, free times, appointments made by visitors |
+| **Scheduling** | services, opening hours, time off, appointments, booking questions | Built: services, opening hours, time off, free times, appointments made by visitors, the emails about them |
 | **Patients** | patients and guardians | Designed, M3 |
 | **Intake** | questionnaires, their versions, intakes, flags | Designed, M3 |
 | **Dossier** | complaints, episodes, notes, revisions | Designed, M4 |
@@ -85,7 +85,7 @@ When a step does more than save one model (two models, a transaction, an email, 
 - **Texts of the code** (labels, buttons) are English in `__('…')` and translated in `lang/<code>.json`. A test finds a text without a translation, and a translation without a text.
 - **Texts of the practice** (a service's name) are `App\Support\TranslatedText`: one `jsonb` column with a text per language. Printed, it is the visitor's language. As an array it is all of them, which `TranslatedInput.vue` edits.
 - **Loose texts of the site** (the headline, the address) have our own version in `config/texts.php`, and the practice's in the table `texts`. `App\Http\Middleware\ShareTexts` gives them to every public page as `$texts['group.name']`, and the opening hours as `$openingHours` ([design/site.md](design/site.md#texts-the-practice-edits)).
-- `App\Http\Middleware\SetLocale` sets the language from the address, also for numbers and for links on the page.
+- `App\Http\Middleware\SetLocale` sets the language from the address. Numbers and links follow by themselves, in an email too.
 - The practice side is in English until the practitioner says otherwise (question P17 in [QUESTIONS.md](QUESTIONS.md)).
 
 ## Time, money, ids

@@ -5,7 +5,7 @@
 @use('App\Support\Languages')
 
 @php
-    Languages::switchTo(Languages::of(request()));
+    app()->setLocale(Languages::of(request()));
     [$texts, $openingHours] = rescue(fn () => [Text::current(), OpeningHour::week()], [null, null], report: false);
     View::share(compact('texts', 'openingHours'));
 

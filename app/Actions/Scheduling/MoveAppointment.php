@@ -2,6 +2,7 @@
 
 namespace App\Actions\Scheduling;
 
+use App\Enums\Scheduling\AppointmentChange;
 use App\Exceptions\TimeTaken;
 use App\Models\Scheduling\Appointment;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,6 @@ class MoveAppointment
         $this->save->handle($appointment->fill([
             'starts_at' => $startsAt->utc(),
             'ends_at' => $startsAt->utc()->addMinutes($appointment->minutes()),
-        ]));
+        ]), AppointmentChange::Moved);
     }
 }

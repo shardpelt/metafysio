@@ -15,6 +15,7 @@
             :price="$appointment->price"
             class="mt-6"
         />
+        <a href="{{ App\Support\AppointmentLink::to('calendar', $appointment, app()->getLocale()) }}" class="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">{{ __('Put it in your calendar') }}</a>
 
         <h2 class="mt-10 text-2xl font-black tracking-tight">{{ __('Can’t make it after all?') }}</h2>
         @if ($appointment->isChangeable())

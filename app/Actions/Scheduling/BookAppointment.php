@@ -2,6 +2,7 @@
 
 namespace App\Actions\Scheduling;
 
+use App\Enums\Scheduling\AppointmentChange;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Exceptions\TimeTaken;
 use App\Models\Scheduling\Appointment;
@@ -30,6 +31,6 @@ class BookAppointment
             'ends_at' => $startsAt->utc()->addMinutes($service->minutes),
             'status' => AppointmentStatus::Booked,
             'price' => $service->price,
-        ]));
+        ]), AppointmentChange::Booked);
     }
 }

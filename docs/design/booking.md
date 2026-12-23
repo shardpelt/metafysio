@@ -1,6 +1,6 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; the practice's calendar, the emails and the practice's own questions are **designed**. When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; so are the emails. The practice's calendar and its own questions are **designed**. When a part is built, this page says how it works now, and its card goes.
 
 It keeps health data, so it opens only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it. Until then `BOOKING_OPEN` is missing from the live site's `.env`: the pages for booking answer 404, and the Book button opens WhatsApp or calls. Someone who has an appointment keeps its page. In development it is on.
 
@@ -20,7 +20,7 @@ It keeps health data, so it opens only after the safety work that [ROADMAP.md](.
 5. **Confirmation,** on the screen and by email, with a file that puts it in the phone's calendar. The same page, through the link in the email, moves or cancels the appointment until the deadline.
 6. **Reminder** by email the day before.
 
-Steps 2 to 5 are built. Not yet in them: the campaign code, the practice's questions and the privacy link on the form, the email and the calendar file. Each comes with its own row of the roadmap.
+Steps 2 to 5 are built. Not yet in them: the campaign code, the practice's questions and the privacy link on the form. Each comes with its own row of the roadmap.
 
 All of it works without a script. A choice is a link, and what depends on a choice (the hours of a day, the guardian) opens with a `<details>`. The server checks everything again: when the date of birth says under 18, the form comes back with the guardian's part open. The pages of booking have no Book button of their own, because tapping it would throw away what was typed.
 
@@ -107,10 +107,16 @@ A booking that never led to a treatment is removed six months after its date (qu
 
 | Email | To | Says | Never says |
 |---|---|---|---|
-| Confirmation, move, cancellation, reminder | booker | Day, hour, address, length, price, the link | Answers. The subject doesn't name the service, because a phone shows subjects on its lock screen |
-| New, moved or cancelled appointment | practice | Day, hour, and a link to the calendar | Name, answers |
+| Confirmation, move, cancellation; later a reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, address, length, price, until when it can be changed, the link | The service, who comes, answers. A phone shows emails on its lock screen |
+| New, moved or cancelled appointment | practice (`App\Mail\PracticeNotice`) | Day, hour, and a link to the practice side | Name, answers |
 
-The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling). Emails go through the queue, in the booker's language, and a failed one shows on the practice's page for today.
+The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling).
+
+- **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff will send them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty there is no notice.
+- **The queue holds only the appointment's id.** An email looks up its receiver when it is sent. One that still waits when the appointment is cancelled isn't sent.
+- **A failed one** is tried five times in an hour and a half. Then Today shows whom to call, with the phone number, until a later email arrives or the visit starts. An address that the mail server takes and only later sends back isn't noticed yet: that needs the mail service.
+- **An error never quotes the mail server,** because its answer often holds the address.
+- **The calendar file** (`App\Support\CalendarFile`) is attached, and is behind a button on the page. It says only the practice, the time and the address, because people share their calendar. After a move the new file replaces the old appointment.
 
 ## Cases to get right
 
@@ -131,22 +137,3 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 ## Cards
 
 Ready to build, in this order. The other rows of [ROADMAP.md](../ROADMAP.md) under M2 need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.
-
-### booking-mails: emails about an appointment
-
-- **Tier** medium. **Risk** high: emails leave the building. **After** change-appointment.
-- **Asked:** confirmation to both, a calendar file, a link to move or cancel.
-- **Read first:** "Emails" above, [recipes.md](../recipes.md#add-an-email), `app/Actions/Scheduling/`, [privacy-and-law.md](../privacy-and-law.md#what-patient-data-needs).
-- **Design:**
-  - `App\Mail\AppointmentMail` to the booker and `App\Mail\PracticeNotice` to the practice, each for booked, moved and cancelled (`App\Enums\Scheduling\AppointmentChange`). The actions of the calendar send them, so staff get the same later. Who left no email address gets none.
-  - The practice's address is `contact.email` of Texts; without it there is no notice. It is also where an answer to the booker's email goes.
-  - The address is worked out when the email is sent, not when it is queued, so that the queue holds nothing about a person.
-  - Numbers and links follow the language of the email by themselves: on Laravel's `LocaleUpdated`.
-  - The booker's email says day, hour, length, price, address, until when it can be changed, and has a button to its page. Not the service, and not who comes. It has a calendar file with it, unless it is cancelled; the page has the same file at `/appointments/{appointment}/calendar`.
-  - The calendar file (`App\Support\CalendarFile`) says only the name of the practice, the time and the address, because people share their calendar. Its id is that of the appointment, so a moved one replaces the old one.
-  - What a mail server answers often quotes the address. So the error is replaced by one that doesn't, before it reaches the log or `failed_jobs`.
-  - Five tries in about an hour and a half. Then `appointments.mail_failed_at` is set, and Today shows the day, the hour, the name and the phone number of whoever has to be called, until the visit starts or a later email gets through.
-- **Don't:** remote images, counting who opens it, an email to someone else than these two.
-- **Tests:** what each of the six says and never says, also in Dutch; what the queue holds; a refused email; the calendar file, with a comma and two lines in the address; the button in the email opens the page.
-- **Done when:** a booking, a move and a cancellation in the browser give six emails in Mailpit, and the button in one of them works.
-- **Commit:** `booking: email the booker and the practice`

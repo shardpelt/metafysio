@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Booking\AppointmentController;
+use App\Http\Controllers\Booking\CalendarFileController;
 use App\Http\Controllers\Booking\ServiceController;
 use App\Http\Middleware\BookingIsOpen;
 use App\Support\AppointmentLink;
@@ -20,6 +21,7 @@ Route::middleware(BookingIsOpen::class)->group(function () {
 Route::middleware(AppointmentLink::SIGNED)->group(function () {
     Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('appointments.show');
     Route::get('appointments/{appointment}/edit', [AppointmentController::class, 'edit'])->name('appointments.edit');
+    Route::get('appointments/{appointment}/calendar', CalendarFileController::class)->name('appointments.calendar');
     Route::put('appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update')->block();
     Route::delete('appointments/{appointment}', [AppointmentController::class, 'destroy'])->name('appointments.destroy')->block();
 });

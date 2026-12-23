@@ -2,6 +2,7 @@
 
 namespace App\Actions\Scheduling;
 
+use App\Enums\Scheduling\AppointmentChange;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\Scheduling\Appointment;
 
@@ -14,6 +15,6 @@ class CancelAppointment
 
     public function handle(Appointment $appointment): void
     {
-        $this->save->handle($appointment->fill(['status' => AppointmentStatus::Cancelled]));
+        $this->save->handle($appointment->fill(['status' => AppointmentStatus::Cancelled]), AppointmentChange::Cancelled);
     }
 }

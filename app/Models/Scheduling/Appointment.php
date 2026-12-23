@@ -34,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $guardian_name for someone under 18
  * @property string|null $guardian_phone
  * @property string $locale the language of the emails
+ * @property CarbonImmutable|null $mail_failed_at when we gave up on the latest email to the booker
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Service $service
@@ -58,6 +59,7 @@ class Appointment extends Model
             'status' => AppointmentStatus::class,
             'price' => 'decimal:2',
             'date_of_birth' => 'immutable_date:Y-m-d',
+            'mail_failed_at' => 'immutable_datetime',
         ];
     }
 
@@ -84,6 +86,12 @@ class Appointment extends Model
     public function isChangeable(): bool
     {
         return $this->status === AppointmentStatus::Booked && $this->deadline()->isFuture();
+    }
+
+    /** Not a change of the appointment itself, so updated_at stays: the calendar file counts versions with it. */
+    public function markMailFailed(?CarbonImmutable $at): void
+    {
+        self::withoutTimestamps(fn () => $this->forceFill(['mail_failed_at' => $at])->save());
     }
 
     /**
