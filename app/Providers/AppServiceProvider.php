@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         Connection::resolverFor('pgsql', fn (...$arguments) => new PostgresConnection(...$arguments));
+
+        // The two ids that are a number and no UUID. PostgreSQL refuses anything else, and one that is too long, with an
+        // error; now it is a page that isn't there. Here and not in boot(): Fortify adds its addresses before that.
+        Route::patterns(['staff' => '[0-9]{1,18}', 'passkey' => '[0-9]{1,18}']);
     }
 
     /**

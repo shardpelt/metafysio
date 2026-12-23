@@ -51,6 +51,17 @@ test('nonsense in an address of the practice side is refused, and is no error', 
     'an episode' => fn () => route('practice.patients.episodes.create', [Patient::factory()->create(), 'appointment' => 'x']),
 ]);
 
+test('a login or a passkey that can’t exist is not there, and is no error', function (string $method, string $address) {
+    $this->actingAsStaff()->call($method, $address)->assertNotFound();
+
+    expect(sentMails())->toBe([]);
+})->with([
+    'a word' => ['GET', '/practice/staff/x/edit'],
+    'a number that is too long' => ['GET', '/practice/staff/99999999999999999999/edit'],
+    'a login to change' => ['PUT', '/practice/staff/99999999999999999999'],
+    'a passkey' => ['DELETE', '/user/passkeys/99999999999999999999'],
+]);
+
 test('when the email can not be sent either, the visitor still gets the page that says so', function () {
     config(['app.debug' => false, 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
 
