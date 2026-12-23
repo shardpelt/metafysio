@@ -21,5 +21,7 @@ COPY . .
 COPY --from=build /app/vendor vendor
 COPY --from=build /app/bootstrap/cache bootstrap/cache
 COPY --from=build /app/public/build public/build
-RUN chown -R www-data: storage bootstrap/cache /data /config
+# An error's trace leaves out what someone typed, and nobody has to know our version of PHP.
+RUN printf 'zend.exception_ignore_args = On\nexpose_php = Off\n' >"$PHP_INI_DIR/conf.d/app.ini" \
+    && chown -R www-data: storage bootstrap/cache /data /config
 USER www-data
