@@ -21,7 +21,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 None of these depends on the answers above. In this order:
 
-1. `calendar` ([ROADMAP.md](ROADMAP.md)): write the card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it. With this one, booking works for the practice too. Until then Today always says that there are no appointments.
+1. `calendar`, then `by-phone`: their cards are in [design/booking.md](design/booking.md#cards). With these, booking works for the practice too. Until then Today always says that there are no appointments.
 
 ## Recently done
 

@@ -35,14 +35,16 @@ A real appointment in under a minute, and a calendar for the practice. Design an
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `calendar` | Day and week for the practice; by phone, next visit, move, cancel, attended, missed | L | large | brief | How a week looks on a tablet; draw it ourselves or use a package |
+| `calendar` | Day and week for the practice; move, cancel, attended, missed | M | large | ready | |
+| `by-phone` | Staff make an appointment, and the next visit | S | medium | ready | |
+| `in-the-way` | Time off shows which appointments are in the way | S | medium | brief | On the page of the opening hours |
 | `booking-questions` | The practice decides what the form asks, per service | M | medium | brief | Kinds of question; how many before the form gets too long (P8). Adds `answers` to appointments: `encrypted:array`, hidden, a list of question and answer |
 | `campaigns` | How many appointments each ad brought | S | medium | brief | Where the code lives between two pages: in the address, not in a cookie. Adds `campaign` to appointments: 40 characters |
 | `reminders` | An email the day before | S | medium | brief | Worked out by the schedule, sent once |
 | `messages` | The contact form, kept in the practice side | S | medium | brief | The email only says that there is a message. It is a form, so its route is one of Booking's |
 | `clear-bookings` | Remove bookings that never led to a visit | S | medium | waits | L3 |
 
-**Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)). Booking stays closed until everything here and `calendar` are done; then the owner opens it with `BOOKING_OPEN=true` in the `.env` of the live site.
+**Gate: before the first real booking.** An appointment is health data already ([privacy-and-law.md](privacy-and-law.md#when-is-it-health-data)). Booking stays closed until everything here, `calendar` and `by-phone` are done; then the owner opens it with `BOOKING_OPEN=true` in the `.env` of the live site.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
