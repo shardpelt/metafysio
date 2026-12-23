@@ -152,7 +152,7 @@ The link in an email opens the page of step 5: [Moving and cancelling](#moving-a
 - **Someone books from another timezone:** always Aruba time, and it says so.
 - **The practitioner is ill:** time off for today, then call or email from the list of appointments in the way.
 - **A robot fills in the form:** a field that people don't see. Who fills it in is refused in words, not in silence, because a browser that fills in forms can do it for a person too.
-- **Someone fills the calendar, or another person's inbox:** at most 5 appointments an hour per email address and 30 per internet address, not lower, because many phones on a mobile network share one. Only appointments that were made count. It isn't Laravel's own middleware: that one answers how many attempts are left, and so tells whether an email address was used. A code by email only if this turns out not to be enough.
+- **Someone fills the calendar, or another person's inbox:** at most 5 appointments an hour per email address and 30 per internet line (`App\Support\InternetLine`), not lower, because many phones on a mobile network share one. Only appointments that were made count. It isn't Laravel's own middleware: that one answers how many attempts are left, and so tells whether an email address was used. A code by email only if this turns out not to be enough.
 
 ## Left out on purpose
 

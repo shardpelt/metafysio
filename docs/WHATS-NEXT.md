@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** work happens on `claude/confident-mccarthy-12eqju`; the owner merges it into `main`. GitHub still opens the work branch first.
+- **Branches:** `main` has everything, landed at the owner's request on 23 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,12 +22,17 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. A review of everything around booking by a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. **Review the fixes of the audit,** in a chat that didn't make them: the rows under "To review" in [code-audit.md](code-audit.md#to-review), the way step 4 there says.
+2. **Review everything around booking,** also in a chat that didn't build it, before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)). What it has to do is in [design/booking.md](design/booking.md). What it finds goes into the same list.
+
+After these two, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **An audit of all the code,** in slices. 29 findings, all fixed, most with a test: [code-audit.md](code-audit.md). About 300 rules were broken on purpose to see whether a test notices.
+- 2026-12-23: **Every way in, tried.** Every address by every role, by nobody, without the second factor and on a locked tablet; and what an attacker would try on the login, the lock, the links and the forms. Settings, logins and erasing a dossier now ask for the password again after five minutes.
 - 2026-12-23: **Your visits.** Whoever booked before asks for a link by email and sees all their visits: move, cancel, book again. No password.
 - 2026-12-23: **Erasing a dossier,** at the patient's request, by the main practitioner. It stays erased after a backup is restored; that was tried with a real dump.
 - 2026-12-23: **A copy for the patient.** The whole dossier of one patient as one file that opens on any phone and prints.
@@ -36,5 +41,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Questionnaires.** The practice makes them and chooses one per service. The booker gets it with the confirmation and fills it in once; staff read it with the appointment. Questions can offer answers and follow one up, also on the booking form.
 - 2026-12-23: **Patients.** Staff link an appointment to a patient, new or existing, with likely ones suggested. A list with search, and a page per patient with every visit. It follows our advice for O3.
 - 2026-12-23: **Sharing and finding.** A shared link shows the logo with the title and text of its page. Search engines get a site map, and the practice's address and hours as data.
-- 2026-12-23: **The practice's own questions.** Per service, at most five, on the booking form. The answers are encrypted and stand on the page of the appointment.
-- 2026-12-23: **Errors and updates.** The owner gets an email when something breaks, without anyone's data in it. GitHub proposes updates every month, and warns about unsafe packages every week.

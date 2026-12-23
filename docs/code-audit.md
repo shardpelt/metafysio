@@ -4,7 +4,7 @@ What was found when all the code was read, and what became of it. A review looks
 
 ## How it goes
 
-1. **Read** a slice completely. In this order: is it correct, is it safe, does it hold with many people at once, is what is risky tested, is it fast, and could it be less.
+1. **Read** a slice completely. In this order: is it correct, is it safe, does it hold with many people at once, is what is risky tested, is it fast, and could it be less. To know whether it is tested, break a rule on purpose in a copy of the project with a database of its own, and see whether a test notices.
 2. **Write down** each finding under "Open", before fixing anything. It needs a case: this happens, and then this goes wrong. Without a case it is taste, and that is no finding. A comment that starts with `shortcut:` and names its limit is a decision, no finding either.
 3. **Fix** it: first a test that fails because of it, then the smallest change. The row moves to "To review".
 4. **Review,** in a chat that didn't fix it. Write down what must be true before looking at the fix. Check that the test fails on the code from before the commit in the row. Try to get around the fix. Then the row moves to "Done", or back to "Open" with what is still wrong. After two rounds the owner decides.
@@ -49,7 +49,15 @@ Nothing.
 | A18 | nice | A list where the visitor's form expects a text broke the page that shows the form again | Shown as empty (`field.blade.php`, `details.blade.php`); `BookingTest` | 006ddc2 |
 | A19 | nice | More forms that ended in an error page when someone tampered with them: a year of birth of twenty digits, a patient's id that is none, a list as current password, the calendar of the year 0 | Refused like any other mistake (`BookingRequest`, `AppointmentRequest`, `PasswordValidationRules`, `CalendarController`); a line in the test of each | 006ddc2 |
 | A20 | nice | Every page for staff carried the whole row of the login, also when it was made and when its second factor was set up. Nothing used that | Id, name and email (`HandleInertiaRequests`); `StaffTest` | 5af07c5 |
-| A21 | nice | Lines in the documents that were no longer true: the demo has no audit log, a new text needs only a Dutch translation, what is built today | Corrected (`recipes.md`, `ARCHITECTURE.md`, `privacy-and-law.md`) | with this row |
+| A21 | nice | Lines in the documents that were no longer true: the demo has no audit log, a new text needs only a Dutch translation, what is built today | Corrected (`recipes.md`, `ARCHITECTURE.md`, `privacy-and-law.md`) | 8a61b92 |
+| A22 | should | The test of choosing a new password by email chose the same password again, so it passed when nothing was saved | Another password, which has to work afterwards; `PasswordResetTest` | 5615806 |
+| A23 | should | 301 rules and lines were broken on purpose, one at a time, in a copy of the code. Of 31 that matter no test noticed it: that the live site refuses a weak password, that someone who left gets no emails, that a restored backup keeps no appointments of someone who was erased, that the next page of the log is still about the same patient. All were right, but the next change could have broken them and nobody would have known | A test for each, or a line in one, that fails when the rule is broken (`tests/Feature`) | 5615806, and the three below |
+| A24 | nice | When someone's role became "owner of the app" while patients were booked with them, nobody was told, as they are when a login is switched off | Told for every reason to stop treating (`StaffController::leftBehind()`); `StaffTest` | b8cb666 |
+| A25 | nice | Since the real logo is on it, the home page weighed 107 KB, where our own rule says at most 100. The document still said 67 | Smaller files of the same logo, with no difference to see: 94 KB; `HomeTest` | 7b74128 |
+| A26 | nice | Tries with a passkey were still counted per address and not per line, unlike the others (A13) | The same way (`FortifyServiceProvider`); `TakeoverTest` | 9ebe5b2 |
+| A27 | nice | After removing a question from a list with a mistake in it, the message stood at the wrong question | It goes until the next time it is saved (`QuestionsInput.vue`). No test; tried in a browser | 7694365 |
+| A28 | nice | The calendar had a copy of its own of what `lib/clock.ts` does | It uses that one (`Calendar.vue`) | 7694365 |
+| A29 | nice | Two more lines in the documents that were no longer true: erasing a dossier comes later, and the limits count an address | Corrected (`design/patients.md`, `design/booking.md`) | with this row |
 
 ## Done
 
@@ -64,3 +72,4 @@ So the next audit doesn't start over on these.
 - The limits count after the work is done, so requests at the same moment can pass one by a few. It is there against robots that send hundreds.
 - Two people who choose "It doesn't matter" at the same moment can get the same practitioner. PostgreSQL refuses the second appointment, and that person chooses a time again.
 - The link to "Your visits" works more than once within its half hour: a decision ([design/booking.md](design/booking.md#your-visits)).
+- Fourteen lines can go without a test noticing it (A23). They make a query smaller, repeat what another line holds, or are about how the practice side looks.
