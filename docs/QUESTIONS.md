@@ -10,7 +10,6 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 
 | | Question | Why it matters | Until then |
 |---|---|---|---|
-| O1 | Release in this order: the site (with Call and WhatsApp), then booking, then clients and intake, then the dossier? | It is the backbone of [ROADMAP.md](ROADMAP.md). The first plan had site, booking and intake in one release | We advise yes: [adr/0003](adr/0003-booking-first.md) |
 | O2 | Booking without an account, and an account offered later as an extra? | Decides the booking form and M5 | Yes: fewer steps, and nobody to lock out |
 | O3 | Someone who booked becomes a patient only when staff links them at the first visit? | Shapes the tables | Yes: [adr/0004](adr/0004-a-booking-is-not-a-patient.md) |
 | O4 | No Facebook pixel; count appointments per ad with our own code? | The practitioner may expect Facebook's own numbers | Yes: [adr/0005](adr/0005-no-ad-trackers.md) |

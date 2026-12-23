@@ -1,5 +1,5 @@
 ---
-status: proposed (2026-12-22)
+status: accepted (owner, 2026-12-23)
 ---
 
 # The site is built around booking, and released in steps

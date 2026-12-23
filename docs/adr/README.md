@@ -8,7 +8,7 @@ The choices that are hard to undo, would surprise someone who reads the code, an
 |---|---|---|
 | [0001](0001-our-own-app-on-laravel.md) | Our own app, on Laravel, Inertia, Vue, PostgreSQL and Redis | Accepted, 2026-12-21 |
 | [0002](0002-public-pages-without-javascript.md) | Public pages and the booking form are Blade, without JavaScript | Proposed (that public pages are rendered on the server is accepted) |
-| [0003](0003-booking-first.md) | The site is built around booking, and released in steps | Proposed |
+| [0003](0003-booking-first.md) | The site is built around booking, and released in steps | Accepted, 2026-12-23 |
 | [0004](0004-a-booking-is-not-a-patient.md) | A booking is not a patient | Proposed |
 | [0005](0005-no-ad-trackers.md) | No ad trackers; we count ourselves | Proposed |
 | [0006](0006-notes-keep-every-version.md) | Notes keep every version, and a patient can still be erased | Proposed |

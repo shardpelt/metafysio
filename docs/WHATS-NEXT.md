@@ -10,7 +10,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Waiting on the owner
 
-1. **The order:** the site first, then booking, then clients, then the dossier (question O1 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow from it, one at a time.
+1. **The next question:** booking without an account (O2 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
 2. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
 3. **Create `main`** from the work branch and make it the default.
 4. **Rename the repository** to `metafysio`: the practice is called MetaFysio, and the repository misses its F. GitHub keeps the old address working. Then `composer.json` and [README.md](../README.md) get the new name.

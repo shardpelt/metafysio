@@ -2,7 +2,7 @@
 
 The whole plan, first things first. For today, read [WHATS-NEXT.md](WHATS-NEXT.md). What each part has to be able to do is in [REQUIREMENTS.md](REQUIREMENTS.md).
 
-The order is a proposal until the owner says yes ([adr/0003](adr/0003-booking-first.md), question O1). The first cards of M1 and M2 are good either way.
+The owner decided the order: the site, booking, clients, the dossier ([adr/0003](adr/0003-booking-first.md)).
 
 ## How to read it
 
