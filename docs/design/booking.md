@@ -97,7 +97,7 @@ Length and price are copied from the service when it is booked, so a later chang
 
 - **Where.** On the page of a service, with its other fields. A question has a text in every language, a kind of answer (one line, a longer text, yes or no, one of a list, any number of a list), and whether it has to be answered (`App\Support\Question`).
 - **A follow-up** is only asked after one answer to a question above it: "When was the operation?" after "yes". It appears with CSS alone, so the page still runs no script; a very old browser shows it from the start. What someone typed in a follow-up and then took back by changing the answer above isn't kept.
-- **At most five** (`Service::MOST_QUESTIONS`), because each one makes someone give up. A longer list is a questionnaire, after booking.
+- **At most five** (`Service::MOST_QUESTIONS`), because each one makes someone give up. A longer list is a questionnaire, after booking ([questionnaires.md](questionnaires.md)).
 - **A changed question changes no answer.** The appointment keeps the words of the question as the booker read them, in their language, next to the answer. When a question changes while someone is filling in the form, what they typed for it is dropped, and if it has to be answered they are asked again.
 - **What to ask** is question P8 in [QUESTIONS.md](../QUESTIONS.md). Until then the example data has "What can we help you with?", which can be skipped.
 
@@ -120,7 +120,7 @@ A booking that never led to a treatment is removed six months after its date (qu
 
 | Email | To | Says | Never says |
 |---|---|---|---|
-| Confirmation, move, cancellation, reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, with whom, address, length, price, until when it can be changed, the link | The service, who comes, answers. A phone shows emails on its lock screen |
+| Confirmation, move, cancellation, reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, with whom, address, length, price, until when it can be changed, the link, and that there are questions when there are | The service, who comes, answers. A phone shows emails on its lock screen |
 | New, moved or cancelled appointment | practice and practitioner (`App\Mail\PracticeNotice`) | Day, hour, with whom, and a link to the practice side | Name, answers |
 
 The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling).

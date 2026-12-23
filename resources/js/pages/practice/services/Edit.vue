@@ -20,6 +20,7 @@ const { service } = defineProps<{
     /** Missing for a new service. */
     service?: Service;
     practitioners: Option<number>[];
+    questionnaires: Option[];
     /** Who does it now. Missing for a new service. */
     doneBy?: number[];
     /** How many questions fit on the form. */
@@ -110,6 +111,28 @@ const form = service ? update.form(service.id) : store.form();
                     </p>
                 </div>
             </QuestionsInput>
+
+            <div v-if="questionnaires.length > 0" class="grid gap-2">
+                <Label for="questionnaire_id"
+                    >Questionnaire before the visit</Label
+                >
+                <select
+                    id="questionnaire_id"
+                    name="questionnaire_id"
+                    class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                >
+                    <option value="">None</option>
+                    <option
+                        v-for="{ id, name } in questionnaires"
+                        :key="id"
+                        :value="id"
+                        :selected="id === service?.questionnaire_id"
+                    >
+                        {{ name }}
+                    </option>
+                </select>
+                <InputError :message="errors.questionnaire_id" />
+            </div>
 
             <Label for="is_published" class="flex min-h-11 items-center gap-3">
                 <Checkbox

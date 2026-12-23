@@ -16,7 +16,15 @@
             :price="$appointment->price"
             class="mt-6"
         />
-        <a href="{{ App\Support\AppointmentLink::to('calendar', $appointment, app()->getLocale()) }}" class="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">{{ __('Put it in your calendar') }}</a>
+        <a href="{{ App\Support\AppointmentLink::to('calendar', $appointment, app()->getLocale()) }}" class="mt-5 flex min-h-12 items-center justify-center rounded-xl border border-foreground px-6 font-semibold">{{ __('Put it in your calendar') }}</a>
+
+        @if (session('answered'))
+            <p role="status" class="mt-8 rounded-2xl border-2 border-teal bg-card p-5 font-semibold">{{ __('Thank you. We have your answers.') }}</p>
+        @elseif ($appointment->awaitsIntake())
+            <h2 class="mt-10 text-2xl font-black tracking-tight">{{ __('A few questions before your visit') }}</h2>
+            <p class="mt-2">{{ __('Your answers help us prepare. Only the people who treat you read them.') }}</p>
+            <a href="{{ App\Support\AppointmentLink::to('intake', $appointment, app()->getLocale()) }}" class="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">{{ __('Answer the questions') }}</a>
+        @endif
 
         <h2 class="mt-10 text-2xl font-black tracking-tight">{{ __('Can’t make it after all?') }}</h2>
         @if ($appointment->isChangeable())

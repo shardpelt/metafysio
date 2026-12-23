@@ -50,13 +50,14 @@ class PatientController extends Controller
                 'guardian_name' => $patient->guardian_name,
                 'guardian_phone' => $patient->guardian_phone,
             ],
-            'appointments' => $patient->appointments()->with(['service', 'practitioner'])->latest('starts_at')->get()
+            'appointments' => $patient->appointments()->with(['service', 'practitioner', 'intake'])->latest('starts_at')->get()
                 ->map(fn (Appointment $appointment) => [
                     'id' => $appointment->id,
                     'moment' => PracticeClock::local($appointment->starts_at)->isoFormat('D MMMM YYYY, LT'),
                     'service' => (string) $appointment->service->name,
                     'practitioner' => $appointment->practitioner->name,
                     'status' => $appointment->status->value,
+                    'intake' => $appointment->intake !== null,
                     'ahead' => $appointment->starts_at->isFuture(),
                 ]),
         ]);

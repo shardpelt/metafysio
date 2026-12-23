@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import AnswerList from '@/components/AnswerList.vue';
 import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,8 @@ defineOptions({
     layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
 });
 
+type Answers = { question: string; answer: string }[];
+
 const { appointment, patient } = defineProps<{
     appointment: {
         id: string;
@@ -41,10 +44,14 @@ const { appointment, patient } = defineProps<{
         guardian_name: string | null;
         guardian_phone: string | null;
         /** To the practice's questions, in the language of the booker. */
-        answers: { question: string; answer: string }[];
+        answers: Answers;
     };
     /** Empty until staff say who came. */
     patient: PatientLine | null;
+    /** The questionnaire, when it was filled in. */
+    intake: { name: string; moment: string; answers: Answers } | null;
+    /** It was sent and not filled in yet. */
+    awaitsIntake: boolean;
     /** What it can become now. */
     next: AppointmentStatus[];
 }>();
@@ -113,20 +120,11 @@ const labels = {
                     </dd>
                 </template>
             </dl>
-            <dl
+            <AnswerList
                 v-if="appointment.answers.length > 0"
-                class="mt-4 space-y-3 border-t pt-4"
-            >
-                <div
-                    v-for="({ question, answer }, i) in appointment.answers"
-                    :key="i"
-                >
-                    <dt class="text-muted-foreground">{{ question }}</dt>
-                    <dd class="break-words whitespace-pre-line">
-                        {{ answer }}
-                    </dd>
-                </div>
-            </dl>
+                :answers="appointment.answers"
+                class="mt-4 border-t pt-4"
+            />
         </div>
 
         <div
@@ -148,6 +146,17 @@ const labels = {
                 }}</Link>
             </Button>
         </div>
+
+        <section v-if="intake" class="mt-4 rounded-xl border bg-card p-5">
+            <h2 class="font-semibold">{{ intake.name }}</h2>
+            <p class="mb-4 text-sm text-muted-foreground">
+                Filled in on {{ intake.moment }}, before the visit.
+            </p>
+            <AnswerList :answers="intake.answers" />
+        </section>
+        <p v-else-if="awaitsIntake" class="mt-4 text-muted-foreground">
+            The questionnaire isn’t filled in yet.
+        </p>
 
         <div class="mt-6 flex flex-wrap gap-3">
             <template v-for="status in next" :key="status">

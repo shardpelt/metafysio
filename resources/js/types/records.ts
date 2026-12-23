@@ -7,7 +7,7 @@ export type AuditLine = {
     action: 'opened' | 'made' | 'changed' | 'removed';
     /** Of the page that was opened. */
     address: string | null;
-    subject_type: 'appointments' | 'messages' | 'patients' | null;
+    subject_type: 'appointments' | 'intakes' | 'messages' | 'patients' | null;
     subject_id: string | null;
     /** The names of what was changed. */
     fields: string[] | null;

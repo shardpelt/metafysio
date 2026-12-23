@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
+    ClipboardList,
     Clock,
     Contact,
     FileText,
@@ -31,6 +32,7 @@ import { index as campaigns } from '@/routes/practice/campaigns';
 import { edit as hours } from '@/routes/practice/hours';
 import { index as messages } from '@/routes/practice/messages';
 import { index as patients } from '@/routes/practice/patients';
+import { index as questionnaires } from '@/routes/practice/questionnaires';
 import { index as services } from '@/routes/practice/services';
 import { index as specialties } from '@/routes/practice/specialties';
 import { index as staff } from '@/routes/practice/staff';
@@ -52,6 +54,11 @@ const navItems: NavItem[] = [
     ...(can.site
         ? [
               { title: 'Services', href: services(), icon: Tag },
+              {
+                  title: 'Questionnaires',
+                  href: questionnaires(),
+                  icon: ClipboardList,
+              },
               { title: 'Specialties', href: specialties(), icon: HeartPulse },
               { title: 'Texts', href: texts(), icon: FileText },
               { title: 'Campaigns', href: campaigns(), icon: Megaphone },

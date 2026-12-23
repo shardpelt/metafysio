@@ -52,7 +52,6 @@ From loose appointments to patients, and knowing more before the first visit.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `questionnaires` | The practitioner makes questionnaires; the link goes with the confirmation | L | large | brief | P9. Follow-up questions; versions; what an unfinished one does |
 | `flags` | "This answer gives that flag" | S | medium | waits | P9, L4 |
 | `import` | Bring over what the practitioner has now | S | medium | waits | P18 |
 | `receipts` | Receipts or invoices | | | waits | P14 |

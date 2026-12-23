@@ -11,6 +11,7 @@ use App\Http\Controllers\Practice\MessageController;
 use App\Http\Controllers\Practice\OpeningHoursController;
 use App\Http\Controllers\Practice\PatientController;
 use App\Http\Controllers\Practice\PatientSearchController;
+use App\Http\Controllers\Practice\QuestionnaireController;
 use App\Http\Controllers\Practice\ServiceController;
 use App\Http\Controllers\Practice\SpecialtyController;
 use App\Http\Controllers\Practice\StaffController;
@@ -44,6 +45,7 @@ Route::middleware(['can:patients', LogLook::class])->group(function () {
 
 Route::middleware('can:site')->group(function () {
     Route::resource('services', ServiceController::class)->except(['show', 'destroy']);
+    Route::resource('questionnaires', QuestionnaireController::class)->except(['show', 'destroy']);
     Route::resource('specialties', SpecialtyController::class)->except(['show', 'destroy']);
 
     Route::resource('texts', TextController::class)->only(['index', 'edit', 'update'])

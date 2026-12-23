@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Practice;
 use App\Actions\Scheduling\SaveService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\ServiceRequest;
+use App\Models\Intake\Questionnaire;
 use App\Models\Scheduling\Service;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,7 @@ class ServiceController extends Controller
         return Inertia::render('practice/services/Edit', [
             'practitioners' => User::query()->treating()->get(['id', 'name']),
             'mostQuestions' => Service::MOST_QUESTIONS,
+            'questionnaires' => Questionnaire::query()->listed()->get(['id', 'name']),
         ]);
     }
 
@@ -45,6 +47,7 @@ class ServiceController extends Controller
             'service' => $service,
             'practitioners' => User::query()->treating()->get(['id', 'name']),
             'mostQuestions' => Service::MOST_QUESTIONS,
+            'questionnaires' => Questionnaire::query()->listed()->get(['id', 'name']),
             'doneBy' => $service->practitioners()->pluck('users.id'),
         ]);
     }

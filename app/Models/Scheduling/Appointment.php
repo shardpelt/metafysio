@@ -4,6 +4,7 @@ namespace App\Models\Scheduling;
 
 use App\Concerns\Audited;
 use App\Enums\Scheduling\AppointmentStatus;
+use App\Models\Intake\Intake;
 use App\Models\Patients\Patient;
 use App\Models\User;
 use App\Support\PracticeClock;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -49,6 +51,7 @@ use Illuminate\Support\Carbon;
  * @property-read Service $service
  * @property-read User $practitioner
  * @property-read Patient|null $patient
+ * @property-read Intake|null $intake the questionnaire, when it was filled in
  */
 #[Fillable(['service_id', 'practitioner_id', 'patient_id', 'starts_at', 'ends_at', 'status', 'price', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers', 'locale', 'campaign'])]
 #[Hidden(['patient_id', 'name', 'date_of_birth', 'email', 'phone', 'guardian_name', 'guardian_phone', 'answers'])]
@@ -98,6 +101,20 @@ class Appointment extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
+    }
+
+    /**
+     * @return HasOne<Intake, $this>
+     */
+    public function intake(): HasOne
+    {
+        return $this->hasOne(Intake::class);
+    }
+
+    /** Whether there are questions that the booker can still answer. */
+    public function awaitsIntake(): bool
+    {
+        return $this->status === AppointmentStatus::Booked && $this->service->questionnaire_id !== null && ! $this->intake()->exists();
     }
 
     /** Its own length, which the service may have changed since. */

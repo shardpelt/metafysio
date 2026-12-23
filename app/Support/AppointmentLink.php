@@ -18,7 +18,7 @@ final class AppointmentLink
     public const string SIGNED = 'signed:relative,start';
 
     /**
-     * @param  string  $page  the last part of the route's name: "show", "edit" or "calendar"
+     * @param  string  $page  the last part of the route's name: "show", "edit", "calendar" or "intake"
      */
     public static function to(string $page, Appointment $appointment, string $locale): string
     {

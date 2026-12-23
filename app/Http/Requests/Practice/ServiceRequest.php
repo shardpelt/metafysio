@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Practice;
 
 use App\Concerns\QuestionValidationRules;
+use App\Models\Intake\Questionnaire;
 use App\Models\Scheduling\Service;
 use App\Models\User;
 use App\Support\TranslatedText;
@@ -28,6 +29,7 @@ class ServiceRequest extends FormRequest
             'price' => ['nullable', 'decimal:0,2', 'between:0,99999'],
             'is_published' => ['boolean'],
             ...$this->questionRules(most: Service::MOST_QUESTIONS),
+            'questionnaire_id' => ['nullable', 'uuid', Rule::exists(Questionnaire::class, 'id')],
             'practitioners' => ['required', 'array'],
             'practitioners.*' => [Rule::in(User::query()->treating()->pluck('id'))],
         ];

@@ -92,11 +92,14 @@ A question of the practice's own on the booking form of a service.
 ## Intake
 
 **Questionnaire**:
-A list of questions the practice wrote for one service or complaint. It has versions; a version that has been answered never changes.
+A list of questions the practice wrote, for whoever books a service that has it.
 _Avoid_: form, survey
 
 **Intake**:
-One questionnaire, filled in by or for one person before a visit.
+One questionnaire, filled in for one appointment before the visit. It keeps the words of the questions, so it never changes with the questionnaire.
+
+**Follow-up**:
+A question that is only asked after a certain answer to one above it.
 
 **Flag**:
 A hint that a rule of the practice puts on an intake: "possible candidate for shockwave". It never decides; the practitioner does.

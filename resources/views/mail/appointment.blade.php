@@ -26,6 +26,10 @@
 {{ __('This is soon, so moving or cancelling it goes by phone.') }}
 @endif
 
+@if ($appointment->awaitsIntake())
+{{ __('We have a few questions for you before your visit. They are on the page of your appointment.') }}
+
+@endif
 <x-mail::button :url="AppointmentLink::to('show', $appointment, app()->getLocale())">
 {{ __('See your appointment') }}
 </x-mail::button>

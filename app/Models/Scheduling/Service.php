@@ -2,6 +2,7 @@
 
 namespace App\Models\Scheduling;
 
+use App\Models\Intake\Questionnaire;
 use App\Models\User;
 use App\Support\Question;
 use App\Support\TranslatedText;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -26,10 +28,12 @@ use Illuminate\Support\Collection;
  * @property string|null $price in the practice's currency; empty means the price is not shown
  * @property bool $is_published
  * @property Collection<int, Question> $questions on its booking form
+ * @property string|null $questionnaire_id for before the visit
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Questionnaire|null $questionnaire
  */
-#[Fillable(['name', 'description', 'minutes', 'price', 'is_published', 'questions'])]
+#[Fillable(['name', 'description', 'minutes', 'price', 'is_published', 'questions', 'questionnaire_id'])]
 class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
@@ -64,6 +68,14 @@ class Service extends Model
     public function practitioners(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'practitioner_service', relatedPivotKey: 'practitioner_id');
+    }
+
+    /**
+     * @return BelongsTo<Questionnaire, $this>
+     */
+    public function questionnaire(): BelongsTo
+    {
+        return $this->belongsTo(Questionnaire::class);
     }
 
     /**

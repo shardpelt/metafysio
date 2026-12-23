@@ -34,6 +34,7 @@ export type Service = {
     price: string | null;
     is_published: boolean;
     questions: Question[];
+    questionnaire_id: string | null;
 };
 
 export type AppointmentStatus = 'booked' | 'cancelled' | 'attended' | 'missed';

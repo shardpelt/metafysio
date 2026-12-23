@@ -88,6 +88,12 @@ class AppointmentController extends Controller
                 'answers' => $appointment->answers ?? [],
             ],
             'patient' => $appointment->patient?->line(),
+            'intake' => $appointment->intake ? [
+                'name' => $appointment->intake->name,
+                'moment' => PracticeClock::local($appointment->intake->created_at)->isoFormat('D MMMM YYYY, LT'),
+                'answers' => $appointment->intake->answers,
+            ] : null,
+            'awaitsIntake' => $appointment->awaitsIntake(),
             'next' => array_column($appointment->nextStatuses(), 'value'),
         ]);
     }

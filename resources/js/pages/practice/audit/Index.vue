@@ -24,11 +24,12 @@ const { appointment, patient } = defineProps<{
 
 const subjects = {
     appointments: 'an appointment',
+    intakes: 'a filled-in questionnaire',
     messages: 'a message',
     patients: 'a patient',
 } as const;
 
-/** A message has no page of its own. */
+/** The others have no page of their own. */
 const pages = { appointments: appointmentPage, patients: patientPage };
 
 const about = appointment
@@ -91,11 +92,15 @@ const page = (address: string) =>
                     <template v-else-if="line.subject_type">
                         <Link
                             v-if="
-                                line.subject_type !== 'messages' &&
+                                line.subject_type in pages &&
                                 line.subject_id &&
                                 line.action !== 'removed'
                             "
-                            :href="pages[line.subject_type](line.subject_id)"
+                            :href="
+                                pages[line.subject_type as keyof typeof pages](
+                                    line.subject_id,
+                                )
+                            "
                             class="inline-flex min-h-11 items-center underline underline-offset-4"
                             >{{ subjects[line.subject_type] }}</Link
                         >

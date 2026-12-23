@@ -10,3 +10,10 @@ export type Question = {
     /** Only asked after this answer to the nearest question above that is always asked. */
     when: string | null;
 };
+
+/** Questions for whoever booked a service, to answer before the visit. */
+export type Questionnaire = {
+    id: string;
+    name: string;
+    questions: Question[];
+};

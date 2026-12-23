@@ -2,6 +2,7 @@
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -39,6 +40,8 @@ const { appointments } = defineProps<{
         service: string;
         practitioner: string;
         status: AppointmentStatus;
+        /** Whether a questionnaire was filled in for it. */
+        intake: boolean;
         ahead: boolean;
     }[];
 }>();
@@ -163,6 +166,9 @@ const lists = [
                         <span
                             class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
                         >
+                            <Badge v-if="appointment.intake" variant="outline"
+                                >Questionnaire</Badge
+                            >
                             {{ appointment.service }},
                             {{ appointment.practitioner }}
                             <AppointmentStatusBadge

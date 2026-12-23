@@ -7,6 +7,7 @@ use App\Enums\StaffRole;
 use App\Models\Contact\Message;
 use App\Models\Content\Specialty;
 use App\Models\Content\Text;
+use App\Models\Intake\Questionnaire;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\OpeningHour;
@@ -83,6 +84,17 @@ class DatabaseSeeder extends Seeder
                 'is_published' => false,
             ],
         ]);
+
+        // Only to show how it works: what to ask is up to the practitioner (question P9).
+        $services[0]->questionnaire()->associate(Questionnaire::create(['name' => 'Before the first visit', 'questions' => [
+            ['text' => ['en' => 'Where does it hurt?', 'nl' => 'Waar doet het pijn?', 'pap' => 'Unda ta haci dolor?'], 'kind' => 'choices', 'required' => true, 'options' => [
+                'en' => "Neck\nShoulder\nBack\nHip or knee\nSomewhere else", 'nl' => "Nek\nSchouder\nRug\nHeup of knie\nErgens anders", 'pap' => "Nek\nSchouder\nLomba\nHeup of rudia\nOtro caminda",
+            ]],
+            ['text' => ['en' => 'Where then?', 'nl' => 'Waar dan?', 'pap' => 'Unda anto?'], 'kind' => 'line', 'when' => 'Somewhere else'],
+            ['text' => ['en' => 'Since when?', 'nl' => 'Sinds wanneer?', 'pap' => 'For di ki dia?'], 'kind' => 'line'],
+            ['text' => ['en' => 'Were you ever operated on for it?', 'nl' => 'Ben je er ooit aan geopereerd?', 'pap' => 'Bo a haya operacion pa esaki un biaha?'], 'kind' => 'yes_no', 'required' => true],
+            ['text' => ['en' => 'When was that, and what was done?', 'nl' => 'Wanneer was dat, en wat is er gedaan?', 'pap' => 'Ki dia, y kico nan a haci?'], 'kind' => 'text', 'when' => 'yes'],
+        ]]))->save();
 
         // This week and the next, within the opening hours.
         $monday = PracticeClock::now()->startOfWeek();
