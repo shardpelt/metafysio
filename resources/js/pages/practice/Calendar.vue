@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import CalendarBar from '@/components/CalendarBar.vue';
+import { time } from '@/lib/clock';
 import { calendar } from '@/routes/practice';
 import { show } from '@/routes/practice/appointments';
 import type {
@@ -120,8 +121,7 @@ function place(stretch: Stretch) {
                         class="absolute right-2 text-xs text-muted-foreground"
                         :class="i ? '-translate-y-1/2' : 'pt-0.5'"
                         :style="place({ start: hour * 60, minutes: 0 })"
-                        >{{ hour % 12 || 12 }}
-                        {{ hour < 12 ? 'AM' : 'PM' }}</span
+                        >{{ time(hour * 60) }}</span
                     >
                 </div>
                 <div

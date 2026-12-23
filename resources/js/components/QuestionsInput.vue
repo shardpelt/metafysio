@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { Plus, X } from '@lucide/vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import TranslatedInput from '@/components/TranslatedInput.vue';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import type { Question } from '@/types';
 
 /** The practice's own questions, in order: App\Concerns\QuestionValidationRules. */
-const { questions } = defineProps<{
+const { questions, errors } = defineProps<{
     questions: Question[];
     /** How many fit. */
     most: number;
@@ -42,6 +42,18 @@ function row(question?: Question) {
 }
 
 const list = ref(questions.map(row));
+
+/** They name a question by its number, so they are true until one is added or removed. */
+const messages = ref(errors);
+watch(
+    () => errors,
+    (sent) => (messages.value = sent),
+);
+
+function change(at: number, removed: number, ...added: typeof list.value) {
+    list.value.splice(at, removed, ...added);
+    messages.value = {};
+}
 
 /** The answers of the question that number i would follow, and the number of that question. */
 function above(i: number) {
@@ -81,7 +93,7 @@ function above(i: number) {
                 :name="`questions[${i}][text]`"
                 :label="`Question ${i + 1}`"
                 :value="question.saved?.text"
-                :errors="errors"
+                :errors="messages"
                 :maxlength="200"
                 required
             />
@@ -148,14 +160,14 @@ function above(i: number) {
                     Has to be answered
                 </Label>
             </div>
-            <InputError :message="errors[`questions.${i}.when`]" />
+            <InputError :message="messages[`questions.${i}.when`]" />
 
             <TranslatedInput
                 v-if="question.kind === 'choice' || question.kind === 'choices'"
                 :name="`questions[${i}][options]`"
                 label="Answers to choose from, one on each line"
                 :value="question.saved?.options"
-                :errors="errors"
+                :errors="messages"
                 :maxlength="1000"
                 required
                 multiline
@@ -168,7 +180,7 @@ function above(i: number) {
                     type="button"
                     variant="outline"
                     size="lg"
-                    @click="list.splice(i + 1, 0, row())"
+                    @click="change(i + 1, 0, row())"
                 >
                     <Plus /> Add one below
                 </Button>
@@ -176,20 +188,20 @@ function above(i: number) {
                     type="button"
                     variant="outline"
                     size="lg"
-                    @click="list.splice(i, 1)"
+                    @click="change(i, 1)"
                 >
                     <X /> Remove
                 </Button>
             </div>
         </fieldset>
-        <InputError :message="errors.questions" />
+        <InputError :message="messages.questions" />
 
         <Button
             v-if="list.length === 0"
             type="button"
             variant="outline"
             size="lg"
-            @click="list.push(row())"
+            @click="change(0, 0, row())"
         >
             <Plus /> Add a question
         </Button>

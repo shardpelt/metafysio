@@ -1,7 +1,7 @@
 import type { Stretch } from '@/types';
 
 /** Minutes since midnight as a time: "8 AM", "12:30 PM". */
-function time(minutes: number): string {
+export function time(minutes: number): string {
     const hour = Math.floor(minutes / 60) % 24;
     const rest = minutes % 60;
 
