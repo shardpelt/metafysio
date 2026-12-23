@@ -40,7 +40,8 @@
                     <img src="/mark.webp" alt="" width="40" height="36" class="max-[359px]:hidden">
                     <img src="/wordmark.webp" alt="{{ config('app.name') }}" width="129" height="16">
                 </a>
-                <nav aria-label="{{ __('Language') }}" class="ml-auto flex">
+                {{-- "en" is a word in Papiamento: a browser that translates the page would change it. --}}
+                <nav aria-label="{{ __('Language') }}" class="ml-auto flex" translate="no">
                     @foreach (config('practice.locales') as $code => $language)
                         <a
                             href="{{ $languages[$code] }}"

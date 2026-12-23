@@ -22,6 +22,10 @@ test('the page is in the language of its address and links to the other one', fu
         ->assertSee(url('/en'));
 });
 
+test('a browser that translates the page leaves the language menu alone', function () {
+    $this->get('/pap')->assertSee('<nav aria-label="Idioma" class="ml-auto flex" translate="no">', escape: false);
+});
+
 test('reading the site leaves no cookie', function (string $url) {
     expect($this->get($url)->headers->getCookies())->toBe([]);
 })->with(['/', '/en']);
