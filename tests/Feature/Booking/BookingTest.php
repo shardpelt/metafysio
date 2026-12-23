@@ -221,9 +221,9 @@ test('the confirmation opens only with its own link, until the visit starts, and
     $this->flushSession();
 
     $page = $this->get($link)->assertOk();
-    foreach (['Example Person', '1990', '560 1234', 'person@example.com'] as $personal) {
-        $page->assertDontSee($personal);
-    }
+    // Without the ids and signatures in its links: those are random, and one in a hundred pages has "1990" in one.
+    expect(preg_replace('/[0-9a-f-]{32,}/', '', $page->getContent()))
+        ->not->toContain('Example Person')->not->toContain('1990')->not->toContain('560 1234')->not->toContain('person@example.com');
     preg_match('/hreflang="nl" href="([^"]+)"/', $page->getContent(), $dutch);
     $this->get(html_entity_decode($dutch[1]))->assertOk()->assertSee('Maandag 11 januari');
 
