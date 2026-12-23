@@ -1,0 +1,181 @@
+<script setup lang="ts">
+import { Form, Head, Link } from '@inertiajs/vue3';
+import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
+import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { calendar } from '@/routes/practice';
+import { edit } from '@/routes/practice/appointments';
+import { update } from '@/routes/practice/appointments/status';
+import type { AppointmentStatus } from '@/types';
+
+defineOptions({
+    layout: { breadcrumbs: [{ title: 'Calendar', href: calendar() }] },
+});
+
+const { appointment } = defineProps<{
+    appointment: {
+        id: string;
+        date: string;
+        moment: string;
+        service: string;
+        minutes: number;
+        price: string | null;
+        status: AppointmentStatus;
+        name: string;
+        date_of_birth: string | null;
+        phone: string | null;
+        email: string | null;
+        guardian_name: string | null;
+        guardian_phone: string | null;
+    };
+    /** What it can become now. */
+    next: AppointmentStatus[];
+}>();
+
+const labels = {
+    attended: 'Attended',
+    missed: 'Missed',
+    booked: 'Undo',
+} as const;
+</script>
+
+<template>
+    <Head title="Appointment" />
+
+    <div class="max-w-2xl px-4 py-6">
+        <Heading :title="appointment.name" :description="appointment.moment" />
+
+        <div class="rounded-xl border bg-card p-5">
+            <AppointmentStatusBadge :status="appointment.status" class="mb-3" />
+            <dl class="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-2">
+                <dt class="text-muted-foreground">Service</dt>
+                <dd>
+                    {{ appointment.service }}, {{ appointment.minutes }} min
+                    <template v-if="appointment.price !== null">
+                        · AWG {{ appointment.price }}
+                    </template>
+                </dd>
+                <template v-if="appointment.date_of_birth">
+                    <dt class="text-muted-foreground">Date of birth</dt>
+                    <dd>{{ appointment.date_of_birth }}</dd>
+                </template>
+                <template v-if="appointment.phone">
+                    <dt class="text-muted-foreground">Phone</dt>
+                    <dd>
+                        <a
+                            :href="`tel:${appointment.phone}`"
+                            class="inline-flex min-h-11 items-center underline underline-offset-4"
+                            >{{ appointment.phone }}</a
+                        >
+                    </dd>
+                </template>
+                <template v-if="appointment.email">
+                    <dt class="text-muted-foreground">Email</dt>
+                    <dd>
+                        <a
+                            :href="`mailto:${appointment.email}`"
+                            class="inline-flex min-h-11 items-center break-all underline underline-offset-4"
+                            >{{ appointment.email }}</a
+                        >
+                    </dd>
+                </template>
+                <template v-if="appointment.guardian_name">
+                    <dt class="text-muted-foreground">Parent or guardian</dt>
+                    <dd>
+                        {{ appointment.guardian_name }}
+                        <a
+                            v-if="appointment.guardian_phone"
+                            :href="`tel:${appointment.guardian_phone}`"
+                            class="inline-flex min-h-11 items-center underline underline-offset-4"
+                            >{{ appointment.guardian_phone }}</a
+                        >
+                    </dd>
+                </template>
+            </dl>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+            <template v-for="status in next" :key="status">
+                <Form
+                    v-if="status !== 'cancelled'"
+                    v-bind="update.form(appointment.id)"
+                    v-slot="{ processing }"
+                >
+                    <input type="hidden" name="status" :value="status" />
+                    <Button
+                        size="lg"
+                        :variant="status === 'attended' ? 'default' : 'outline'"
+                        :disabled="processing"
+                        >{{ labels[status] }}</Button
+                    >
+                </Form>
+            </template>
+            <Button
+                v-if="appointment.status === 'booked'"
+                as-child
+                size="lg"
+                variant="outline"
+            >
+                <Link :href="edit(appointment.id)">Move</Link>
+            </Button>
+            <Dialog v-if="next.includes('cancelled')">
+                <DialogTrigger as-child>
+                    <Button size="lg" variant="outline">Cancel</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogTitle>Cancel this appointment?</DialogTitle>
+                    <DialogDescription>
+                        Someone else can take the time then, and you can’t undo
+                        it.
+                        <template v-if="appointment.email">
+                            {{ appointment.name }} gets an email, unless the
+                            time has already passed.
+                        </template>
+                        <template v-else>
+                            There is no email address, so call them yourself.
+                        </template>
+                    </DialogDescription>
+                    <DialogFooter class="gap-2">
+                        <DialogClose as-child>
+                            <Button size="lg" variant="secondary"
+                                >Keep it</Button
+                            >
+                        </DialogClose>
+                        <Form
+                            v-bind="update.form(appointment.id)"
+                            v-slot="{ processing }"
+                        >
+                            <input
+                                type="hidden"
+                                name="status"
+                                value="cancelled"
+                            />
+                            <Button
+                                size="lg"
+                                variant="destructive"
+                                class="w-full"
+                                :disabled="processing"
+                                >Cancel the appointment</Button
+                            >
+                        </Form>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+
+        <Link
+            :href="calendar({ query: { date: appointment.date } })"
+            class="mt-6 inline-flex min-h-11 items-center underline underline-offset-4"
+            >Show in the calendar</Link
+        >
+    </div>
+</template>

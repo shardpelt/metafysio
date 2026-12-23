@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Practice\AppointmentController;
+use App\Http\Controllers\Practice\AppointmentStatusController;
+use App\Http\Controllers\Practice\CalendarController;
 use App\Http\Controllers\Practice\OpeningHoursController;
 use App\Http\Controllers\Practice\ServiceController;
 use App\Http\Controllers\Practice\SpecialtyController;
@@ -9,6 +12,10 @@ use App\Http\Controllers\Practice\TodayController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', TodayController::class)->name('today');
+
+Route::get('calendar', CalendarController::class)->name('calendar');
+Route::resource('appointments', AppointmentController::class)->only(['show', 'edit', 'update']);
+Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
 
 Route::singleton('hours', OpeningHoursController::class)->only(['edit', 'update']);
 Route::resource('time-off', TimeOffController::class)->only(['store', 'destroy']);

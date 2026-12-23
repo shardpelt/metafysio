@@ -1,6 +1,6 @@
 # Booking
 
-How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; so are the emails. The practice's calendar and its own questions are **designed**. When a part is built, this page says how it works now, and its card goes.
+How someone gets from an ad to an appointment, and how the practice keeps its calendar. What a visitor does on the screen is **built**; so are the emails and the practice's calendar. The practice's own questions are **designed**. When a part is built, this page says how it works now, and its card goes.
 
 It keeps health data, so it opens only after the safety work that [ROADMAP.md](../ROADMAP.md) lists with it. Until then `BOOKING_OPEN` is missing from the live site's `.env`: the pages for booking answer 404, and the Book button opens WhatsApp or calls. Someone who has an appointment keeps its page. In development it is on.
 
@@ -38,10 +38,10 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 
 ## For the practice
 
-- **Calendar:** a day and a week, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, with the answers.
+- **Calendar** (built): a day and a week, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, later with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes today.
 - **Appointments by phone:** staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. Email and date of birth may be missing.
 - **The next visit:** from an appointment, make another one for the same person, with the details filled in. Patients come back weekly, so this is the button used most.
-- **Move, cancel, attended, missed.** The booker gets an email about a move or a cancellation.
+- **Move, cancel, attended, missed** (built). Staff move it to any time; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
 - **Time off** over existing appointments is allowed. It shows which ones are in the way, to move or cancel them one by one.
 - **Per campaign:** how many appointments came, how many were attended.
 
@@ -84,7 +84,7 @@ No time is held while someone fills in the form. If that turns out to disappoint
 | | booked | booker, staff | Confirmation to the booker, a short notice to the practice |
 | booked | booked, at another time | booker until the deadline, staff always | The same appointment; both get an email |
 | booked | cancelled | booker until the deadline, staff always | Its time is free again; both get an email. Final: a new wish is a new appointment |
-| booked | attended or missed | staff | Can be corrected by staff |
+| booked | attended or missed | staff, from the day of the visit | Can be corrected by staff |
 
 Length and price are copied from the service when it is booked, so a later change of the service doesn't change what was agreed.
 
@@ -112,7 +112,7 @@ A booking that never led to a treatment is removed six months after its date (qu
 
 The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling).
 
-- **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff will send them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty there is no notice.
+- **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff sends them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty there is no notice.
 - **The queue holds only the appointment's id.** An email looks up its receiver when it is sent. One that still waits when the appointment is cancelled isn't sent.
 - **A failed one** is tried five times in an hour and a half. Then Today shows whom to call, with the phone number, until a later email arrives or the visit starts. An address that the mail server takes and only later sends back isn't noticed yet: that needs the mail service.
 - **An error never quotes the mail server,** because its answer often holds the address.
@@ -137,22 +137,6 @@ Until the practice asks: a waiting list, series of appointments, group lessons, 
 ## Cards
 
 Ready to build, in this order. The other rows of [ROADMAP.md](../ROADMAP.md) under M2 need a brief first. A new card goes here, in the form of [the brief skill](../../.claude/skills/brief/SKILL.md), and is deleted when it is done.
-
-### calendar: a day and a week, and what staff do with an appointment
-
-- **Tier** large. **Risk** medium: names on a screen, only behind the second factor.
-- **Asked:** a calendar of the day and the week, on a tablet and a computer; move, cancel, attended, missed.
-- **Read first:** "For the practice" and "An appointment's life" above, `app/Actions/Scheduling/`, `resources/js/pages/practice/hours/Edit.vue`.
-- **Design:**
-  - `App\Actions\Scheduling\ReadCalendar::handle($firstDay, $days)` gives each day its appointments (not the cancelled ones), opening hours and time off, in minutes since midnight on Aruba. The page only draws. No package: two appointments never overlap, so there is nothing hard to draw.
-  - `/practice/calendar?date=2027-01-11&view=week` or `day`; without them this week. Saturday and Sunday only when there is something on them. Also in the sidebar.
-  - Today shows the appointments of today as a list, under the people to call.
-  - `/practice/appointments/{appointment}`: everything about it, and its buttons. `…/edit` moves it to any day and time; only an overlap is refused. `PUT …/status` makes it attended, missed, booked again or cancelled.
-  - `Appointment::nextStatuses()` is the table of "An appointment's life". Attended and missed only from the day of the visit. Cancelled is final and asks first.
-  - No email when the time has already passed.
-- **Tests:** what is on which day and at which minute, late in the evening too; each step of the table, and the ones that are refused; an overlap; who may look.
-- **Done when:** staff can do all of it on a tablet.
-- **Commit:** `practice: a calendar, and what to do with an appointment`
 
 ### by-phone: staff make an appointment
 

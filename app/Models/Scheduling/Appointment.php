@@ -3,6 +3,7 @@
 namespace App\Models\Scheduling;
 
 use App\Enums\Scheduling\AppointmentStatus;
+use App\Support\PracticeClock;
 use Carbon\CarbonImmutable;
 use Database\Factories\Scheduling\AppointmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -86,6 +87,23 @@ class Appointment extends Model
     public function isChangeable(): bool
     {
         return $this->status === AppointmentStatus::Booked && $this->deadline()->isFuture();
+    }
+
+    /**
+     * What staff can make of it now: docs/design/booking.md, "An appointment's life".
+     *
+     * @return list<AppointmentStatus>
+     */
+    public function nextStatuses(): array
+    {
+        $dayHasCome = PracticeClock::local($this->starts_at)->startOfDay()->isPast();
+
+        return match ($this->status) {
+            AppointmentStatus::Booked => [...$dayHasCome ? [AppointmentStatus::Attended, AppointmentStatus::Missed] : [], AppointmentStatus::Cancelled],
+            AppointmentStatus::Attended => [AppointmentStatus::Missed, AppointmentStatus::Booked],
+            AppointmentStatus::Missed => [AppointmentStatus::Attended, AppointmentStatus::Booked],
+            AppointmentStatus::Cancelled => [],
+        };
     }
 
     /** Not a change of the appointment itself, so updated_at stays: the calendar file counts versions with it. */

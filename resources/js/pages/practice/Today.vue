@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
+import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { today } from '@/routes/practice';
+import { show } from '@/routes/practice/appointments';
+import type { CalendarAppointment } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Today', href: today() }] },
@@ -10,6 +13,7 @@ defineOptions({
 
 defineProps<{
     date: string;
+    appointments: CalendarAppointment[];
     toCall: {
         id: string;
         moment: string;
@@ -56,6 +60,37 @@ defineProps<{
             </AlertDescription>
         </Alert>
 
-        <Heading :title="date" description="No appointments today." />
+        <Heading
+            :title="date"
+            :description="
+                appointments.length ? undefined : 'No appointments today.'
+            "
+        />
+
+        <ul
+            v-if="appointments.length"
+            class="max-w-2xl divide-y rounded-xl border bg-card"
+        >
+            <li v-for="appointment in appointments" :key="appointment.id">
+                <Link
+                    :href="show(appointment.id)"
+                    class="flex min-h-14 items-center gap-4 px-4 py-3 hover:bg-accent"
+                >
+                    <span class="w-20 font-semibold">{{
+                        appointment.time
+                    }}</span>
+                    <span class="flex-1">
+                        <span class="block font-medium">{{
+                            appointment.name
+                        }}</span>
+                        <span class="text-sm text-muted-foreground">
+                            {{ appointment.service }},
+                            {{ appointment.minutes }} min
+                        </span>
+                    </span>
+                    <AppointmentStatusBadge :status="appointment.status" />
+                </Link>
+            </li>
+        </ul>
     </div>
 </template>

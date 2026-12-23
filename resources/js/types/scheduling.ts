@@ -24,3 +24,27 @@ export type Service = {
     price: string | null;
     is_published: boolean;
 };
+
+export type AppointmentStatus = 'booked' | 'cancelled' | 'attended' | 'missed';
+
+/** A part of a day, in minutes. The start counts from midnight on Aruba. */
+export type Stretch = { start: number; minutes: number };
+
+/** An appointment in the calendar: enough to recognise it. */
+export type CalendarAppointment = Stretch & {
+    id: string;
+    time: string;
+    name: string;
+    service: string;
+    status: AppointmentStatus;
+};
+
+export type CalendarDay = {
+    date: string;
+    label: string;
+    today: boolean;
+    weekend: boolean;
+    appointments: CalendarAppointment[];
+    open: Stretch[];
+    off: (Stretch & { note: string | null })[];
+};

@@ -36,8 +36,8 @@ class SaveAppointment
             throw $e->getCode() === self::OVERLAP ? new TimeTaken(previous: $e) : $e;
         }
 
-        // A second tap changed nothing, and sends nothing.
-        if ($appointment->wasRecentlyCreated || $appointment->wasChanged()) {
+        // A second tap changed nothing, and sends nothing. Nor does what staff write down afterwards.
+        if (($appointment->wasRecentlyCreated || $appointment->wasChanged()) && $appointment->starts_at->isFuture()) {
             $this->email($appointment, $change);
         }
 

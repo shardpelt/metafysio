@@ -5,7 +5,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
-- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the opening hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the opening hours, the practice's calendar, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Waiting on the owner
@@ -21,12 +21,13 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 None of these depends on the answers above. In this order:
 
-1. `calendar`, then `by-phone`: their cards are in [design/booking.md](design/booking.md#cards). With these, booking works for the practice too. Until then Today always says that there are no appointments.
+1. `by-phone`: its card is in [design/booking.md](design/booking.md#cards). With this one, booking works for the practice too.
 
 ## Recently done
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **The calendar.** A day and a week for the practice, a list of who comes today, and an appointment's page to move it, cancel it or say whether someone came.
 - 2026-12-23: **Emails.** The booker and the practice get one about a booking, a move and a cancellation, with a file for the calendar. Today shows whom to call when one doesn't arrive.
 - 2026-12-23: **Papiamento**, in the spelling of Aruba, on the site and in booking. A draft until the owner has read it.
 - 2026-12-22: **Moving and cancelling.** Whoever booked does it through the link of the appointment, until 24 hours before the visit.
@@ -36,4 +37,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-22: **A key of its own for health data.** `RECORDS_KEY` in `.env`; an `.env` made before today needs one (`php artisan key:generate --show`).
 - 2026-12-22: **Opening hours and time off.** One screen for the week and the days that nobody can book. The site shows the same hours.
 - 2026-12-22: **Specialties.** A page for each thing the practice treats, with the price of a first visit and Book in the first view on a phone. Made for ads to link to; the practice writes them and copies the address.
-- 2026-12-22: **The home page.** The mockup made real: steps, way of working, services and prices, contact, and Call and Book at the bottom of a phone. Book opens WhatsApp until there is booking.
