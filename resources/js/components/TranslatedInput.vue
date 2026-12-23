@@ -24,6 +24,9 @@ const { name } = defineProps<{
 /** "questions[0][text]" in the form is "questions.0.text" for the server. */
 const field = computed(() => name.replaceAll('[', '.').replaceAll(']', ''));
 
+/** What is typed in the main language, for whoever builds on it. */
+const emit = defineEmits<{ main: [text: string] }>();
+
 const locales = usePage().props.locales;
 const mainLocale = Object.keys(locales)[0];
 </script>
@@ -48,6 +51,9 @@ const mainLocale = Object.keys(locales)[0];
                 :name="`${name}[${locale}]`"
                 :default-value="value?.[locale]"
                 :lang="locale"
+                @update:model-value="
+                    locale === mainLocale && emit('main', String($event))
+                "
                 :maxlength="maxlength"
                 :required="required && locale === mainLocale"
                 :aria-invalid="`${field}.${locale}` in errors"

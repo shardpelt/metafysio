@@ -15,7 +15,7 @@ beforeEach(function () {
     ]]);
 });
 
-/** @param  list<string|null>  $answers  in the order of the questions */
+/** @param  list<string|list<string>|null>  $answers  in the order of the questions */
 function answer(array $answers, string $locale = 'en'): TestResponse
 {
     $service = test()->service->fresh();
@@ -66,4 +66,38 @@ test('answers are encrypted, and only on the page of the appointment for staff',
     $this->followingRedirects()->get(AppointmentLink::to('show', $appointment, 'en'))->assertOk()->assertDontSee('Sore');
     $this->actingAsStaff()->get(route('practice.appointments.show', $appointment))
         ->assertInertia(fn ($page) => $page->where('appointment.answers.0.answer', 'Sore back'));
+});
+
+test('a follow-up counts only after the answer it waits for', function () {
+    $this->service->update(['questions' => [
+        ['text' => ['en' => 'Did you have an operation?'], 'kind' => 'yes_no', 'required' => true],
+        ['text' => ['en' => 'When was it?'], 'kind' => 'line', 'required' => true, 'when' => 'yes'],
+        ['text' => ['en' => 'Where does it hurt?', 'nl' => 'Waar doet het pijn?'], 'kind' => 'choices', 'options' => ['en' => "Neck\nLower back", 'nl' => "Nek\nOnderrug"]],
+        ['text' => ['en' => 'Does it move to a leg?'], 'kind' => 'yes_no', 'when' => 'Lower back'],
+    ]]);
+
+    answer(['yes'])->assertSessionHasErrors();
+    answer(['yes', 'In May', ['5']])->assertSessionHasErrors();
+    expect(Appointment::query()->exists())->toBeFalse();
+
+    // Typed, and then the answer above was changed: it was never asked.
+    answer(['no', 'In May', ['0', '1'], 'yes'], 'nl')->assertSessionHasNoErrors();
+    expect(Appointment::sole()->answers)->toBe([
+        ['question' => 'Did you have an operation?', 'answer' => 'Nee'],
+        ['question' => 'Waar doet het pijn?', 'answer' => 'Nek, Onderrug'],
+        ['question' => 'Does it move to a leg?', 'answer' => 'Ja'],
+    ]);
+});
+
+test('the same words after two different answers are two questions', function () {
+    $this->service->update(['questions' => [
+        ['text' => ['en' => 'An operation?'], 'kind' => 'yes_no'],
+        ['text' => ['en' => 'When?'], 'kind' => 'line', 'when' => 'yes'],
+        ['text' => ['en' => 'An accident?'], 'kind' => 'yes_no'],
+        ['text' => ['en' => 'When?'], 'kind' => 'line', 'when' => 'yes'],
+    ]]);
+
+    answer(['yes', 'In May', 'yes', 'Last week'])->assertSessionHasNoErrors();
+
+    expect(array_column(Appointment::sole()->answers, 'answer'))->toBe(['Yes', 'In May', 'Yes', 'Last week']);
 });

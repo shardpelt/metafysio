@@ -142,6 +142,6 @@ DOCKER_HOST=ssh://root@<ip address> SITE_ADDRESS=x docker compose -f compose.dem
 
 ## Update the packages
 
-Dependabot opens a pull request at the start of each month with the small updates, one for PHP and one for JavaScript. Every Monday GitHub looks for packages that are known to be unsafe (`.github/workflows/unsafe-packages.yml`) and mails the owner when it finds one; that can't wait for the month. Both start once these files are on `main` and `main` is the default branch.
+Dependabot opens a pull request at the start of each month with the small updates, one for PHP and one for JavaScript. Every Monday GitHub looks for packages that are known to be unsafe (`.github/workflows/unsafe-packages.yml`) and mails the owner when it finds one; that can't wait for the month. GitHub does both from the default branch.
 
 By hand: `composer update` and `npm update`, then `composer ci:check`, then walk through the app ("Look at a page without a screen"). In a commit of its own. A new major version of Laravel, Inertia or Tailwind is a task by itself: read its upgrade guide first.

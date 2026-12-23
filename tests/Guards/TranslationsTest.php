@@ -4,10 +4,10 @@ use App\Support\Languages;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 
-/** @return Collection<int, string> everything in the public pages, the answers of their form, and the emails, that the pattern catches */
+/** @return Collection<int, string> everything in the public pages, what their forms and small tools say, and the emails, that the pattern catches */
 function findInSite(string $pattern): Collection
 {
-    return collect([resource_path('views/site'), resource_path('views/components/site'), resource_path('views/errors'), resource_path('views/mail'), app_path('Mail'), app_path('Http/Requests/Booking')])
+    return collect([resource_path('views/site'), resource_path('views/components/site'), resource_path('views/errors'), resource_path('views/mail'), app_path('Mail'), app_path('Support'), app_path('Http/Requests/Booking')])
         ->flatMap(fn (string $folder) => File::allFiles($folder))
         ->flatMap(function (SplFileInfo $file) use ($pattern) {
             preg_match_all($pattern, File::get($file->getPathname()), $found);

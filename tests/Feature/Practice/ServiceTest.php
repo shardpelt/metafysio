@@ -69,7 +69,10 @@ test('a service has questions of its own, and none when all are taken away', fun
     $required = [...$question, 'required' => 'on'];
 
     $this->put(route('practice.services.update', $service), [...$values, 'questions' => [$question, $required]])->assertSessionHasNoErrors();
-    expect($service->fresh()->questions->toJson())->toBe('[{"text":{"en":"What can we help you with?"},"kind":"text","required":false},{"text":{"en":"What can we help you with?"},"kind":"text","required":true}]');
+    expect($service->fresh()->questions)->toHaveCount(2)->sequence(
+        fn ($question) => $question->required->toBeFalse()->text->toArray()->toBe(['en' => 'What can we help you with?']),
+        fn ($question) => $question->required->toBeTrue(),
+    );
 
     $this->put(route('practice.services.update', $service), [...$values, 'questions' => array_fill(0, 6, $question)])->assertSessionHasErrors('questions');
     $this->put(route('practice.services.update', $service), [...$values, 'questions' => [['text' => ['nl' => 'Alleen Nederlands'], 'kind' => 'text']]])->assertSessionHasErrors('questions.0.text.en');
@@ -77,3 +80,17 @@ test('a service has questions of its own, and none when all are taken away', fun
     $this->put(route('practice.services.update', $service), $values)->assertSessionHasNoErrors();
     expect($service->fresh()->questions)->toBeEmpty();
 });
+
+test('a question that nobody could answer is refused', function (array $questions, string $error) {
+    $questions = array_map(fn (array $question) => ['text' => ['en' => 'Where does it hurt?'], ...$question], $questions);
+
+    $this->post(route('practice.services.store'), [
+        'name' => ['en' => 'First visit'], 'minutes' => 45, 'practitioners' => [practitioner()->id], 'questions' => $questions,
+    ])->assertSessionHasErrors($error);
+})->with([
+    'nothing to choose from' => [[['kind' => 'choice']], 'questions.0.options.en'],
+    'the same answer twice' => [[['kind' => 'choice', 'options' => ['en' => "Neck\nNeck"]]], 'questions.0.options.en'],
+    'a translation with an answer less' => [[['kind' => 'choice', 'options' => ['en' => "Neck\nBack", 'nl' => 'Nek']]], 'questions.0.options.nl'],
+    'a follow-up to nothing' => [[['kind' => 'line', 'when' => 'yes']], 'questions.0.when'],
+    'a follow-up to an answer that is gone' => [[['kind' => 'choice', 'options' => ['en' => "Neck\nBack"]], ['kind' => 'line', 'when' => 'Knee']], 'questions.1.when'],
+]);

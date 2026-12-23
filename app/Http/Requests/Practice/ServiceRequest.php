@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Practice;
 
-use App\Enums\Scheduling\QuestionKind;
+use App\Concerns\QuestionValidationRules;
+use App\Models\Scheduling\Service;
 use App\Models\User;
-use App\Support\BookingQuestion;
 use App\Support\TranslatedText;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class ServiceRequest extends FormRequest
 {
+    use QuestionValidationRules;
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,10 +27,7 @@ class ServiceRequest extends FormRequest
             'minutes' => ['required', 'integer', 'between:5,240'],
             'price' => ['nullable', 'decimal:0,2', 'between:0,99999'],
             'is_published' => ['boolean'],
-            'questions' => ['array', 'max:'.BookingQuestion::MOST],
-            ...TranslatedText::rules('questions.*.text', max: 200, required: true),
-            'questions.*.kind' => ['required', Rule::enum(QuestionKind::class)],
-            'questions.*.required' => ['sometimes', 'accepted'],
+            ...$this->questionRules(most: Service::MOST_QUESTIONS),
             'practitioners' => ['required', 'array'],
             'practitioners.*' => [Rule::in(User::query()->treating()->pluck('id'))],
         ];

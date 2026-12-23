@@ -3,13 +3,12 @@
 namespace App\Models\Scheduling;
 
 use App\Models\User;
-use App\Support\BookingQuestion;
+use App\Support\Question;
 use App\Support\TranslatedText;
 use Database\Factories\Scheduling\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +25,7 @@ use Illuminate\Support\Collection;
  * @property int $minutes
  * @property string|null $price in the practice's currency; empty means the price is not shown
  * @property bool $is_published
- * @property Collection<int, BookingQuestion> $questions on its booking form
+ * @property Collection<int, Question> $questions on its booking form
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -35,6 +34,9 @@ class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
     use HasFactory, HasUuids;
+
+    /** On its booking form: one that asks more loses people. A longer list comes after booking. */
+    public const int MOST_QUESTIONS = 5;
 
     protected $attributes = ['questions' => '[]'];
 
@@ -50,7 +52,7 @@ class Service extends Model
             'description' => TranslatedText::class,
             'price' => 'decimal:2',
             'is_published' => 'boolean',
-            'questions' => AsCollection::of(BookingQuestion::class),
+            'questions' => Question::class,
         ];
     }
 

@@ -2,15 +2,17 @@
 
 namespace App\Http\Requests\Booking;
 
-use App\Enums\Scheduling\QuestionKind;
+use App\Concerns\AnswersQuestions;
 use App\Models\Scheduling\Service;
-use App\Support\BookingQuestion;
 use App\Support\PhoneNumber;
+use App\Support\Question;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Collection;
 
 class BookingRequest extends VisitorRequest
 {
+    use AnswersQuestions;
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -32,13 +34,7 @@ class BookingRequest extends VisitorRequest
                 'guardian_phone' => ['required', 'string', PhoneNumber::RULE],
                 'guardian_agrees' => ['accepted'],
             ] : [],
-            'answers' => ['array'],
-            ...$this->questions()->mapWithKeys(fn (BookingQuestion $question) => ["answers.{$question->key()}" => [
-                $question->required ? 'required' : 'nullable',
-                'string',
-                // A browser counts the end of a line once and sends it as two.
-                $question->kind === QuestionKind::YesNo ? 'in:yes,no' : 'max:'.$question->kind->length() * 2,
-            ]]),
+            ...$this->answerRules(),
             // People don't see this field; robots fill it in. A browser might too, so the refusal says so.
             'website' => ['prohibited'],
         ];
@@ -76,23 +72,6 @@ class BookingRequest extends VisitorRequest
     }
 
     /**
-     * What was answered, with the words of the question as this person read them.
-     *
-     * @return list<array{question: string, answer: string}>
-     */
-    public function answers(): array
-    {
-        return array_values($this->questions()
-            ->map(fn (BookingQuestion $question) => ['question' => (string) $question->text, 'answer' => match ([$question->kind, $answer = $this->validated("answers.{$question->key()}")]) {
-                [QuestionKind::YesNo, 'yes'] => __('Yes'),
-                [QuestionKind::YesNo, 'no'] => __('No'),
-                default => $answer,
-            }])
-            ->whereNotNull('answer')
-            ->all());
-    }
-
-    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
@@ -106,9 +85,9 @@ class BookingRequest extends VisitorRequest
     }
 
     /**
-     * @return Collection<int, BookingQuestion>
+     * @return Collection<int, Question>
      */
-    private function questions(): Collection
+    protected function questions(): Collection
     {
         $service = $this->route('service');
 

@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\ServiceRequest;
 use App\Models\Scheduling\Service;
 use App\Models\User;
-use App\Support\BookingQuestion;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,7 +28,7 @@ class ServiceController extends Controller
     {
         return Inertia::render('practice/services/Edit', [
             'practitioners' => User::query()->treating()->get(['id', 'name']),
-            'mostQuestions' => BookingQuestion::MOST,
+            'mostQuestions' => Service::MOST_QUESTIONS,
         ]);
     }
 
@@ -45,7 +44,7 @@ class ServiceController extends Controller
         return Inertia::render('practice/services/Edit', [
             'service' => $service,
             'practitioners' => User::query()->treating()->get(['id', 'name']),
-            'mostQuestions' => BookingQuestion::MOST,
+            'mostQuestions' => Service::MOST_QUESTIONS,
             'doneBy' => $service->practitioners()->pluck('users.id'),
         ]);
     }

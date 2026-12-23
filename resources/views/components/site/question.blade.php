@@ -1,22 +1,33 @@
-{{-- One question of the practice's own on the booking form. --}}
+{{-- One question of the practice's own. --}}
 @props(['question'])
+@use(App\Enums\Intake\QuestionKind)
 
 @php
     $name = "answers.{$question->key()}";
     $field = "answers[{$question->key()}]";
     $hint = $question->required ? null : __('You can skip this one.');
+    $several = $question->kind === QuestionKind::Choices;
+    // A browser can't point at a field that it hides, so for a follow-up only the server says that it is missing.
+    $required = $question->required && ! $question->above;
 @endphp
 
-@if ($question->kind === App\Enums\Scheduling\QuestionKind::YesNo)
+@if ($question->answers())
     <fieldset @error($name) aria-describedby="{{ $name }}-error" @enderror>
         <legend class="font-semibold">{{ $question->text }}</legend>
-        @if ($hint)
-            <p class="text-muted-foreground">{{ $hint }}</p>
+        @if ($several || $hint)
+            <p class="text-muted-foreground">{{ $several ? __('You can choose more than one.') : '' }} {{ $hint }}</p>
         @endif
-        <div class="mt-1 flex gap-3">
-            @foreach (['yes' => __('Yes'), 'no' => __('No')] as $value => $label)
-                <label class="flex min-h-12 grow items-center gap-3 rounded-xl border border-muted-foreground bg-card px-4">
-                    <input type="radio" name="{{ $field }}" value="{{ $value }}" @checked(old($name) === $value) @required($question->required) class="size-6 shrink-0 accent-foreground">
+        <div @class(['mt-1 gap-3', 'flex' => $question->kind === QuestionKind::YesNo, 'grid' => $question->kind !== QuestionKind::YesNo])>
+            @foreach ($question->answers() as $value => $label)
+                <label class="flex min-h-12 grow items-center gap-3 rounded-xl border border-muted-foreground bg-card px-4 py-2">
+                    <input
+                        type="{{ $several ? 'checkbox' : 'radio' }}"
+                        name="{{ $field }}{{ $several ? '[]' : '' }}"
+                        value="{{ $value }}"
+                        @checked(in_array((string) $value, (array) old($name), true))
+                        @required($required && ! $several)
+                        class="size-6 shrink-0 accent-foreground"
+                    >
                     {{ $label }}
                 </label>
             @endforeach
@@ -28,8 +39,8 @@
         :name="$field"
         :label="$question->text"
         :$hint
-        :maxlength="$question->kind->length()"
-        :required="$question->required"
-        :rows="$question->kind === App\Enums\Scheduling\QuestionKind::Text ? 4 : null"
+        :maxlength="App\Support\Question::LENGTHS[$question->kind->value]"
+        :$required
+        :rows="$question->kind === QuestionKind::Text ? 4 : null"
     />
 @endif

@@ -99,7 +99,17 @@ const form = service ? update.form(service.id) : store.form();
                 :questions="service?.questions ?? []"
                 :most="mostQuestions"
                 :errors="errors"
-            />
+            >
+                <div>
+                    <h2 class="font-semibold">Questions on the booking form</h2>
+                    <p class="text-sm text-muted-foreground">
+                        The form already asks who comes, the date of birth,
+                        phone and email. At most {{ mostQuestions }} of your
+                        own: every question makes someone give up. Only staff
+                        who treat see the answers.
+                    </p>
+                </div>
+            </QuestionsInput>
 
             <Label for="is_published" class="flex min-h-11 items-center gap-3">
                 <Checkbox

@@ -80,9 +80,7 @@
 
             @if ($service->questions->isNotEmpty())
                 <h2 class="pt-4 text-2xl font-black tracking-tight">{{ __('About your visit') }}</h2>
-                @foreach ($service->questions as $question)
-                    <x-site.question :$question />
-                @endforeach
+                <x-site.questions :questions="$service->questions" />
             @endif
 
             <x-site.trap />
