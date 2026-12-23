@@ -47,9 +47,18 @@ const about = appointment
       ? { name: 'patient', page: patientPage(patient) }
       : null;
 
-/** "/practice/time-off/1?x=2" is the page "time off". */
+/** "/practice/patients/01a2…/export?x=2" is "patients, export": what was opened, and not whose it was. */
 const page = (address: string) =>
-    address.split(/[/?]/)[2]?.replaceAll('-', ' ') || 'today';
+    address
+        .split('?')[0]
+        .split('/')
+        .slice(2)
+        .filter((part) => !/\d/.test(part))
+        .join(', ')
+        .replaceAll('-', ' ') || 'today';
+
+/** The export is a file with a whole dossier. Its line leads to the patient, not to another copy. */
+const link = (address: string) => address.replace(/\/export$/, '');
 </script>
 
 <template>
@@ -94,7 +103,7 @@ const page = (address: string) =>
                     {{ line.action }}
                     <Link
                         v-if="line.address"
-                        :href="line.address"
+                        :href="link(line.address)"
                         class="inline-flex min-h-11 items-center underline underline-offset-4"
                         >{{ page(line.address) }}</Link
                     >

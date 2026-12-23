@@ -154,7 +154,7 @@ function submit() {
                     :href="logout()"
                     as="button"
                     class="mt-4 min-h-11 w-full cursor-pointer text-sm underline underline-offset-4"
-                    @click="locked = false"
+                    @success="locked = false"
                 >
                     Not you? Log out
                 </Link>
