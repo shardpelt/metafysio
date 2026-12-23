@@ -6,6 +6,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { index as messagesIndex } from '@/routes/practice/messages';
 import {
     exportMethod as exportFile,
     index,
@@ -25,6 +26,8 @@ defineProps<{
     coming: AppointmentLine[];
     /** Booked with the same details and never linked, so they would stay. */
     unlinked: AppointmentLine[];
+    /** How many in Messages came from their email address or phone. */
+    messages: number;
 }>();
 </script>
 
@@ -69,6 +72,18 @@ defineProps<{
             </p>
             <AppointmentLines :appointments="unlinked" />
         </template>
+
+        <p v-if="messages > 0" class="mt-10 rounded-xl border bg-card p-5">
+            {{ messages }}
+            {{ messages === 1 ? 'message' : 'messages' }} came from the same
+            email address or phone. Remove what is theirs in
+            <Link
+                :href="messagesIndex()"
+                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                >Messages</Link
+            >
+            too.
+        </p>
 
         <template v-if="coming.length > 0">
             <p class="mt-10 rounded-xl border bg-card p-5 font-medium">

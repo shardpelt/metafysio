@@ -29,7 +29,7 @@ class VisitsController extends Controller
 
         [$coming, $earlier] = Appointment::query()->bookedWith($email)->where('status', '!=', AppointmentStatus::Missed)
             ->with(['service', 'practitioner'])->latest('starts_at')->get()
-            ->partition(fn (Appointment $appointment) => $appointment->starts_at->isFuture());
+            ->partition(fn (Appointment $appointment) => $appointment->status === AppointmentStatus::Booked && $appointment->starts_at->isFuture());
 
         // Or the back button still shows them on a shared phone, after logging out.
         return response()->view('site.booking.visits', ['coming' => $coming->reverse(), 'earlier' => $earlier])

@@ -33,6 +33,7 @@ At the patient's request, the main practitioner erases the whole dossier: detail
 
 - **An appointment that is still coming** has to be cancelled first, so that the patient hears about it.
 - **Appointments that were never linked** but have the same email, or the same name and date of birth, are shown first. They stay unless they are linked, because the app can't know whose they are.
+- **Contact messages** from the same email address or phone are counted, with a link to remove them: a message belongs to no patient.
 - **What stays** is a line in `erasures` and the lines in the audit log: ids, dates and who did it, nothing about the patient.
 - **Backups** still have the dossier until they expire. After a restore, `erasures:apply` removes it again ([recipes.md](../recipes.md#restore-a-backup)).
 - **What the app can't reach:** the emails that were sent, a copy that was downloaded, and anything on paper.

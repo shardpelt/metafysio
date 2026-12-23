@@ -21,7 +21,7 @@
                             <p class="text-muted-foreground">
                                 {{ Str::before($appointment->name, ' ') }} · {{ $appointment->service->name }} · {{ __('With :name', ['name' => $appointment->practitioner->name]) }}
                             </p>
-                            @if ($appointment->starts_at->isFuture())
+                            @if ($appointments === $coming)
                                 <a href="{{ AppointmentLink::to('show', $appointment, app()->getLocale()) }}" class="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">{{ $appointment->isChangeable() ? __('See, move or cancel') : __('See your appointment') }}</a>
                             @elseif ($appointment->service->is_published)
                                 <a href="{{ route('booking.services.show', ['service' => $appointment->service, 'practitioner' => $appointment->practitioner_id]) }}" class="mt-4 flex min-h-12 items-center justify-center rounded-xl border border-foreground px-6 font-semibold">{{ __('Book this again') }}</a>

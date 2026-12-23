@@ -2,6 +2,7 @@
 
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Enums\StaffRole;
+use App\Models\Contact\Message;
 use App\Models\Dossier\Episode;
 use App\Models\Intake\Intake;
 use App\Models\Patients\Patient;
@@ -58,6 +59,15 @@ test('appointments that may also be theirs are shown first', function () {
 
     $this->get(route('practice.patients.erasure.create', $this->patient))->assertInertia(fn (Assert $page) => $page
         ->has('unlinked', 2)->where('unlinked', fn ($lines) => $lines->pluck('id')->sort()->values()->all() === collect([$sameEmail->id, $sameName->id])->sort()->values()->all()));
+});
+
+test('messages that may be theirs are counted, because they stay', function () {
+    $this->patient->update(['phone' => '+2975601234']);
+    foreach (['Ana@example.com', '+2975601234', 'ben@example.com'] as $replyTo) {
+        Message::factory()->create(['reply_to' => $replyTo]);
+    }
+
+    $this->get(route('practice.patients.erasure.create', $this->patient))->assertInertia(fn (Assert $page) => $page->where('messages', 2));
 });
 
 test('only the main practitioner erases', function (StaffRole $role) {

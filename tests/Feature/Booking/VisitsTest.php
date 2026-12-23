@@ -27,6 +27,15 @@ test('whoever has the inbox sees all that was booked with that address, and noth
         ->assertDontSee('Example')->assertDontSee('Cancelled')->assertDontSee('Dan');
 });
 
+test('someone who is already inside before their time gets no link that leads nowhere', function () {
+    $visit = ($this->book)('2027-01-04 09:00', ['status' => AppointmentStatus::Attended]);
+    expect($visit->starts_at->isFuture())->toBeTrue();
+
+    ($this->login)();
+
+    $this->get('/en/visits')->assertSee('Earlier')->assertDontSee("/en/appointments/{$visit->id}", false);
+});
+
 test('the page gives the same answer for an address without visits, and only the one with visits gets an email', function (string $email, bool $sent) {
     ($this->book)('2027-01-11 09:00');
     $mails = Mail::getSymfonyTransport();
