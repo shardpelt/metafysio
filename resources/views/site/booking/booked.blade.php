@@ -20,6 +20,8 @@
 
         @if (session('answered'))
             <p role="status" class="mt-8 rounded-2xl border-2 border-teal bg-card p-5 font-semibold">{{ __('Thank you. We have your answers.') }}</p>
+        @elseif (session('answered_before') && $appointment->intake)
+            <p role="status" class="mt-8 rounded-2xl border-2 border-teal bg-card p-5 font-semibold">{{ __('We already have the answers that were sent first, and those stay. Tell us at your visit what is different.') }}</p>
         @elseif ($appointment->awaitsIntake())
             <h2 class="mt-10 text-2xl font-black tracking-tight">{{ __('A few questions before your visit') }}</h2>
             <p class="mt-2">{{ __('Your answers help us prepare. Only the people who treat you read them.') }}</p>

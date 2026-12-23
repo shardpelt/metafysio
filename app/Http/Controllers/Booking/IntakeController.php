@@ -31,11 +31,17 @@ class IntakeController extends Controller
 
     public function store(IntakeRequest $request, Appointment $appointment): RedirectResponse
     {
+        $sent = $request->session()->get('intake') === $appointment->id;
+
         if ($appointment->awaitsIntake()) {
             // Two that arrive at once: the database keeps the first.
-            $appointment->intake()->createOrFirst([], ['name' => $appointment->service->questionnaire?->name, 'answers' => $request->answers()]);
+            $sent = $appointment->intake()->createOrFirst([], ['name' => $appointment->service->questionnaire?->name, 'answers' => $request->answers()])->wasRecentlyCreated;
+            $request->session()->put('intake', $sent ? $appointment->id : null);
         }
 
-        return redirect()->to(AppointmentLink::to('show', $appointment, app()->getLocale()))->with('answered', true);
+        // Only who sent them hears whether these are the same: anyone else with the link could find them by guessing.
+        $isKept = $sent && $appointment->intake()->first()?->answers == $request->answers();
+
+        return redirect()->to(AppointmentLink::to('show', $appointment, app()->getLocale()))->with($isKept ? 'answered' : 'answered_before', true);
     }
 }

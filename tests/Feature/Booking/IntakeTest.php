@@ -38,6 +38,21 @@ test('the booker answers the questions once, and nobody can read the answers bac
         ->and(DB::table('intakes')->value('answers'))->not->toContain('May');
 });
 
+test('answers that came too late are not thanked for, and nobody learns by guessing which there are', function () {
+    $first = 'We already have the answers that were sent first';
+
+    $this->followingRedirects()->post(($this->page)(), ($this->given)('Since May'))->assertSee('We have your answers.')->assertDontSee($first);
+    // The second tap, and then a correction.
+    $this->followingRedirects()->post(($this->page)(), ($this->given)('Since May'))->assertSee('We have your answers.')->assertDontSee($first);
+    $this->followingRedirects()->post(($this->page)(), ($this->given)('Since June'))->assertSee($first)->assertDontSee('We have your answers.');
+
+    // Someone else with the link, who guesses right.
+    $this->flushSession();
+    $this->followingRedirects()->post(($this->page)(), ($this->given)('Since May'))->assertSee($first)->assertDontSee('We have your answers.');
+
+    expect(Intake::sole()->answers[0]['answer'])->toBe('Since May');
+});
+
 test('what is missing is said, and nothing is kept', function () {
     $this->from(($this->page)())->followingRedirects()->post(($this->page)(), ($this->given)(''))
         ->assertSee('Not sent yet.')->assertSee('Answer this question.');

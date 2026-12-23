@@ -12,7 +12,7 @@ What the practitioner wants to know before a visit, asked after booking. **Built
 
 1. The page after booking has the button "Answer the questions", and the confirmation and the reminder say that there are some. No email says which: a phone shows it on its lock screen.
 2. The questions are on a page of their own, behind the same link as the appointment, in the language of the booker. The page doesn't say who comes or for what.
-3. It is sent once. **Nobody can read the answers back there,** also not the booker, because links are forwarded and inboxes are shared. What was forgotten is told at the visit.
+3. It is sent once. **Nobody can read the answers back there,** also not the booker, because links are forwarded and inboxes are shared. What was forgotten is told at the visit. Whoever sends them again reads that the first ones stay. Only the browser that sent them hears it when both are the same (a second tap), because anyone else could find the answers by guessing.
 
 The link stops when the visit starts. Someone who doesn't fill it in can come just the same; the appointment then says to staff that it isn't filled in. Half of it is never kept: what has to be answered is asked again on the same page.
 
