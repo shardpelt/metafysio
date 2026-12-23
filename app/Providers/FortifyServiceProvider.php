@@ -91,9 +91,12 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($this->text($request, Fortify::username())).'|'.InternetLine::of($request));
+            $line = InternetLine::of($request);
+            $throttleKey = Str::transliterate(Str::lower($this->text($request, Fortify::username())).'|'.$line);
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // Per line too: each try keeps the server busy for half a second, and with another address each time the first
+            // limit never comes. Not lower, because everyone at the practice shares a line.
+            return [Limit::perMinute(5)->by($throttleKey), Limit::perMinute(20)->by($line)];
         });
 
         RateLimiter::for('passkeys', function (Request $request) {

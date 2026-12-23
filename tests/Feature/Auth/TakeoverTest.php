@@ -129,6 +129,20 @@ test('five passwords a minute is the most for a login, also with other capitals,
     $guess(6)->assertTooManyRequests();
 });
 
+test('twenty logins a minute is the most from one line, whatever the address, so nobody keeps the whole site busy', function () {
+    $try = fn (string $line, int $i) => $this->withServerVariables(['REMOTE_ADDR' => $line])
+        ->post(route('login.store'), ['email' => "person{$i}@example.com", 'password' => 'wrong']);
+
+    foreach (range(1, 20) as $i) {
+        $try("2001:db8:0:{$i}::1", $i)->assertSessionHasErrors('email');
+    }
+    $try('2001:db8:0:21::1', 21)->assertTooManyRequests();
+    $try('2001:db8:1::1', 22)->assertSessionHasErrors('email');
+
+    $this->travel(61)->seconds();
+    $try('2001:db8:0:23::1', 23)->assertSessionHasErrors('email');
+});
+
 test('ten tries a minute is the most for a passkey, from one line', function () {
     $try = fn (int $i) => $this->withServerVariables(['REMOTE_ADDR' => "2001:db8:0:{$i}::1"])
         ->postJson(route('passkey.login'), ['credential' => ['id' => 'a passkey']]);
