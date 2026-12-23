@@ -122,6 +122,12 @@ class Appointment extends Model
         return $this->hasOne(Intake::class);
     }
 
+    /** Another number after each change, for a page that has to know whether it still shows how things are. */
+    public function version(): int
+    {
+        return $this->updated_at->unix();
+    }
+
     /** Whether there are questions that the booker can still answer. */
     public function awaitsIntake(): bool
     {

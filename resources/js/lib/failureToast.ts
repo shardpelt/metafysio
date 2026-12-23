@@ -5,6 +5,7 @@ import { lock } from '@/lib/lock';
 const messages: Record<number, string> = {
     403: 'This is not for your login.',
     404: 'This is not there any more. Load the page again to see what is.',
+    409: 'This was changed in the meantime. Load the page again to see how it is now.',
     419: 'This page was open for too long. Copy what you typed, and load it again.',
     429: 'That was too often. Wait a minute and try again.',
     503: 'The app is being updated. What you typed is still here, so try again in a minute.',

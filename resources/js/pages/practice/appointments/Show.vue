@@ -35,6 +35,8 @@ type Answers = { question: string; answer: string }[];
 const { appointment, patient } = defineProps<{
     appointment: {
         id: string;
+        /** Which version of the appointment this page shows. */
+        seen: number;
         date: string;
         moment: string;
         service: string;
@@ -225,6 +227,11 @@ const labels = {
                     v-slot="{ processing }"
                 >
                     <input type="hidden" name="status" :value="status" />
+                    <input
+                        type="hidden"
+                        name="seen"
+                        :value="appointment.seen"
+                    />
                     <Button
                         size="lg"
                         :variant="status === 'attended' ? 'default' : 'outline'"
@@ -277,6 +284,11 @@ const labels = {
                                 type="hidden"
                                 name="status"
                                 value="cancelled"
+                            />
+                            <input
+                                type="hidden"
+                                name="seen"
+                                :value="appointment.seen"
                             />
                             <Button
                                 size="lg"

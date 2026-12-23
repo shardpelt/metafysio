@@ -23,6 +23,7 @@ use App\Http\Controllers\Practice\StaffController;
 use App\Http\Controllers\Practice\TextController;
 use App\Http\Controllers\Practice\TimeOffController;
 use App\Http\Controllers\Practice\TodayController;
+use App\Http\Middleware\AsStaffSawIt;
 use App\Http\Middleware\LogLook;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
@@ -34,8 +35,8 @@ Route::get('/', TodayController::class)->middleware(LogLook::class)->name('today
 
 Route::middleware(['can:patients', LogLook::class])->group(function () {
     Route::get('calendar', CalendarController::class)->name('calendar');
-    Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy']);
-    Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->name('appointments.status.update');
+    Route::resource('appointments', AppointmentController::class)->except(['index', 'destroy'])->middlewareFor('update', AsStaffSawIt::class);
+    Route::put('appointments/{appointment}/status', [AppointmentStatusController::class, 'update'])->middleware(AsStaffSawIt::class)->name('appointments.status.update');
 
     Route::singleton('appointments.patient', AppointmentPatientController::class)->only(['edit', 'update']);
 

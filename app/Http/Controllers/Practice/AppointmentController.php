@@ -34,6 +34,11 @@ class AppointmentController extends Controller
         $person = $patient ?? $from;
         $start = $from ? PracticeClock::local($from->starts_at)->addWeek() : null;
 
+        // After a visit of long ago: the first such day that is still to come.
+        while ($start?->isPast()) {
+            $start = $start->addWeek();
+        }
+
         return Inertia::render('practice/appointments/Create', [
             'services' => Service::query()->listed()->get()->map(fn (Service $service) => [
                 'id' => $service->id,
@@ -75,6 +80,7 @@ class AppointmentController extends Controller
         return Inertia::render('practice/appointments/Show', [
             'appointment' => [
                 'id' => $appointment->id,
+                'seen' => $appointment->version(),
                 'date' => $start->toDateString(),
                 'moment' => $start->isoFormat('dddd D MMMM YYYY, LT'),
                 'service' => (string) $appointment->service->name,
@@ -113,6 +119,7 @@ class AppointmentController extends Controller
 
         return Inertia::render('practice/appointments/Move', [
             'id' => $appointment->id,
+            'seen' => $appointment->version(),
             // Not "name": that is the app's, on every page.
             'person' => $appointment->name,
             'moment' => PracticeClock::words($appointment->starts_at),

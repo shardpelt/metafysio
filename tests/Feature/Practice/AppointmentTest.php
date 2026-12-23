@@ -7,6 +7,7 @@ use App\Models\Scheduling\Service;
 use App\Models\User;
 use App\Support\PracticeClock;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // It is Monday 4 January 2027, eight in the morning on Aruba.
@@ -20,6 +21,12 @@ beforeEach(function () {
 function appointmentAt(string $at, array $details = []): Appointment
 {
     return Appointment::factory()->for(test()->service)->at($at)->create(['email' => 'booker@example.com', ...$details]);
+}
+
+/** Sent from a page that shows the appointment as it is now. */
+function putAsSeen(string $route, Appointment $appointment, array $values): TestResponse
+{
+    return test()->put(route("practice.appointments.{$route}", $appointment), [...$values, 'seen' => $appointment->fresh()->version()]);
 }
 
 test('staff see everything about an appointment', function () {
@@ -43,7 +50,7 @@ test('staff move it to any time, and the booker gets an email', function () {
             // The layout shows the name of the app, which a page could overwrite.
             ->where('name', config('app.name')));
     // Sunday evening, when the practice is closed.
-    $this->put(route('practice.appointments.update', $appointment), ['date' => '2027-01-10', 'time' => '20:10'])
+    putAsSeen('update', $appointment, ['date' => '2027-01-10', 'time' => '20:10'])
         ->assertRedirect(route('practice.appointments.show', $appointment));
 
     expect($appointment->refresh()->starts_at)->toEqual(PracticeClock::utc('2027-01-10 20:10'));
@@ -54,7 +61,7 @@ test('only another appointment is in the way', function () {
     appointmentAt('2027-01-11 10:00');
     $appointment = appointmentAt('2027-01-11 09:00');
 
-    $this->put(route('practice.appointments.update', $appointment), ['date' => '2027-01-11', 'time' => '09:30'])
+    putAsSeen('update', $appointment, ['date' => '2027-01-11', 'time' => '09:30'])
         ->assertSessionHasErrors(['time' => 'Another appointment is in the way. Choose another time.']);
 
     expect($appointment->refresh()->starts_at)->toEqual(PracticeClock::utc('2027-01-11 09:00'));
@@ -62,14 +69,14 @@ test('only another appointment is in the way', function () {
 });
 
 test('a year that was typed wrong is refused', function (string $date) {
-    $this->put(route('practice.appointments.update', appointmentAt('2027-01-11 09:00')), ['date' => $date, 'time' => '09:00'])
+    putAsSeen('update', appointmentAt('2027-01-11 09:00'), ['date' => $date, 'time' => '09:00'])
         ->assertSessionHasErrors('date');
 })->with(['0027-01-11', '2207-01-11']);
 
 test('what became of an appointment', function (string $at, AppointmentStatus $from, AppointmentStatus $to, bool $allowed) {
     $appointment = appointmentAt($at, ['status' => $from]);
 
-    $answer = $this->put(route('practice.appointments.status.update', $appointment), ['status' => $to->value]);
+    $answer = putAsSeen('status.update', $appointment, ['status' => $to->value]);
 
     $allowed ? $answer->assertRedirect(route('practice.appointments.show', $appointment)) : $answer->assertConflict();
     expect($appointment->refresh()->status)->toBe($allowed ? $to : $from);
@@ -85,7 +92,7 @@ test('what became of an appointment', function (string $at, AppointmentStatus $f
 ]);
 
 test('the booker hears that it is cancelled, but nothing about a visit that is over', function () {
-    $status = fn (Appointment $appointment, string $status) => $this->put(route('practice.appointments.status.update', $appointment), ['status' => $status])->assertRedirect();
+    $status = fn (Appointment $appointment, string $status) => putAsSeen('status.update', $appointment, ['status' => $status])->assertRedirect();
 
     $status(appointmentAt('2027-01-04 07:00'), 'attended');
     $status(appointmentAt('2027-01-04 06:00'), 'cancelled');
@@ -95,11 +102,34 @@ test('the booker hears that it is cancelled, but nothing about a visit that is o
     Mail::assertQueued(AppointmentMail::class, 1);
 });
 
+test('what was changed since staff opened the page stays as it is, and they see how it is now', function () {
+    $appointment = appointmentAt('2027-01-11 09:00');
+    $this->get(route('practice.appointments.edit', $appointment))->assertInertia(fn (Assert $page) => $page->where('seen', $appointment->updated_at->unix()));
+    $this->get(route('practice.appointments.show', $appointment))->assertInertia(fn (Assert $page) => $page->where('appointment.seen', $appointment->updated_at->unix()));
+    $seen = ['seen' => $appointment->updated_at->unix()];
+
+    // The booker moves it a week, through the link.
+    $this->travel(5)->minutes();
+    $appointment->update(['starts_at' => PracticeClock::utc('2027-01-18 14:00'), 'ends_at' => PracticeClock::utc('2027-01-18 14:45')]);
+
+    foreach ([$seen, []] as $what) {
+        $this->put(route('practice.appointments.update', $appointment), ['date' => '2027-01-11', 'time' => '09:00', ...$what])
+            ->assertRedirect(route('practice.appointments.show', $appointment))
+            ->assertInertiaFlash('toast.type', 'error');
+        $this->put(route('practice.appointments.status.update', $appointment), ['status' => 'cancelled', ...$what])
+            ->assertRedirect(route('practice.appointments.show', $appointment))
+            ->assertInertiaFlash('toast.type', 'error');
+    }
+
+    expect($appointment->refresh())->status->toBe(AppointmentStatus::Booked)->starts_at->toEqual(PracticeClock::utc('2027-01-18 14:00'));
+    Mail::assertNothingQueued();
+});
+
 test('only one that is booked can be moved', function () {
     $appointment = appointmentAt('2027-01-11 09:00', ['status' => AppointmentStatus::Cancelled]);
 
     $this->get(route('practice.appointments.edit', $appointment))->assertRedirect(route('practice.appointments.show', $appointment));
-    $this->put(route('practice.appointments.update', $appointment), ['date' => '2027-01-12', 'time' => '09:00'])->assertConflict();
+    putAsSeen('update', $appointment, ['date' => '2027-01-12', 'time' => '09:00'])->assertConflict();
 });
 
 /** @return array<string, string|null> what staff type during a call */
@@ -155,6 +185,17 @@ test('the next visit is a week later at the same time, for the same person', fun
     ]));
 });
 
+test('the next visit after one of long ago is on a day that is still to come', function (string $before, string $next) {
+    $appointment = appointmentAt($before);
+
+    $this->get(route('practice.appointments.create', ['from' => $appointment->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('proposal.date', $next)->where('proposal.time', PracticeClock::local($appointment->starts_at)->format('H:i')));
+})->with([
+    'two months' => ['2026-11-05 09:00', '2027-01-07'],
+    'today, but later' => ['2026-12-28 09:00', '2027-01-04'],
+    'today, but over' => ['2026-12-28 07:00', '2027-01-11'],
+]);
+
 test('an appointment is with whoever staff choose, and the next visit stays with them', function () {
     $colleague = User::factory()->create();
 
@@ -172,11 +213,11 @@ test('a colleague takes an appointment over, if they have the time', function ()
     $same = ['date' => '2027-01-11', 'time' => '09:00'];
     $other = Appointment::factory()->for($colleague, 'practitioner')->at('2027-01-11 09:15')->create();
 
-    $this->put(route('practice.appointments.update', $appointment), [...$same, 'practitioner' => $colleague->id])->assertSessionHasErrors('time');
+    putAsSeen('update', $appointment, [...$same, 'practitioner' => $colleague->id])->assertSessionHasErrors('time');
     $other->delete();
-    $this->put(route('practice.appointments.update', $appointment), [...$same, 'practitioner' => $colleague->id])->assertSessionHasNoErrors();
+    putAsSeen('update', $appointment, [...$same, 'practitioner' => $colleague->id])->assertSessionHasNoErrors();
     // Moved by someone else, it stays with whoever has it.
-    $this->put(route('practice.appointments.update', $appointment), [...$same, 'time' => '10:00'])->assertSessionHasNoErrors();
+    putAsSeen('update', $appointment, [...$same, 'time' => '10:00'])->assertSessionHasNoErrors();
 
     expect($appointment->refresh())->practitioner_id->toBe($colleague->id)->starts_at->toEqual(PracticeClock::utc('2027-01-11 10:00'));
 });

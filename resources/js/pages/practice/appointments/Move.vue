@@ -14,6 +14,8 @@ defineOptions({
 
 defineProps<{
     id: string;
+    /** Which version of the appointment this page shows. */
+    seen: number;
     person: string;
     moment: string;
     date: string;
@@ -34,6 +36,7 @@ defineProps<{
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
+            <input type="hidden" name="seen" :value="seen" />
             <PractitionerSelect
                 :practitioners="practitioners"
                 :chosen="practitioner"
