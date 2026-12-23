@@ -42,7 +42,7 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 - **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. Email and date of birth may be missing.
 - **The next visit** (built): from an appointment, make another one for the same person, with the details filled in, a week later at the same time. Patients come back weekly, so this is the button used most.
 - **Move, cancel, attended, missed** (built). Staff move it to any time; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
-- **Time off** over existing appointments is allowed. It shows which ones are in the way, to move or cancel them one by one.
+- **Time off** over existing appointments is allowed (built). It shows which ones are in the way, to move or cancel them one by one.
 - **Per campaign:** how many appointments came, how many were attended.
 
 ## Free times

@@ -14,6 +14,8 @@ export type TimeOff = {
     from: string;
     until: string;
     note: string | null;
+    /** Appointments to move or cancel. */
+    inTheWay: { id: string; moment: string; name: string }[];
 };
 
 export type Service = {

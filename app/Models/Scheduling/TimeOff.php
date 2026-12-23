@@ -2,11 +2,13 @@
 
 namespace App\Models\Scheduling;
 
+use App\Enums\Scheduling\AppointmentStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -38,6 +40,21 @@ class TimeOff extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Appointments that someone still has to move or cancel, because the practice is away then.
+     *
+     * @return Collection<int, Appointment>
+     */
+    public function inTheWay(): Collection
+    {
+        return Appointment::query()
+            ->where('status', AppointmentStatus::Booked)
+            ->where('starts_at', '<', $this->ends_at)
+            ->where('ends_at', '>', $this->starts_at->max(now()))
+            ->orderBy('starts_at')
+            ->get();
     }
 
     /**

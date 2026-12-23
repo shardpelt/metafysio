@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Practice;
 use App\Actions\Scheduling\SaveOpeningHours;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\OpeningHoursRequest;
+use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\OpeningHour;
 use App\Models\Scheduling\TimeOff;
 use App\Support\PracticeClock;
@@ -29,6 +30,11 @@ class OpeningHoursController extends Controller
                 'from' => $show($timeOff->starts_at),
                 'until' => $show($timeOff->ends_at),
                 'note' => $timeOff->note,
+                'inTheWay' => $timeOff->inTheWay()->map(fn (Appointment $appointment) => [
+                    'id' => $appointment->id,
+                    'moment' => PracticeClock::words($appointment->starts_at),
+                    'name' => $appointment->name,
+                ]),
             ]),
         ]);
     }

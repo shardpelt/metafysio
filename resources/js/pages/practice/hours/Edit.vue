@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import { Plus, X } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import Heading from '@/components/Heading.vue';
@@ -7,6 +7,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { show } from '@/routes/practice/appointments';
 import { edit, update } from '@/routes/practice/hours';
 import { destroy, store } from '@/routes/practice/time-off';
 import type { OpeningHour, TimeOff } from '@/types';
@@ -206,6 +207,19 @@ watch(firstDay, (day) => {
                         >
                             {{ stretch.note }}
                         </p>
+                        <template v-if="stretch.inTheWay.length > 0">
+                            <p class="mt-2 text-sm text-destructive">
+                                Still booked then. Move or cancel:
+                            </p>
+                            <Link
+                                v-for="appointment in stretch.inTheWay"
+                                :key="appointment.id"
+                                :href="show(appointment.id)"
+                                class="flex min-h-11 items-center text-sm underline underline-offset-4"
+                                >{{ appointment.moment }}:
+                                {{ appointment.name }}</Link
+                            >
+                        </template>
                     </div>
                     <Form
                         v-bind="destroy.form(stretch.id)"

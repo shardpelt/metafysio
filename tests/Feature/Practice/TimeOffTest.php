@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\Scheduling\AppointmentStatus;
+use App\Models\Scheduling\Appointment;
+use App\Models\Scheduling\Service;
 use App\Models\Scheduling\TimeOff;
+use App\Support\PracticeClock;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -50,3 +54,26 @@ test('time off that is not possible is refused', function (array $times, string 
     'it ends before it starts' => [['starts_at' => '2026-12-24T09:00', 'ends_at' => '2026-12-24T08:00'], 'ends_at'],
     'a day is missing' => [['starts_at' => 'T00:00', 'ends_at' => '2026-12-24T08:00'], 'starts_at'],
 ]);
+
+test('time off shows which appointments are in the way', function () {
+    $appointments = Appointment::factory()->for(Service::factory()->create(['minutes' => 60]));
+    $appointments->at('2026-12-24 11:00')->create(['name' => 'Second Person']);
+    // Starts before the time off, but isn't over yet.
+    $appointments->at('2026-12-24 08:30')->create(['name' => 'First Person']);
+    // Touching is not in the way.
+    $appointments->at('2026-12-24 07:30')->create();
+    $appointments->at('2026-12-24 12:00')->create();
+    $appointments->at('2026-12-24 09:30')->cancelled()->create();
+    // What is over needs nothing any more, whether or not someone wrote down that they came.
+    $appointments->at('2026-12-21 09:00')->create();
+    $appointments->at('2026-12-22 14:00')->create(['status' => AppointmentStatus::Missed]);
+
+    TimeOff::create(['starts_at' => PracticeClock::utc('2026-12-21 08:00'), 'ends_at' => PracticeClock::utc('2026-12-22 18:00')]);
+    TimeOff::create(['starts_at' => PracticeClock::utc('2026-12-24 09:00'), 'ends_at' => PracticeClock::utc('2026-12-24 12:00')]);
+
+    $this->get(route('practice.hours.edit'))->assertInertia(fn (Assert $page) => $page
+        ->has('timeOff.0.inTheWay', 0)
+        ->has('timeOff.1.inTheWay', 2)
+        ->where('timeOff.1.inTheWay.0.name', 'First Person')
+        ->where('timeOff.1.inTheWay.1.moment', 'Thursday 24 December, 11:00 AM'));
+});
