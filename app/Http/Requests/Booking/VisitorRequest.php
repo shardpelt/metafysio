@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
  */
 abstract class VisitorRequest extends FormRequest
 {
+    /** An hour, of one form. */
+    public const int MOST_PER_SENDER = 5;
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -37,13 +40,19 @@ abstract class VisitorRequest extends FormRequest
         }
     }
 
+    /** What is counted for one email address or phone number. */
+    public static function senderKey(string $sender): string
+    {
+        return static::class.':'.hash('sha256', Str::lower($sender));
+    }
+
     /**
      * @return array<string, int> how many an hour of this form, per sender and per internet line
      */
     private function limits(): array
     {
         return [
-            static::class.':'.hash('sha256', Str::lower($this->sender())) => 5,
+            static::senderKey($this->sender()) => self::MOST_PER_SENDER,
             // Not lower, because many phones on a mobile network share one.
             static::class.':'.hash('sha256', InternetLine::of($this)) => 30,
         ];

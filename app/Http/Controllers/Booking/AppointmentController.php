@@ -133,8 +133,14 @@ class AppointmentController extends Controller
             return $this->toPage($appointment);
         }
 
-        // Each move sends an email, so nobody can use it to fill someone's inbox.
-        if (RateLimiter::tooManyAttempts($limit = "move:{$appointment->id}", 3)) {
+        // Each move sends an email, so nobody can use it to fill someone's inbox. It counts as a booking with that
+        // address too, or five appointments would give five times as many.
+        $limits = ["move:{$appointment->id}" => 3];
+        if ($appointment->email) {
+            $limits[BookingRequest::senderKey($appointment->email)] = BookingRequest::MOST_PER_SENDER;
+        }
+
+        if (array_any($limits, fn (int $most, string $key) => RateLimiter::tooManyAttempts($key, $most))) {
             return $this->toPage($appointment)->with('limited', true);
         }
 
@@ -148,7 +154,9 @@ class AppointmentController extends Controller
 
         // A second tap moved nothing.
         if ($appointment->wasChanged()) {
-            RateLimiter::hit($limit, decaySeconds: 3600);
+            foreach (array_keys($limits) as $key) {
+                RateLimiter::hit($key, decaySeconds: 3600);
+            }
         }
 
         return $this->toPage($appointment)->with('moved', true);

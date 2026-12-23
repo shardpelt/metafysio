@@ -153,6 +153,35 @@ test('three moves an hour is the most, because each one sends an email', functio
     expect($this->appointment->refresh()->status)->toBe(AppointmentStatus::Cancelled);
 });
 
+test('five emails an hour is the most for one address, bookings and moves of all its appointments together', function () {
+    $this->appointment->update(['email' => 'booker@example.com']);
+    $others = Appointment::factory()->for($this->service)->count(2)->sequence(
+        ['starts_at' => PracticeClock::utc('2027-01-18 09:00'), 'ends_at' => PracticeClock::utc('2027-01-18 09:45')],
+        ['starts_at' => PracticeClock::utc('2027-01-25 09:00'), 'ends_at' => PracticeClock::utc('2027-01-25 09:45')],
+    )->create(['email' => 'Booker@example.com']);
+    $move = function (Appointment $appointment, string $start) {
+        $this->put(AppointmentLink::to('show', $appointment->refresh(), 'en'), ['start' => $start]);
+
+        return $appointment->refresh()->starts_at->equalTo(PracticeClock::utc($start));
+    };
+    $book = fn (string $email) => $this->post("/en/book/{$this->service->id}", [
+        'start' => '2027-02-01T09:00', 'name' => 'Example Person', 'birth_day' => '14', 'birth_month' => '5', 'birth_year' => '1990', 'phone' => '560 1234', 'email' => $email,
+    ]);
+
+    expect($move($this->appointment, '2027-01-11T10:00'))->toBeTrue()
+        ->and($move($this->appointment, '2027-01-11T11:00'))->toBeTrue()
+        ->and($move($others[0], '2027-01-18T10:00'))->toBeTrue()
+        ->and($move($others[0], '2027-01-18T11:00'))->toBeTrue()
+        ->and($move($others[1], '2027-01-25T10:00'))->toBeTrue()
+        ->and($move($others[1], '2027-01-25T11:00'))->toBeFalse();
+    $book('BOOKER@example.com')->assertSessionHas('limited');
+    $book('someone@example.com')->assertSessionMissing('limited');
+
+    // Cancelling is always possible.
+    $this->delete(AppointmentLink::to('show', $others[1], 'en'));
+    expect($others[1]->refresh()->status)->toBe(AppointmentStatus::Cancelled);
+});
+
 test('it also works while booking is closed', function () {
     config(['practice.booking.open' => false]);
 

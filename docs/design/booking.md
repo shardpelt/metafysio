@@ -34,7 +34,7 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 - **Opening a link never changes anything,** because programs that check emails open every link in them. Cancelling and moving are buttons on a page, each with a second step that says what will happen.
 - **Moving** (`MoveAppointment`) offers the free times of the same practitioner. Another one is a new appointment, or a call. The appointment isn't in its own way, so it can move by a quarter of an hour. It keeps its length and price, also when the service changed.
 - **Cancelling** (`CancelAppointment`) is final. The page then says that it is cancelled, with Book.
-- **At most three moves an hour,** because each one sends an email. A second tap moves nothing and doesn't count.
+- **At most three moves an hour,** because each one sends an email. A move also counts for the five appointments an hour of its email address, so that several appointments don't give more. A second tap moves nothing and doesn't count. Cancelling is always possible.
 
 ## For the practice
 
@@ -152,7 +152,7 @@ The link in an email opens the page of step 5: [Moving and cancelling](#moving-a
 - **Someone books from another timezone:** always Aruba time, and it says so.
 - **The practitioner is ill:** time off for today, then call or email from the list of appointments in the way.
 - **A robot fills in the form:** a field that people don't see. Who fills it in is refused in words, not in silence, because a browser that fills in forms can do it for a person too.
-- **Someone fills the calendar, or another person's inbox:** at most 5 appointments an hour per email address and 30 per internet line (`App\Support\InternetLine`), not lower, because many phones on a mobile network share one, and over IPv6 a few lines can count as one. Only appointments that were made count. It isn't Laravel's own middleware: that one answers how many attempts are left, and so tells whether an email address was used. A code by email only if this turns out not to be enough.
+- **Someone fills the calendar, or another person's inbox:** at most 5 appointments an hour per email address and 30 per internet line (`App\Support\InternetLine`), not lower, because many phones on a mobile network share one, and over IPv6 a few lines can count as one. Only appointments that were made or moved count. It isn't Laravel's own middleware: that one answers how many attempts are left, and so tells whether an email address was used. A code by email only if this turns out not to be enough.
 
 ## Left out on purpose
 
