@@ -14,14 +14,14 @@ Copy services. The files are listed in [codestyle.md](codestyle.md#2-the-example
 ## Add a page to the site
 
 1. A route in `routes/site.php`, a controller in `App\Http\Controllers\Site`, a view in `resources/views/site/` inside `<x-site.layout :title="…" :description="…">`.
-2. Its texts in `__('…')`, and their translations in `lang/nl.json`. `tests/Guards/TranslationsTest.php` names the ones you forgot.
+2. Its texts in `__('…')`, and their translations in every file of `lang/`. `tests/Guards/TranslationsTest.php` names the ones you forgot.
 3. A test in `tests/Feature/Site/`. The rules for its content are in [design/site.md](design/site.md#rules-for-every-public-page).
 
 ## Add a text the practice can edit
 
 1. A line in `config/texts.php`, in its group: name, label, maximum length, our English text (or `''` for what only the practice knows; then the page leaves it out while it is empty). `'multiline' => true` for more than one line, `'format'` for a phone number or an email address. A new group gets its own screen by itself.
 2. On the page: `{{ $texts['group.name'] }}`.
-3. Its translation in `lang/nl.json`, unless our text is empty.
+3. Its translation in every file of `lang/`, unless our text is empty.
 
 ## Add a language
 
@@ -137,7 +137,7 @@ It sends the code to the server, builds and starts it there, and prints the user
 
 **The practice side** is at `/practice`: log in as `practice@example.com` with `password`. For the six digits, add an account to an app such as Google Authenticator by hand, with the key in `UserFactory::TWO_FACTOR_SECRET`.
 
-**Ask whoever gets the password to type made-up people too.** The demo has no backups, no audit log and a login that everyone who works on it knows.
+**Ask whoever gets the password to type made-up people too.** The demo has no backups, and logins that everyone who reads this repository knows.
 
 When something is wrong, this shows why. For the web address, fill in anything:
 

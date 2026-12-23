@@ -2,7 +2,7 @@
 
 What the law asks, what the app does about it, and what is still missing. Read it before any work that touches a person's data.
 
-Read from the law texts themselves on 21 December 2026. **This is not legal advice: a lawyer confirms it before real patient data goes in** ([QUESTIONS.md](QUESTIONS.md), L1 to L7).
+Read from the law texts themselves on 21 December 2026. **This is not legal advice: a lawyer confirms it before real patient data goes in** ([QUESTIONS.md](QUESTIONS.md), L1 to L8).
 
 ## Who is who
 

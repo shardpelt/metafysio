@@ -18,7 +18,7 @@ flowchart LR
     public -.->|queue in Redis| mail[Emails]
 ```
 
-Built today: the home page of the site and a page per specialty, booking from a service to the confirmation on the screen, the practice's login with a second factor, its page for today, its opening hours and time off, its staff, the texts of the site, and services: the list that the practice edits and the site shows. That last one is a full slice through all layers, and the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
+What is built is in the table below. Services, the list that the practice edits and the site shows, go through every layer: they are the example that new features copy ([codestyle.md](codestyle.md#2-the-example-to-copy)).
 
 ## Surfaces
 
@@ -28,7 +28,7 @@ A surface is a part of the app for one kind of person. Who is looking decides wh
 |---|---|---|---|---|---|
 | **Site** | everyone | `/{locale}/…` | Blade, `resources/views/site/` | `App\Http\Controllers\Site` | Built: home, specialties, and what search engines and shared links need |
 | **Booking** | everyone | `/{locale}/book/…`, `/{locale}/appointments/…`, `/{locale}/contact`, `/{locale}/visits` | Blade, `resources/views/site/booking/` | `App\Http\Controllers\Booking` | Built: services, times, form, confirmation, move and cancel ([design/booking.md](design/booking.md)), the contact form ([design/site.md](design/site.md#pages)), and someone's own visits after a link by email ([design/booking.md](design/booking.md#your-visits)). Closed on the live site |
-| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, patients, messages, campaigns, opening hours and time off, services, specialties, texts, staff, audit log |
+| **Practice** | staff | `/practice/…` | Inertia, `resources/js/pages/practice/` | `App\Http\Controllers\Practice` | Built: today, calendar, appointments, patients with their episodes, messages, opening hours and time off, services, questionnaires, complaints, specialties, texts, campaigns, staff, audit log |
 | **Settings** | staff | `/settings/…` | Inertia, `resources/js/pages/settings/` | `App\Http\Controllers\Settings` | Built: own profile, password, second factor, passkeys |
 
 Each surface has one route file, required from `routes/web.php`, which also gives the group its middleware and its name prefix (`site.`, `booking.`, `practice.`).
@@ -158,12 +158,12 @@ The rules this answers are in [privacy-and-law.md](privacy-and-law.md); the orde
 Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUESTIONS.md](QUESTIONS.md)):
 
 - One server in the EU, running the app, a queue worker, the scheduler, PostgreSQL and Redis from Docker images, with an encrypted disk. Only the web server is reachable from outside.
-- What handles HTTPS in front of the app is a trusted proxy for the app. Otherwise it thinks everything is plain HTTP, and its links, cookies and HTTPS header are wrong. The files it serves itself get `nosniff` there. It compresses pages: the one with all free times is 460 KB of text and 9 KB compressed.
+- What handles HTTPS in front of the app is a trusted proxy for the app. Otherwise it thinks everything is plain HTTP, and its links, cookies and HTTPS header are wrong. The app also has to see the visitor's own address, because the limits against robots count by it. Over IPv6 Docker's own proxy hides that address, and then all visitors share one limit. The files it serves itself get `nosniff` there. It compresses pages: the one with all free times is 460 KB of text and 9 KB compressed.
 - Redis keeps its data on disk, because the queue and the sessions are in it.
 - Encrypted backups every day, at a second company, gone within 60 days. A restore is tried before going live and then regularly.
 - Keys (`APP_KEY`, `RECORDS_KEY`, the backup key) in two places outside the server.
 - A mail service with servers in the EU and a processing agreement, such as Postmark, Mailgun or Resend (check where each keeps its data). No tracking of opens or clicks. SPF, DKIM and DMARC set up for the domain.
-- `ERRORS_TO` filled in, and access logs without what comes after the `?`. PostgreSQL keeps a log of its own, which quotes refused rows: `log_error_verbosity = terse`. PHP leaves the arguments of functions out of an error's trace: `zend.exception_ignore_args = On`.
+- `ERRORS_TO` filled in, and access logs without what comes after the `?`. PostgreSQL keeps a log of its own, which quotes refused rows: `log_error_verbosity = terse`. PHP leaves the arguments of functions out of an error's trace: the image sets that.
 - A check from outside on `/up`, and an alarm when a backup or the queue stops.
 - Deploying is one command, or happens by itself after the checks pass on `main`.
 

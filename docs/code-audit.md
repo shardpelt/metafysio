@@ -16,29 +16,40 @@ Groups: **must** is wrong, unsafe or loses something. **Should** will go wrong o
 | | Slice | Holds | Last read |
 |---|---|---|---|
 | 1 | The front door | logging in, roles, middleware, settings, configuration, the demo, GitHub's checks | 23 December 2026 |
-| 2 | Site and booking | what visitors see and send, their links, the emails, free times | |
-| 3 | The practice | what staff read and change, patients, the dossier, the tables | |
-| 4 | The pages for staff | `resources/js` | |
-| 5 | Tests, guards and documents | `tests`, `docs`, `tools` | |
+| 2 | Site and booking | what visitors see and send, their links, the emails, free times | 23 December 2026 |
+| 3 | The practice | what staff read and change, patients, the dossier, the tables | 23 December 2026 |
+| 4 | The pages for staff | `resources/js` | 23 December 2026 |
+| 5 | Tests, guards and documents | `tests`, `docs`, `tools` | 23 December 2026 |
 
 ## Open
 
-| Id | Group | What happens | Where |
-|---|---|---|---|
+Nothing.
 
 ## To review
 
 | Id | Group | What happened | Fix, and the test that holds it | Commit |
 |---|---|---|---|---|
-| A1 | must | "Remember me" was offered nowhere, but adding `remember=on` to the login form still gave a cookie for 400 days. Whoever had the cookie got in without the second factor, and past the lock of a tablet | No such cookie and no column for it (`User`); `TakeoverTest` | |
-| A2 | must | A new password left everything open on other devices, also what a thief had open | Laravel's `authenticateSessions` (`bootstrap/app.php`); `TakeoverTest` | |
-| A3 | must | A request with another host name got pages and emails with links to that host. Asking for a new password for someone else sent them a real email whose link gave the attacker the token | The live site only answers to its own name (`trustHosts`); `TakeoverTest` | |
-| A4 | must | A password counted for three hours, and for the profile, the logins of staff and erasing a dossier none was asked. With an unlocked tablet someone could change the email address and get the new password there, or erase a dossier | Asked again after five minutes, for all of these (`routes/settings.php`, `routes/practice.php`); `TakeoverTest` | |
-| A5 | should | "Forgot your password?" said whether an address has a login | One answer for all (`FortifyServiceProvider`); `TakeoverTest` | |
-| A6 | should | Someone who knew the password could try five codes a minute without end: an even chance of being in within about a month | Twenty an hour as well (`FortifyServiceProvider`); `TakeoverTest` | |
-| A7 | should | A new login, another role, a new password or passkey left nothing in the log | `User` is `Audited`, and passkeys count (`AppServiceProvider`); `AuditTest` | |
-| A8 | should | Who may use which address was tested here and there, not for all | `tests/Feature/AccessTest.php`: every address, every role, nobody, no second factor, locked | |
-| A9 | nice | A list where the login form expects a text gave an error page, and an email to the owner | Read as empty (`FortifyServiceProvider`); `TakeoverTest` | |
+| A1 | must | "Remember me" was offered nowhere, but adding `remember=on` to the login form still gave a cookie for 400 days. Whoever had the cookie got in without the second factor, and past the lock of a tablet | No such cookie and no column for it (`User`); `TakeoverTest` | b879d6e |
+| A2 | must | A new password left everything open on other devices, also what a thief had open | Laravel's `authenticateSessions` (`bootstrap/app.php`); `TakeoverTest` | b879d6e |
+| A3 | must | A request with another host name got pages and emails with links to that host. Asking for a new password for someone else sent them a real email whose link gave the attacker the token | The live site only answers to its own name (`trustHosts`); `TakeoverTest` | b879d6e |
+| A4 | must | A password counted for three hours, and for the profile, the logins of staff and erasing a dossier none was asked. With an unlocked tablet someone could change the email address and get the new password there, or erase a dossier | Asked again after five minutes, for all of these (`routes/settings.php`, `routes/practice.php`); `TakeoverTest` | b879d6e |
+| A5 | should | "Forgot your password?" said whether an address has a login | One answer for all (`FortifyServiceProvider`); `TakeoverTest` | b879d6e |
+| A6 | should | Someone who knew the password could try five codes a minute without end: an even chance of being in within about a month | Twenty an hour as well (`FortifyServiceProvider`); `TakeoverTest` | b879d6e |
+| A7 | should | A new login, another role, a new password or passkey left nothing in the log | `User` is `Audited`, and passkeys count (`AppServiceProvider`); `AuditTest` | b879d6e |
+| A8 | should | Who may use which address was tested here and there, not for all | `tests/Feature/AccessTest.php`: every address, every role, nobody, no second factor, locked | b879d6e |
+| A9 | nice | A list where the login form expects a text gave an error page, and an email to the owner | Read as empty (`FortifyServiceProvider`); `TakeoverTest` | b879d6e |
+| A10 | must | A locked tablet showed the page underneath again for some seconds, as often as someone liked: switch off the wifi and tap "Not you? Log out" | The cover goes off when the login page is there, not with the tap (`LockScreen.vue`). No test: it only shows in a browser. Tried by hand, with and without a connection | 492a0bb |
+| A11 | should | In the log, someone who downloaded a whole dossier "opened patients", like someone who saw the list. A tap on that line opened the dossier itself, in a frame over the log | The line says "patients, export" and leads to the patient (`audit/Index.vue`). No test, as with A10 | 492a0bb |
+| A12 | should | On a developer's machine everyone on the same wifi could reach the database, Redis (without a password) and the emails | Only from the machine itself (`compose.yaml`); `ComposeTest` | b6e2d25 |
+| A13 | should | One internet address can send 30 forms an hour, and try 5 passwords a minute for one login. With IPv6 one line has endless addresses, so one person had no limit | What the addresses of a line have in common counts (`App\Support\InternetLine`); `MessageTest`, `TakeoverTest` | 03d972b |
+| A14 | should | A year typed as "27" was saved as the year 27, without a word: extra hours that nobody can book, or time off that blocks everything up to its end | A year back and two ahead at most (`ExtraHoursRequest`, `TimeOffRequest`); `MonthTest`, `TimeOffTest` | b5d0bf8 |
+| A15 | should | The image for the server wrote the start of what someone typed in the log when something broke, and told every visitor its exact version of PHP | Two settings of PHP (`Dockerfile`). No test; read back from the image | b6e2d25 |
+| A16 | should | A test that plays the live site left its host name behind for the tests after it. All in one process, as on GitHub, one of those then failed | Every test starts without one (`tests/TestCase.php`); `ChangeAppointmentTest`, when it runs after `BookingTest` | be05ae7 |
+| A17 | nice | Bytes that are no text gave an error page and an email to the owner on nearly every form (half a character), or were cut off without a word (a zero byte) | Refused before anything reads them (`RefuseBrokenText`); `ErrorNoticeTest` | 006ddc2 |
+| A18 | nice | A list where the visitor's form expects a text broke the page that shows the form again | Shown as empty (`field.blade.php`, `details.blade.php`); `BookingTest` | 006ddc2 |
+| A19 | nice | More forms that ended in an error page when someone tampered with them: a year of birth of twenty digits, a patient's id that is none, a list as current password, the calendar of the year 0 | Refused like any other mistake (`BookingRequest`, `AppointmentRequest`, `PasswordValidationRules`, `CalendarController`); a line in the test of each | 006ddc2 |
+| A20 | nice | Every page for staff carried the whole row of the login, also when it was made and when its second factor was set up. Nothing used that | Id, name and email (`HandleInertiaRequests`); `StaffTest` | 5af07c5 |
+| A21 | nice | Lines in the documents that were no longer true: the demo has no audit log, a new text needs only a Dutch translation, what is built today | Corrected (`recipes.md`, `ARCHITECTURE.md`, `privacy-and-law.md`) | with this row |
 
 ## Done
 
@@ -49,4 +60,7 @@ Nothing yet.
 So the next audit doesn't start over on these.
 
 - A search for a patient leaves no line in the log: a decision ([design/patients.md](design/patients.md)). Opening one does.
-- A list as `email` on `/reset-password` still gives an error page, inside Laravel Fortify. It shows nothing.
+- A list as `email` on `/reset-password`, or as the code that sets up the second factor, still gives an error page, inside Laravel Fortify. It shows nothing.
+- The limits count after the work is done, so requests at the same moment can pass one by a few. It is there against robots that send hundreds.
+- Two people who choose "It doesn't matter" at the same moment can get the same practitioner. PostgreSQL refuses the second appointment, and that person chooses a time again.
+- The link to "Your visits" works more than once within its half hour: a decision ([design/booking.md](design/booking.md#your-visits)).
