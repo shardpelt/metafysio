@@ -21,7 +21,7 @@ The colours are in `resources/css/app.css`. The mockup's two brand colours are t
 
 | Name | Value | For | Contrast on the page |
 |---|---|---|---|
-| `teal` | `#5fa8b3` | surfaces with dark text on them, the wordmark | 2.5 to 1: never for text |
+| `teal` | `#5fa8b3` | surfaces with dark text on them | 2.5 to 1: never for text |
 | `mint` | `#8fc4a8` | surfaces with dark text on them | 1.9 to 1: never for text |
 | `teal-strong` | `#2b7a86` | text and links | 4.7 to 1 |
 | `mint-strong` | `#3f8f6d` | large text only | 3.7 to 1 |
@@ -45,13 +45,15 @@ Changed:
 | English, with a few words of Dutch and Papiamento | Every text in every language | Who the ads are for |
 | "What we fix", "results last longer than the session", "24h reply on bookings" | Left out until the practitioner confirms them; the other words are stand-ins too (P7 in [QUESTIONS.md](../QUESTIONS.md)) | It is a promise about health, made in the practitioner's name |
 
-## What the logo still needs
+## The logo
 
-For whoever finishes it (P16):
+The site and the practice side show the logo as it is now, cut out of the JPEG: `public/mark.webp` (the drawing), `public/wordmark.webp` (the name), `favicon.ico` and `apple-touch-icon.png`. When the final one comes, replace those four files.
 
-- **A vector file** (SVG). What we have is a JPEG of 2000 by 1117 pixels on white.
-- **A simple version** for a browser tab and a phone's home screen. At that size the brain and the vertebrae turn into a smudge. Until then the mockup's own small drawing stands in: `public/mark.svg`, `favicon.ico`, `apple-touch-icon.png`.
-- **A version for a dark background,** because META is black.
+What the final one still needs (P16):
+
+- **A vector file** (SVG). What we have is a JPEG of 2000 by 1117 pixels, so ours is sharp up to about 545 pixels wide.
+- **A simple version** for a browser tab. At 16 pixels the brain and the vertebrae turn into a smudge.
+- **A version for a dark background,** because META is black. Until then the practice side writes the name as text.
 - **One set of colours.** The logo's blue and green are stronger than the mockup's teal and mint. Which one leads?
 - **The rights.** If a program or a stock library made (part of) the drawing, check that the practice may use it as its brand, and register it.
 

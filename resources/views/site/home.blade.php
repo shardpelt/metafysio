@@ -15,7 +15,7 @@
                     @endif
                 </div>
             </div>
-            <img src="/mark.svg" alt="" width="300" height="300" class="mx-auto w-3/4 max-w-xs">
+            <img src="/mark.webp" alt="" width="545" height="491" class="mx-auto w-3/4 max-w-xs">
         </section>
 
         @if ($specialties->isNotEmpty())

@@ -16,7 +16,11 @@ defineProps<{
             <div class="flex flex-col items-center gap-4">
                 <!-- A plain link: the site is Blade, which an Inertia visit can't open. -->
                 <a :href="home().url">
-                    <img src="/mark.svg" alt="" class="size-14" />
+                    <img
+                        src="/mark.webp"
+                        alt=""
+                        class="size-14 object-contain"
+                    />
                     <span class="sr-only">{{ $page.props.name }}</span>
                 </a>
                 <div class="space-y-2 text-center">

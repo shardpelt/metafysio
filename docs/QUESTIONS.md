@@ -36,7 +36,7 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 | P13 | Will there be a receptionist? May practitioners see each other's appointments, and later each other's dossiers? Does each have a room? | Who may see what, and whether two visits can overlap | Two practitioners, says the owner. They see each other's calendar, and treat at the same time, each in a room. No receptionist |
 | P14 | How do patients pay? Do they need a receipt or an invoice for their own insurer? Do you sell sets of visits? | Nobody mentioned it yet, and it could be a part of its own | Not in the plan |
 | P15 | WhatsApp for questions: which number, and who answers? | The site's second button | |
-| P16 | The logo as a vector file (SVG), photos of the practice, and your own texts? | See [design/site.md](design/site.md) | A drawn stand-in |
+| P16 | The logo as a vector file (SVG), photos of the practice, and your own texts? | See [design/site.md](design/site.md) | The logo as it was in December 2026, cut out of its JPEG |
 | P17 | In which language do you want the practice side? | It is only for you; one language keeps it simple | English |
 | P18 | What do you use now for appointments and notes? Does anything have to move over? What do other practices on Aruba use? | A move is work of its own | Start empty |
 | P19 | Do you visit patients at home? | Travel time changes the free times | No |

@@ -37,8 +37,8 @@
         <header class="border-b">
             <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
                 <a href="{{ route('site.home') }}" class="flex min-h-11 items-center gap-2 text-xl font-black tracking-tight" translate="no">
-                    <img src="/mark.svg" alt="" width="36" height="36">
-                    <x-site.wordmark />
+                    <img src="/mark.webp" alt="" width="40" height="36" class="max-[359px]:hidden">
+                    <img src="/wordmark.webp" alt="{{ config('app.name') }}" width="129" height="16">
                 </a>
                 <nav aria-label="{{ __('Language') }}" class="ml-auto flex">
                     @foreach (config('practice.locales') as $code => $language)

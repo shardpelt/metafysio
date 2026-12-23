@@ -30,6 +30,7 @@ None of these depends on the answers above. In this order; the last two are in t
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **The logo** of the practice, as it is now, on the site, the practice side and the icons.
 - 2026-12-23: **More than one practitioner.** Each has their own hours, time off, calendar and services. A booker can choose one, or leave it at "Doesn't matter".
 - 2026-12-23: **Roles and staff.** The main practitioner adds people, says what they may open, and switches off who leaves. Only he and the owner change the site; the owner sees nothing about patients.
 - 2026-12-23: **A demo to show around.** One command puts it on a small server, with made-up people and a password in front; every night it starts afresh.
