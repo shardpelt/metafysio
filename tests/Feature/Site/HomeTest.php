@@ -2,6 +2,8 @@
 
 use App\Models\Content\Text;
 use App\Models\Scheduling\Service;
+use App\Models\User;
+use Illuminate\Support\Facades\File;
 
 test('a visitor goes to the site in their own language', function (string $languages, string $url) {
     $this->get('/', ['Accept-Language' => $languages])->assertRedirect($url);
@@ -9,6 +11,13 @@ test('a visitor goes to the site in their own language', function (string $langu
     'Dutch' => ['nl-NL,nl;q=0.9,en;q=0.8', '/nl'],
     'a language we do not have' => ['fr', '/en'],
 ]);
+
+test('the pictures that load with the page are light, because visitors come from an ad on a mobile connection', function () {
+    preg_match_all('#<img(?![^>]*loading="lazy")[^>]* src="([^"]+)"#', $this->get('/en')->getContent(), $pictures);
+
+    // With the font, the styles and the page itself that stays under the 100 KB of docs/design/site.md.
+    expect(collect($pictures[1])->unique()->sum(fn (string $path) => File::size(public_path($path))))->toBeBetween(1, 35_000);
+});
 
 test('the site has only the languages of the practice', function () {
     $this->get('/fr')->assertNotFound();
@@ -53,6 +62,8 @@ test('the opening hours are those of the week that staff made, in the notation o
     foreach ([[1, '08:00', '12:00'], [1, '13:00', '17:00'], [2, '08:00', '12:00'], [2, '13:00', '17:00'], [4, '08:00', '12:00'], [5, '08:00', '12:00']] as [$weekday, $from, $until]) {
         opened($weekday, $from, $until);
     }
+    // Someone who left.
+    opened(6, '09:00', '12:00', User::factory()->create(['is_active' => false]));
 
     // Without the characters that keep a range on one line.
     $page = fn (string $url) => str_replace(["\u{A0}", "\u{2060}"], [' ', ''], $this->get($url)->getContent());

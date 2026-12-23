@@ -47,7 +47,7 @@ Changed:
 
 ## The logo
 
-The site and the practice side show the logo as it is now, cut out of the JPEG: `public/mark.webp` (the drawing), `public/wordmark.webp` (the name), `favicon.ico`, `apple-touch-icon.png` and `share.jpg` (1200 by 630, for a shared link). When the final one comes, replace those five files.
+The site and the practice side show the logo as it is now, cut out of the JPEG: `public/mark.webp` (the drawing), `public/wordmark.webp` (the name), `favicon.ico`, `apple-touch-icon.png` and `share.jpg` (1200 by 630, for a shared link). When the final one comes, replace those five files. The first two load with every page: together at most 35 KB, and no larger than three times the size at which they show.
 
 What the final one still needs (P16):
 
@@ -96,7 +96,7 @@ The practice writes the first two (name, summary, text) under **Specialties**, p
 ## Rules for every public page
 
 - No script, and nothing from another host. (a test holds this)
-- Light: the home page is about 67 KB, sent compressed, of which 48 KB is the font. Keep it under 100 KB; a photo is loaded only when it comes into view.
+- Light: the home page is about 94 KB, sent compressed, of which 40 KB is the font and 34 KB the logo. Keep it under 100 KB; a photo is loaded only when it comes into view. (a test holds this for the pictures)
 - One main button per page.
 - Works from 320 pixels wide. What can be tapped is 44 pixels high. Text has a contrast of at least 4.5 to 1. What has the focus has a ring around it, which `resources/css/app.css` draws by itself.
 - A title and a description of its own, and a picture for when the link is shared.
