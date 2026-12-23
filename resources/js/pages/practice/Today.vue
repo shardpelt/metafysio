@@ -4,10 +4,13 @@ import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { episodeTitle, episodeVisits } from '@/lib/dossier';
 import { today } from '@/routes/practice';
 import { create, show } from '@/routes/practice/appointments';
+import { show as episodePage } from '@/routes/practice/episodes';
 import { index as messagesPage } from '@/routes/practice/messages';
-import type { CalendarAppointment } from '@/types';
+import { show as patientPage } from '@/routes/practice/patients';
+import type { CalendarAppointment, EpisodeLine } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Today', href: today() }] },
@@ -16,6 +19,19 @@ defineOptions({
 defineProps<{
     date: string;
     appointments: CalendarAppointment[];
+    /** Who is being treated now, or comes next today. */
+    next: {
+        id: string;
+        time: string;
+        now: boolean;
+        name: string;
+        service: string;
+        /** The id of the patient, when staff linked one. */
+        patient: string | null;
+        episode: EpisodeLine | null;
+        /** Whether the questionnaire was filled in. */
+        intake: boolean;
+    } | null;
     /** How many wait for an answer. */
     messages: number;
     toCall: {
@@ -87,6 +103,45 @@ defineProps<{
                 <Link :href="create()">New appointment</Link>
             </Button>
         </div>
+
+        <section
+            v-if="next"
+            class="mb-8 max-w-2xl rounded-xl border-2 border-primary bg-card p-5"
+        >
+            <h2 class="text-sm text-muted-foreground">
+                {{ next.now ? 'Now' : 'Next' }}, {{ next.time }}
+            </h2>
+            <p class="mt-1 text-2xl font-semibold">{{ next.name }}</p>
+            <p class="mt-1 text-muted-foreground">
+                {{ next.service
+                }}{{
+                    next.episode
+                        ? ` · ${episodeTitle(next.episode)}, ${episodeVisits(next.episode)}`
+                        : ''
+                }}{{ next.intake ? ' · questionnaire filled in' : '' }}
+            </p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <Button as-child size="lg">
+                    <Link :href="show(next.id)">Open the visit</Link>
+                </Button>
+                <Button
+                    v-if="next.episode"
+                    as-child
+                    size="lg"
+                    variant="outline"
+                >
+                    <Link :href="episodePage(next.episode.id)">Episode</Link>
+                </Button>
+                <Button
+                    v-if="next.patient"
+                    as-child
+                    size="lg"
+                    variant="outline"
+                >
+                    <Link :href="patientPage(next.patient)">Patient</Link>
+                </Button>
+            </div>
+        </section>
 
         <ul
             v-if="appointments.length"
