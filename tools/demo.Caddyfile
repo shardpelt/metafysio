@@ -1,0 +1,18 @@
+# The web server of the demo. One password in front of everything: the staff login of the demo is no secret, and
+# strangers who find the address must not fill in real complaints.
+{
+	frankenphp
+	skip_install_trust
+}
+
+{$SITE_ADDRESS} {
+	root /app/public
+	encode zstd br gzip
+
+	@locked not path /up
+	basic_auth @locked {
+		demo {$DEMO_PASSWORD_HASH}
+	}
+
+	php_server
+}

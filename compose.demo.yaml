@@ -1,0 +1,85 @@
+# The demo: made-up people only, behind a password. tools/demo.sh puts it on a server.
+# Not for the live site, which needs more: docs/ARCHITECTURE.md, "Production".
+name: metafysio-demo
+
+x-app: &app
+    build: .
+    image: metafysio-demo
+    restart: unless-stopped
+    # Only the web server listens to anything.
+    healthcheck:
+        disable: true
+    env_file: .env.demo
+    environment:
+        APP_NAME: MetaFysio
+        APP_ENV: demo
+        APP_URL: 'https://${SITE_ADDRESS}'
+        SITE_ADDRESS: '${SITE_ADDRESS}'
+        BOOKING_OPEN: 'true'
+        DB_HOST: pgsql
+        DB_DATABASE: metafysio
+        DB_USERNAME: metafysio
+        DB_PASSWORD: metafysio
+        REDIS_HOST: redis
+        LOG_CHANNEL: stderr
+        # Nobody gets an email from the demo.
+        MAIL_MAILER: array
+        SESSION_SECURE_COOKIE: 'true'
+    depends_on:
+        pgsql:
+            condition: service_healthy
+        redis:
+            condition: service_healthy
+
+services:
+    web:
+        <<: *app
+        command: sh -c 'DEMO_PASSWORD_HASH=$$(frankenphp hash-password --plaintext "$$DEMO_PASSWORD") exec frankenphp run --config /app/tools/demo.Caddyfile'
+        ports:
+            - '80:80'
+            - '443:443'
+        volumes:
+            # The certificate. Asking for a new one at every update would soon be refused.
+            - certificates:/data
+        healthcheck:
+            test: ['CMD', 'curl', '-fs', 'http://localhost:2019/config/']
+            start_period: 30s
+            start_interval: 1s
+    worker:
+        <<: *app
+        command: php artisan queue:work --max-time=3600
+    scheduler:
+        <<: *app
+        command: php artisan schedule:work
+    # Both without a port to the outside. What is in them is replaced every night.
+    pgsql:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: metafysio
+            POSTGRES_USER: metafysio
+            POSTGRES_PASSWORD: metafysio
+        healthcheck:
+            # Over the network: while it sets itself up, it only answers inside its own container.
+            test:
+                [
+                    'CMD',
+                    'pg_isready',
+                    '-q',
+                    '-h',
+                    '127.0.0.1',
+                    '-U',
+                    'metafysio',
+                ]
+            start_period: 30s
+            start_interval: 1s
+    redis:
+        image: redis:alpine
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            start_period: 30s
+            start_interval: 1s
+
+volumes:
+    certificates:

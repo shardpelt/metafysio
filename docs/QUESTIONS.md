@@ -10,11 +10,10 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 
 | | Question | Why it matters | Until then |
 |---|---|---|---|
-| O2 | Booking without an account, and an account offered later as an extra? | Decides the booking form and M5 | Yes: fewer steps, and nobody to lock out |
 | O3 | Someone who booked becomes a patient only when staff links them at the first visit? | Shapes the tables | Yes: [adr/0004](adr/0004-a-booking-is-not-a-patient.md) |
 | O4 | No Facebook pixel; count appointments per ad with our own code? | The practitioner may expect Facebook's own numbers | Yes: [adr/0005](adr/0005-no-ad-trackers.md) |
 | O5 | The booking form is a plain page like the rest of the site; Vue only on the practice side? | You work with Inertia daily and may prefer one way for everything | Yes: [adr/0002](adr/0002-public-pages-without-javascript.md) |
-| O6 | Where does it run, and for how much a month? | Needed before the site can go live | One server at a host in the EU, backups with a second company |
+| O6 | At which host does the live site run, and with which second company are its backups? | Needed before the site can go live | One small server in the EU; the demo already goes that way ([recipes.md](recipes.md#put-the-demo-online)) |
 | O7 | One practice, for good? | Making it fit several practices later is a rebuild | Yes: [adr/0007](adr/0007-one-practice.md) |
 | O8 | Add Laravel Boost to the development tools? It gives AI agents the documentation of the installed versions | Laravel 13, Inertia 3 and Pest 5 are newer than what some models know | Not added. It writes its own guideline files, so look at those first |
 
@@ -25,7 +24,7 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 | P1 | Will you keep patients' health data in this app from the start, or first only bookings? | Decides how much of the safety work comes first | The dossier comes in a later release |
 | P2 | What rules did your former employer follow for dossiers? And what exactly was poor about their program? | Tells us what the dossier must do better | |
 | P3 | Is Spanish needed too, next to English, Dutch and Papiamento? Who can write or check it? | A poor translation costs trust | No Spanish |
-| P4 | Which web address? Is the name MetaFysio free: domain, chamber of commerce, another practice? | Needed before the site can go live, and before anything is printed | |
+| P4 | Which web address? Is the name MetaFysio free: domain, chamber of commerce, another practice? | Needed before the site can go live, and before anything is printed | Candidates of the practitioner, free on 22 December 2026 by their own check, none registered yet: metafysio.com, metafys.io, metafysio.aw, with info@ as the email address. We write metafysio.com where an example needs one |
 | P5 | Which services, how long, what price? May the prices be on the site? | The heart of the booking | Three made-up services |
 | P6 | Opening hours? Time between two appointments? How soon before, and how far ahead, may someone book? Until when can they cancel, and does a missed visit cost money? | The rules for free times | 15-minute steps, at least 4 hours ahead, at most 60 days ahead, no time in between. The booker moves or cancels it until 24 hours before |
 | P7 | Which specialties do you want ads for, and which are you certified for? Are the promises in the mockup right ("results last longer than the session", slipped discs, stroke, dry needling)? | It becomes public under your name | The mockup's texts, on a site that search engines can't list |

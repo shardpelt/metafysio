@@ -92,7 +92,9 @@ What a visit looks like on the tablet: log in, open the next patient, tap the sh
 ## Accounts for patients
 
 - Saved details, past visits, book the same thing again, move an appointment. (asked, as optional)
-- Booking without an account always stays possible. An account is offered afterwards and has no password: the patient logs in through a link in an email. (advised)
+- Booking works without an account and with one. (asked)
+- Someone who came before and then makes an account sees the earlier visits in it. (asked)
+- An account has no password: the patient logs in through a link in an email. (advised)
 
 ## AZV
 

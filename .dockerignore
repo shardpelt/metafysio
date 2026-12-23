@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+.env*
+docs
+node_modules
+public/build
+public/hot
+# The folders stay, what is in them doesn't.
+storage/**
+!storage/**/.gitignore
+bootstrap/cache/*.php
+tests
+vendor

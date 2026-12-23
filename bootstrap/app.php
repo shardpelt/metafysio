@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->call(fn (SendReminders $reminders) => $reminders->handle())->name('reminders')->hourly()->withoutOverlapping();
+
+        // At night on Aruba. What visitors of the demo typed is gone, and the example appointments are of this week again.
+        $schedule->command('migrate:fresh --seed --force')->dailyAt('07:00')->environments('demo');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

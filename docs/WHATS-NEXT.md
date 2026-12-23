@@ -4,17 +4,18 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
+- **Branches:** work happens on `claude/confident-mccarthy-12eqju`; the owner merges it into `main`. GitHub still opens the work branch first.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the opening hours, the practice's calendar, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Waiting on the owner
 
-1. **The next question:** booking without an account (O2 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
+1. **The next question:** who becomes a patient, and when (O3 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
 2. **Correct the Papiamento.** An AI wrote it and nobody who speaks it has read it yet, so it can't go live like this. Every line is in `lang/pap.json`, English on the left; the days and months are in `AppServiceProvider`.
-3. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
-4. **Create `main`** from the work branch and make it the default.
-5. **Rename the repository** to `metafysio`: the practice is called MetaFysio, and the repository misses its F. GitHub keeps the old address working. Then `composer.json` and [README.md](../README.md) get the new name.
+3. **Rent the server of the demo** and run the command: [recipes.md](recipes.md#put-the-demo-online).
+4. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
+5. **Make `main` the default branch** on GitHub, under Settings, General.
 6. **The practitioner's questions** that decide what goes live first: P4 (web address and name), P5 (services and prices), P7 (what may be promised), P16 (logo).
 
 ## Up next
@@ -29,6 +30,7 @@ None of these depends on the answers above. In this order; the last two are in t
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **A demo to show around.** One command puts it on a small server, with made-up people and a password in front; every night it starts afresh.
 - 2026-12-23: **Messages.** A contact form, kept on the practice side; the email says only that there is one. Closed as long as booking is.
 - 2026-12-23: **Campaigns.** The link in an ad can carry a code, and the practice sees how many appointments each code brought. No cookie, nobody followed.
 - 2026-12-23: **Reminders.** An email the day before the visit, while there is still time to move or cancel it.
@@ -38,4 +40,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Emails.** The booker and the practice get one about a booking, a move and a cancellation, with a file for the calendar. Today shows whom to call when one doesn't arrive.
 - 2026-12-23: **Papiamento**, in the spelling of Aruba, on the site and in booking. A draft until the owner has read it.
 - 2026-12-22: **Moving and cancelling.** Whoever booked does it through the link of the appointment, until 24 hours before the visit.
-- 2026-12-22: **Error pages.** An old link or a mistake of ours shows a page in the visitor's language, with Book and the phone number. Staff keep what they typed when saving fails.

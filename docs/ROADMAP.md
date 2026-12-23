@@ -89,11 +89,11 @@ The tablet in the treatment room.
 
 ## M5. Accounts for patients
 
-Optional for patients, and for us: only if they ask for it.
+Optional for patients: booking always works without one.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `accounts` | Log in through a link in an email | M | large | brief | How an account is tied to a patient without telling a stranger that there is one |
+| `accounts` | Log in through a link in an email | M | large | brief | Logging in proves that the email address is theirs, so the appointments booked with it show up at once: that address got their links already. The patient file only after staff linked it ([adr/0004](adr/0004-a-booking-is-not-a-patient.md)). To decide: two people with one address, and a visitor who books while logged in |
 | `my-visits` | Past and coming visits, move one, book the same again | M | medium | brief | |
 
 ## M6. AZV

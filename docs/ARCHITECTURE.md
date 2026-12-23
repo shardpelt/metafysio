@@ -167,6 +167,7 @@ Nothing is live yet. What it needs, whatever host is chosen (question O6 in [QUE
 
 ## Development environment
 
+- **The demo:** `Dockerfile`, `compose.demo.yaml` and `tools/demo.*` ([recipes.md](recipes.md#put-the-demo-online)). The environment is called `demo`: only there the scheduler empties the database every night and fills it with the examples. The image has no development packages and is meant for the live site too; what that needs besides it is above.
 - **On your own machine:** Laravel Sail, from `compose.yaml` ([README.md](../README.md)).
 - **In a cloud session, and in CI:** `tools/cloud-setup.sh` installs PHP, starts PostgreSQL, Redis and Mailpit, and fills the database.
 - `database/seeders/DatabaseSeeder.php` makes a staff login and three services. It refuses to run in production.

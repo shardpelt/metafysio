@@ -104,6 +104,35 @@ const code = 'echo app(PragmaRX\\Google2FA\\Google2FA::class)->getCurrentOtp(Dat
 
 Then open the pictures. A code works once: wait for the next one (30 seconds) before a second run.
 
+The pictures in the [README](../README.md) are made the same way and are in `docs/images/`, as WebP. Take new ones when those pages look different; only ever with the example data.
+
+## Put the demo online
+
+Made-up people only. One password is in front of every page, and every night at three on Aruba everything that visitors typed is replaced by the examples. It sends no emails.
+
+Once:
+
+1. Rent a small server in the EU with Docker on it: 2 processors (Intel or AMD, not Arm: we only tried it there) and 4 GB of memory. At Hetzner, for example, choose the image "Docker CE" under Apps. Give it your SSH key, and let its firewall pass only ports 22, 80 and 443.
+2. Point a web address to it: an A record, such as `demo.metafysio.com`, with the server's IP address. No domain yet? `<ip address>.sslip.io` works at once, for example `203.0.113.7.sslip.io`; that is a free service of someone else, so for a demo only.
+
+Then, and again for every newer version, on your own machine with Docker running:
+
+```bash
+tools/demo.sh root@<ip address> <web address>
+```
+
+It sends the code to the server, builds and starts it there, and prints the user name and password. They are kept in `.env.demo`, which never goes into Git.
+
+**The practice side** is at `/practice`: log in as `practice@example.com` with `password`. For the six digits, add an account to an app such as Google Authenticator by hand, with the key in `UserFactory::TWO_FACTOR_SECRET`.
+
+**Ask whoever gets the password to type made-up people too.** The demo has no backups, no audit log and a login that everyone who works on it knows.
+
+When something is wrong, this shows why. For the web address, fill in anything:
+
+```bash
+DOCKER_HOST=ssh://root@<ip address> SITE_ADDRESS=x docker compose -f compose.demo.yaml logs --tail 50
+```
+
 ## Add a component from shadcn-vue
 
 `npx shadcn-vue@latest add <name>` puts it in `resources/js/components/ui/`. Then read the diff before going on:
