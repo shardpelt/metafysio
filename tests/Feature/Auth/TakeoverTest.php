@@ -139,6 +139,25 @@ test('ten tries a minute is the most for a passkey, from one line', function () 
     $try(11)->assertTooManyRequests();
 });
 
+test('five a minute is the most for each page about a forgotten password, from one line, whatever the address', function (string $page) {
+    // No email address, so it is refused, but it counts.
+    $ask = fn (string $line, int $i) => $this->withServerVariables(['REMOTE_ADDR' => $line])->post(route($page), ['email' => "person{$i}"]);
+
+    foreach (range(1, 5) as $i) {
+        $ask("2001:db8:0:{$i}::1", $i)->assertSessionHasErrors('email');
+    }
+    $ask('2001:db8:0:6::1', 6)->assertTooManyRequests();
+    $ask('2001:db8:1::1', 7)->assertSessionHasErrors('email');
+
+    // Looking at a page is no try, and logging in has a limit of its own.
+    $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:0:6::1']);
+    $this->get(route('password.request'))->assertOk();
+    $this->post(route('login.store'), ['email' => 'person@example.com', 'password' => 'wrong'])->assertSessionHasErrors('email');
+
+    $this->travel(61)->seconds();
+    $ask('2001:db8:0:6::1', 8)->assertSessionHasErrors('email');
+})->with(['password.email', 'password.update']);
+
 test('the live site takes no weak password', function (string $password, bool $isTaken) {
     app()->detectEnvironment(fn () => 'production');
     // The service that knows leaked passwords gets the start of a hash, and answers with the rest of those that begin like it.

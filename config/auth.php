@@ -126,6 +126,10 @@ return [
     | that is only done for an address that has a login: with less than that
     | here, whoever measures the time knows which addresses have one.
     |
+    | shortcut: with a few requests at once on a busy server, comparing takes
+    | longer than this, and the time still tells (docs/code-audit.md). To
+    | close that too, compare a password for every address.
+    |
     */
 
     'timebox_duration' => 500_000,

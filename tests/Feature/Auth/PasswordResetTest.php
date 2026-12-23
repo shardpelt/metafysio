@@ -3,6 +3,7 @@
 use App\Mail\PasswordLink;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
@@ -98,6 +99,18 @@ test('the page to choose a new password doesn’t tell who has a login', functio
 
     expect($answer($user->email))->toEqual($answer('nobody@example.com'));
 });
+
+test('a token that is no text gets the same answer for everyone too', function (array $fields, array $files) {
+    $user = User::factory()->create();
+    Password::createToken($user);
+    $answer = fn (string $email) => $this->call('POST', route('password.update'), [...$fields, 'email' => $email, 'password' => 'another password', 'password_confirmation' => 'another password'], files: $files, server: ['HTTP_ACCEPT' => 'application/json'])
+        ->assertUnprocessable()->json();
+
+    expect($answer($user->email))->toBe($answer('nobody@example.com'));
+})->with([
+    'a list' => [['token' => ['x']], []],
+    'a list of files' => [[], ['token' => [UploadedFile::fake()->create('x.txt')]]],
+]);
 
 test('no answer about a login is faster than comparing a password, so the time doesn’t tell who has one', function () {
     $hash = password_hash('password', PASSWORD_BCRYPT, ['cost' => 12]);

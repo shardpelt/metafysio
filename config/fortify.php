@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\GuardForgottenPassword;
 use App\Http\Middleware\LockWhenLeftAlone;
 use Laravel\Fortify\Features;
 
@@ -105,7 +106,7 @@ return [
     |
     */
 
-    'middleware' => ['web', LockWhenLeftAlone::class],
+    'middleware' => ['web', LockWhenLeftAlone::class, GuardForgottenPassword::class],
 
     /*
     |--------------------------------------------------------------------------
