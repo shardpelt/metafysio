@@ -23,23 +23,22 @@ Groups: **must** is wrong, unsafe or loses something. **Should** will go wrong o
 
 ## Open
 
-Nothing.
+Both were reviewed on 23 December 2026, by a chat that didn't fix them.
+
+**A5 waits for the owner:** this was the second round.
+
+| Id | Group | What still happens | Advice | Fixed so far |
+|---|---|---|---|---|
+| A5 | should | The words, the queue and the encryption are right, and so is the time of one request on a quiet server. Two ways are left to find out who has a login. **With a list as token:** ask for a link for an address, then send `token[]=x` for it to `/reset-password`. An address with a login gives an error page (and an email to the owner), another one the usual message. Two requests are enough. **In time, with a few requests at once:** half a second is only enough while the server has a processor free. Measured with the web server of the demo on two processors, four at once took 0.63 to 0.66 seconds for an address with a login and 0.54 to 0.55 for another, in every round, on `/login` and on `/reset-password`. A longer wait only asks for more requests at once, and `/reset-password` and "Forgot your password?" have no limit. That has another side: each request keeps one of the four places of that server busy for half a second, so eight a second fill the whole site | Refuse a token that is no text, and limit both pages per internet line, as the login is. Accept what is left of the time, and write that under "Looked at": it only tells that an address has a login, and the password, the limits and the second factor still stand in between. Closing that too means comparing a password for every address, also one without a login, on all three pages: more code of our own in the most delicate place | d6089aa |
+| A31 | nice | A login and a passkey are right. But `/practice/episodes/x`, or any other id that is no UUID, still gives an error page and an email to the owner. Of all addresses with an id, tried with 15 ids that can't exist, it is the only one left. The others get the model from Laravel, which checks the id; `EpisodeController::show()` takes the text and asks the database | "Not found" there too, with a line in the same test (`ErrorNoticeTest`) | b6f5dad |
 
 ## To review
 
-The second round for A5, A13 and A25. If one of those still isn't right, the owner decides.
-
-| Id | Group | What happened | Fix, and the test that holds it | Commit |
-|---|---|---|---|---|
-| A5 | should | "Forgot your password?" gave one answer since b879d6e, but there were other ways to find out who has a login. **In words:** `/reset-password` with any token had another message for an address without one. **In time:** comparing a password takes about 250 milliseconds, and Laravel only hides the first 200, so a wrong login and `/reset-password` took 260 for an address with a login and 203 for another. "Forgot your password?" sent the email while the visitor waited, with the same result | One message (`FortifyServiceProvider`); every such answer takes half a second (`timebox_duration` in `config/auth.php`), measured on all three; the email goes through the queue, encrypted (`App\Mail\PasswordLink`). `PasswordResetTest` | d6089aa |
-| A13 | should | Since 03d972b one half of an IPv6 address counted as a line, but providers give a line 256 of those (a /56) or 65,536 (a /48). Someone at home with a /56 could still send 7,680 forms an hour, and try 1,280 passwords a minute for one login | The first 48 bits count (`App\Support\InternetLine`). The price: where a provider gives less than a /48, some lines share the 30 forms an hour, as over IPv4; `MessageTest`, `TakeoverTest` | 11e77b3 |
-| A25 | nice | The home page wasn't 94 KB since 7b74128: the font is 48 KB and not 40. Together 99 to 101 KB, and 8 more for the icon in the browser's tab, where our own rule says at most 100 | The same logo saved smaller, and the icon without its size of 48 pixels: 97 to 99 KB with everything. The test weighs the icon too; `HomeTest` | 6160bd1 |
-| A30 | should | Of three fixes, a part could be taken out and all tests still passed: that removing a passkey shows in the log (A7), that the live site refuses a name in front of its own (A3), and where one IPv6 line ends and the next begins (A13) | A line in the test of each; `AuditTest`, `TakeoverTest`, `MessageTest` | d073d23, 11e77b3 |
-| A31 | nice | An id that can't be one, in the address of a login or a passkey, gave an error page and an email to the owner: `/practice/staff/x/edit`, or a number of twenty digits. Only for someone who was logged in | "Not found", like everywhere else (`AppServiceProvider`); `ErrorNoticeTest` | b6f5dad |
+Nothing.
 
 ## Done
 
-Reviewed on 23 December 2026, by a chat that made none of these fixes. The test of each row was run on the code from before its commit, and failed there. For A8, A22 and A23, which only added tests, rules were broken on purpose instead: of A23 a sample of 22, and a test noticed every one. What only shows in a browser was tried in one.
+Reviewed on 23 December 2026, by a chat that made none of these fixes. The test of each row was run on the code from before its commit, and failed there. For A8, A22, A23 and A30, which only added tests, rules were broken on purpose instead: of A23 a sample of 22, of A30 each of the three in two or three ways, and a test noticed every one. A13 and A25 needed a second round, by a third chat. What only shows in a browser was tried in one.
 
 | Id | Group | What happened | Fix, and the test that holds it | Commit |
 |---|---|---|---|---|
@@ -54,6 +53,7 @@ Reviewed on 23 December 2026, by a chat that made none of these fixes. The test 
 | A10 | must | A locked tablet showed the page underneath again for some seconds, as often as someone liked: switch off the wifi and tap "Not you? Log out" | The cover goes off when the login page is there, not with the tap (`LockScreen.vue`). No test: it only shows in a browser. Tried by hand, with and without a connection | 492a0bb |
 | A11 | should | In the log, someone who downloaded a whole dossier "opened patients", like someone who saw the list. A tap on that line opened the dossier itself, in a frame over the log | The line says "patients, export" and leads to the patient (`audit/Index.vue`). No test, as with A10 | 492a0bb |
 | A12 | should | On a developer's machine everyone on the same wifi could reach the database, Redis (without a password) and the emails | Only from the machine itself (`compose.yaml`); `ComposeTest` | b6e2d25 |
+| A13 | should | Since 03d972b one half of an IPv6 address counted as a line, but providers give a line 256 of those (a /56) or 65,536 (a /48). Someone at home with a /56 could still send 7,680 forms an hour, and try 1,280 passwords a minute for one login | The first 48 bits count (`App\Support\InternetLine`). The price: where a provider gives less than a /48, some lines share the 30 forms an hour, as over IPv4; `MessageTest`, `TakeoverTest` | 11e77b3 |
 | A14 | should | A year typed as "27" was saved as the year 27, without a word: extra hours that nobody can book, or time off that blocks everything up to its end | A year back and two ahead at most (`ExtraHoursRequest`, `TimeOffRequest`); `MonthTest`, `TimeOffTest` | b5d0bf8 |
 | A15 | should | The image for the server wrote the start of what someone typed in the log when something broke, and told every visitor its exact version of PHP | Two settings of PHP (`Dockerfile`). No test; read back from the image | b6e2d25 |
 | A16 | should | A test that plays the live site left its host name behind for the tests after it. All in one process, as on GitHub, one of those then failed | Every test starts without one (`tests/TestCase.php`); `ChangeAppointmentTest`, when it runs after `BookingTest` | be05ae7 |
@@ -65,10 +65,12 @@ Reviewed on 23 December 2026, by a chat that made none of these fixes. The test 
 | A22 | should | The test of choosing a new password by email chose the same password again, so it passed when nothing was saved | Another password, which has to work afterwards; `PasswordResetTest` | 5615806 |
 | A23 | should | 301 rules and lines were broken on purpose, one at a time, in a copy of the code. Of 31 that matter no test noticed it: that the live site refuses a weak password, that someone who left gets no emails, that a restored backup keeps no appointments of someone who was erased, that the next page of the log is still about the same patient. All were right, but the next change could have broken them and nobody would have known | A test for each, or a line in one, that fails when the rule is broken (`tests/Feature`) | 5615806, b8cb666, 7b74128, 9ebe5b2 |
 | A24 | nice | When someone's role became "owner of the app" while patients were booked with them, nobody was told, as they are when a login is switched off | Told for every reason to stop treating (`StaffController::leftBehind()`); `StaffTest` | b8cb666 |
+| A25 | nice | The home page wasn't 94 KB since 7b74128: the font is 48 KB and not 40. Together 99 to 101 KB, and 8 more for the icon in the browser's tab, where our own rule says at most 100 | The same logo saved smaller, and the icon without its size of 48 pixels: 97 to 99 KB with everything. The test weighs the icon too; `HomeTest` | 6160bd1 |
 | A26 | nice | Tries with a passkey were still counted per address and not per line, unlike the others (A13) | The same way (`FortifyServiceProvider`); `TakeoverTest` | 9ebe5b2 |
 | A27 | nice | After removing a question from a list with a mistake in it, the message stood at the wrong question | It goes until the next time it is saved (`QuestionsInput.vue`). No test; tried in a browser | 7694365 |
 | A28 | nice | The calendar had a copy of its own of what `lib/clock.ts` does | It uses that one (`Calendar.vue`) | 7694365 |
 | A29 | nice | Two more lines in the documents that were no longer true: erasing a dossier comes later, and the limits count an address | Corrected (`design/patients.md`, `design/booking.md`) | with this row |
+| A30 | should | Of three fixes, a part could be taken out and all tests still passed: that removing a passkey shows in the log (A7), that the live site refuses a name in front of its own (A3), and where one IPv6 line ends and the next begins (A13) | A line in the test of each; `AuditTest`, `TakeoverTest`, `MessageTest` | d073d23, 11e77b3 |
 
 ## Looked at, and not a bug
 
@@ -83,3 +85,5 @@ So the next audit doesn't start over on these.
 - `remember=on` with the login form still gives a cookie (A1). It opens nothing: there is nothing on our side to compare it with.
 - Twenty codes an hour (A6) is still an even chance after about sixteen months, for someone who has the password all that time.
 - An export whose address got something behind it by hand (`/export?x=1`) still opens from the log (A11). No link of ours makes such an address, and only the main practitioner reads the log, who may open that dossier anyway.
+- The limit for a passkey (A26) counts per passkey and line, so another made-up passkey each time gets around it. There is nothing to guess: a passkey is a key and no password.
+- The test of the home page (A25) weighs the pictures and the icon, not the font, the styles and the text. With everything it is 98 KB now, so a few KB more of those would pass the 100 without a test noticing.
