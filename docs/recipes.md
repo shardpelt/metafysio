@@ -25,11 +25,11 @@ Copy services. The files are listed in [codestyle.md](codestyle.md#2-the-example
 
 ## Add a language
 
-1. A line in `config/practice.php`, for example `'pap' => 'Papiamento'`. The code is the one browsers use: `pap` for Papiamento, `es` for Spanish.
-2. Copy `lang/nl.json` to `lang/pap.json` and translate the right-hand side. Someone who speaks it reads all of it on the page, not in the file.
+1. A line in `config/practice.php`, for example `'es' => 'Español'`. The code is the one browsers use.
+2. Copy `lang/nl.json` to `lang/es.json` and translate the right-hand side. Someone who speaks it reads all of it on the page, not in the file.
 3. The practice adds its own texts (services and so on) in the edit screens. Until then those show in the main language.
 
-Good to know: few phones are set to Papiamento, so visitors don't land there by themselves. An ad links to `/pap/…` directly. Carbon knows the days and months in Papiamento, but in the spelling of Curaçao (`djaluna`, `desèmber`); Aruba writes `dialuna` and `december`, so give it ours in `AppServiceProvider`: `Carbon\Translator::get('pap')->setTranslations(['weekdays' => […], 'months' => […]])`, Sunday first. Amounts are written as `AWG 1120.50`.
+Good to know: few phones are set to Papiamento, so visitors don't land there by themselves. An ad links to `/pap/…` directly. Look at the days, months and hours of a new language: Carbon had those of Papiamento wrong, so `AppServiceProvider` gives it ours. Amounts are written as `AWG 1120.50` there.
 
 ## Add an email
 

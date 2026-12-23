@@ -14,7 +14,7 @@ test('the form shows what visitors see now', function () {
     $this->get(route('practice.texts.edit', 'home'))->assertInertia(fn (Assert $page) => $page
         ->component('practice/texts/Edit')
         ->where('texts.0.name', 'headline')
-        ->where('texts.0.value', ['en' => 'Stand tall', 'nl' => 'Beweeg voorbij']));
+        ->where('texts.0.value', ['en' => 'Stand tall', 'nl' => 'Beweeg voorbij', 'pap' => 'Move mas leu cu']));
 });
 
 test('a text of the practice replaces ours, in the language it was changed in', function () {

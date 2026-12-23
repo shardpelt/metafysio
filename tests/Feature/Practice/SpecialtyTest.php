@@ -37,7 +37,7 @@ test('its address comes from its first name and never changes, because ads point
 
     $this->get(route('practice.specialties.edit', $specialty))->assertInertia(fn (Assert $page) => $page
         ->component('practice/specialties/Edit')
-        ->where('addresses', [url('/en/specialties/back-and-neck'), url('/nl/specialties/back-and-neck')]));
+        ->where('addresses', [url('/en/specialties/back-and-neck'), url('/nl/specialties/back-and-neck'), url('/pap/specialties/back-and-neck')]));
 });
 
 test('two with the same name, or one without letters, still get an address of their own', function () {

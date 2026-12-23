@@ -7,6 +7,7 @@ return [
     'locales' => [
         'en' => 'English',
         'nl' => 'Nederlands',
+        'pap' => 'Papiamento',
     ],
 
     // Times are stored in UTC and shown in this timezone. Aruba has no summer time.

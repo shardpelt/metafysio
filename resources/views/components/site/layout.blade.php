@@ -63,7 +63,7 @@
         {{-- Room below it on a phone, for the bar. --}}
         <footer class="mx-auto max-w-5xl px-5 pt-10 pb-32 text-sm text-muted-foreground md:pb-10">
             © {{ now()->year }} {{ config('app.name') }} · Aruba
-            <span lang="pap" class="block">Bon bini. Bon kuido.</span>
+            <span lang="pap" class="block">Bon bini. Bon cuido.</span>
         </footer>
 
         @if ($bar)

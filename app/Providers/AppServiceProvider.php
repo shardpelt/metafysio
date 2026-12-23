@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\PostgresConnection;
 use Carbon\CarbonImmutable;
+use Carbon\Translator;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Encryption\Encrypter;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->encryptRecords();
+        $this->writeDatesAsOnAruba();
     }
 
     /**
@@ -52,6 +54,18 @@ class AppServiceProvider extends ServiceProvider
 
         // Fortify follows the models, but the second factor of staff is no health data.
         Fortify::encryptUsing(proxy(Encrypter::class, fn () => app('encrypter')));
+    }
+
+    /**
+     * Carbon writes Papiamento as on Curaçao, and has Wednesday and Thursday the wrong way round.
+     */
+    protected function writeDatesAsOnAruba(): void
+    {
+        Translator::get()->setMessages('pap', [
+            'formats' => ['LT' => 'HH:mm'],
+            'weekdays' => ['diadomingo', 'dialuna', 'diamars', 'diaranson', 'diahuebs', 'diabierna', 'diasabra'],
+            'months' => ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'october', 'november', 'december'],
+        ]);
     }
 
     /**

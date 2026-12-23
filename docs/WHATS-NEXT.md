@@ -5,16 +5,17 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 ## State
 
 - **Branch:** all work so far is on `claude/confident-mccarthy-12eqju`, which GitHub made the default branch because the repository was empty. There is no `main` yet.
-- **Built:** the base. The site's home page in English and Dutch, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the opening hours, and booking from a service to the confirmation on the screen. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the opening hours, and booking from a service to moving or cancelling the appointment. No emails yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Waiting on the owner
 
 1. **The next question:** booking without an account (O2 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
-2. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
-3. **Create `main`** from the work branch and make it the default.
-4. **Rename the repository** to `metafysio`: the practice is called MetaFysio, and the repository misses its F. GitHub keeps the old address working. Then `composer.json` and [README.md](../README.md) get the new name.
-5. **The practitioner's questions** that decide what goes live first: P3 (languages), P4 (web address and name), P5 (services and prices), P7 (what may be promised), P16 (logo).
+2. **Correct the Papiamento.** An AI wrote it and nobody who speaks it has read it yet, so it can't go live like this. Every line is in `lang/pap.json`, English on the left; the days and months are in `AppServiceProvider`.
+3. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
+4. **Create `main`** from the work branch and make it the default.
+5. **Rename the repository** to `metafysio`: the practice is called MetaFysio, and the repository misses its F. GitHub keeps the old address working. Then `composer.json` and [README.md](../README.md) get the new name.
+6. **The practitioner's questions** that decide what goes live first: P4 (web address and name), P5 (services and prices), P7 (what may be promised), P16 (logo).
 
 ## Up next
 
@@ -27,6 +28,7 @@ None of these depends on the answers above. In this order:
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-23: **Papiamento**, in the spelling of Aruba, on the site and in booking. A draft until the owner has read it.
 - 2026-12-22: **Moving and cancelling.** Whoever booked does it through the link of the appointment, until 24 hours before the visit.
 - 2026-12-22: **Error pages.** An old link or a mistake of ours shows a page in the visitor's language, with Book and the phone number. Staff keep what they typed when saving fails.
 - 2026-12-22: **Booking.** A visitor chooses a service, a day and a time and fills in one form, without an account and without a script. Two people never get the same time. Focus and errors are now easy to see on every page.
@@ -36,4 +38,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-22: **Specialties.** A page for each thing the practice treats, with the price of a first visit and Book in the first view on a phone. Made for ads to link to; the practice writes them and copies the address.
 - 2026-12-22: **The home page.** The mockup made real: steps, way of working, services and prices, contact, and Call and Book at the bottom of a phone. Book opens WhatsApp until there is booking.
 - 2026-12-22: **Texts.** The practice rewrites the headline and introduction itself, per language; an emptied field gets our text back.
-- 2026-12-22: **Security headers.** The browser refuses scripts, frames and hosts that we never use.

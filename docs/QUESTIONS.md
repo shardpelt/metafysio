@@ -24,7 +24,7 @@ What we don't know yet, by who can answer it. Nothing here stops the work that [
 |---|---|---|---|
 | P1 | Will you keep patients' health data in this app from the start, or first only bookings? | Decides how much of the safety work comes first | The dossier comes in a later release |
 | P2 | What rules did your former employer follow for dossiers? And what exactly was poor about their program? | Tells us what the dossier must do better | |
-| P3 | Which languages? Is there someone to write or check Papiamento and Spanish? | Ads in Papiamento reach people here best, but a poor translation costs trust | English and Dutch |
+| P3 | Is Spanish needed too, next to English, Dutch and Papiamento? Who can write or check it? | A poor translation costs trust | No Spanish |
 | P4 | Which web address? Is the name MetaFysio free: domain, chamber of commerce, another practice? | Needed before the site can go live, and before anything is printed | |
 | P5 | Which services, how long, what price? May the prices be on the site? | The heart of the booking | Three made-up services |
 | P6 | Opening hours? Time between two appointments? How soon before, and how far ahead, may someone book? Until when can they cancel, and does a missed visit cost money? | The rules for free times | 15-minute steps, at least 4 hours ahead, at most 60 days ahead, no time in between. The booker moves or cancels it until 24 hours before |

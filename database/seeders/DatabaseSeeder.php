@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             'phone' => ['en' => '+297 000 0000'],
             'whatsapp' => ['en' => '+297 000 0000'],
             'email' => ['en' => 'practice@example.com'],
-            'address' => ['en' => "Example Street 1\nOranjestad", 'nl' => "Voorbeeldstraat 1\nOranjestad"],
+            'address' => ['en' => "Example Street 1\nOranjestad", 'nl' => "Voorbeeldstraat 1\nOranjestad", 'pap' => "Caya Ehempel 1\nOranjestad"],
         ] as $name => $value) {
             Text::create(['key' => "contact.{$name}", 'value' => $value]);
         }
@@ -42,19 +42,21 @@ class DatabaseSeeder extends Seeder
 
         $services = Service::factory()->createMany([
             [
-                'name' => ['en' => 'First visit', 'nl' => 'Eerste afspraak'],
+                'name' => ['en' => 'First visit', 'nl' => 'Eerste afspraak', 'pap' => 'Prome cita'],
                 'description' => [
                     'en' => 'We listen, examine how you move and make a plan together.',
                     'nl' => 'We luisteren, onderzoeken hoe je beweegt en maken samen een plan.',
+                    'pap' => 'Nos ta scucha, examina con bo ta move y hunto nos ta traha un plan.',
                 ],
                 'minutes' => 45,
                 'price' => 120,
             ],
             [
-                'name' => ['en' => 'Follow-up treatment', 'nl' => 'Vervolgbehandeling'],
+                'name' => ['en' => 'Follow-up treatment', 'nl' => 'Vervolgbehandeling', 'pap' => 'Siguiente tratamento'],
                 'description' => [
                     'en' => 'Hands-on treatment and exercises you can do at home.',
                     'nl' => 'Behandeling en oefeningen voor thuis.',
+                    'pap' => 'Tratamento cu man y ehercicio cu bo por haci na cas.',
                 ],
                 'minutes' => 30,
                 'price' => 85,
@@ -76,19 +78,20 @@ class DatabaseSeeder extends Seeder
 
         // The six of the mockup (docs/design/mockup-2026-12.html).
         foreach ([
-            ['Back & neck', 'Desk pain, stiff mornings, slipped discs. Targeted manual work plus strength.', 'Rug & nek', 'Pijn van het bureau, stijve ochtenden, een hernia. Gerichte behandeling en kracht.'],
-            ['Sports rehab', 'Runners, divers, windsurfers, gym rats. Back to your sport, stronger.', 'Sportrevalidatie', 'Hardlopers, duikers, windsurfers, krachtsporters. Sterker terug naar je sport.'],
-            ['Neuro therapy', 'Stroke, nerve issues and balance. Retrain the brain–body connection.', 'Neurotherapie', 'Beroerte, zenuwklachten en evenwicht. Train de verbinding tussen brein en lichaam.'],
-            ['Post-surgery', 'Guided recovery after knee, hip, shoulder and spine procedures.', 'Na een operatie', 'Begeleid herstel na een operatie aan knie, heup, schouder of rug.'],
-            ['Manual & dry needling', 'Hands-on release for tension, trigger points and joint mobility.', 'Manueel & dry needling', 'Behandeling met de handen van spanning, triggerpoints en stijve gewrichten.'],
-            ['Movement coaching', 'Posture, breathing and programs you can do anywhere on the island.', 'Bewegingscoaching', 'Houding, ademhaling en oefeningen die je overal op het eiland kunt doen.'],
-        ] as $i => [$name, $summary, $naam, $samenvatting]) {
+            ['Back & neck', 'Desk pain, stiff mornings, slipped discs. Targeted manual work plus strength.', 'Rug & nek', 'Pijn van het bureau, stijve ochtenden, een hernia. Gerichte behandeling en kracht.', 'Lomba y nek', 'Dolor di sinta na bureau, mainta stijf, hernia. Tratamento cu man y ehercicio di forsa.'],
+            ['Sports rehab', 'Runners, divers, windsurfers, gym rats. Back to your sport, stronger.', 'Sportrevalidatie', 'Hardlopers, duikers, windsurfers, krachtsporters. Sterker terug naar je sport.', 'Rehabilitacion pa deporte', 'Coredo, buceador, windsurfer, gym. Bek na bo deporte, mas fuerte.'],
+            ['Neuro therapy', 'Stroke, nerve issues and balance. Retrain the brain–body connection.', 'Neurotherapie', 'Beroerte, zenuwklachten en evenwicht. Train de verbinding tussen brein en lichaam.', 'Neuroterapia', 'Derame, problema di nervio y balansa. Train e conexion entre cerebro y curpa.'],
+            ['Post-surgery', 'Guided recovery after knee, hip, shoulder and spine procedures.', 'Na een operatie', 'Begeleid herstel na een operatie aan knie, heup, schouder of rug.', 'Despues di operacion', 'Recuperacion cu guia despues di operacion na rudia, heup, schouder of lomba.'],
+            ['Manual & dry needling', 'Hands-on release for tension, trigger points and joint mobility.', 'Manueel & dry needling', 'Behandeling met de handen van spanning, triggerpoints en stijve gewrichten.', 'Manual y dry needling', 'Tratamento cu man pa tension, trigger point y gewricht stijf.'],
+            ['Movement coaching', 'Posture, breathing and programs you can do anywhere on the island.', 'Bewegingscoaching', 'Houding, ademhaling en oefeningen die je overal op het eiland kunt doen.', 'Coaching di movemento', 'Postura, rosea y ehercicio cu bo por haci unda cu ta riba e isla.'],
+        ] as $i => [$name, $summary, $naam, $samenvatting, $nomber, $resumen]) {
             Specialty::factory()->for($services->first())->create([
-                'name' => ['en' => $name, 'nl' => $naam],
-                'summary' => ['en' => $summary, 'nl' => $samenvatting],
+                'name' => ['en' => $name, 'nl' => $naam, 'pap' => $nomber],
+                'summary' => ['en' => $summary, 'nl' => $samenvatting, 'pap' => $resumen],
                 'body' => [
                     'en' => "This is where the practice explains what it does about it, in a few sentences.\n\nA second paragraph can say what helps, and how long it usually takes.",
                     'nl' => "Hier legt de praktijk in een paar zinnen uit wat ze eraan doet.\n\nEen tweede alinea kan vertellen wat helpt, en hoe lang het meestal duurt.",
+                    'pap' => "Aki e practica ta splica den un par di frase kico e ta haci na esaki.\n\nUn di dos parti por conta kico ta yuda, y cuanto tempo e ta tuma normalmente.",
                 ],
                 'position' => $i + 1,
             ]);

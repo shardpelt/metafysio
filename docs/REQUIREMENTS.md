@@ -39,7 +39,7 @@ So the site has one job: bring someone from an ad to an appointment. Everything 
 - Services with their length and price. (asked)
 - Practical information: address, opening hours, phone, and a way to ask a question. (asked)
 - A contact form that reaches the practitioner, with a hidden field that catches spam robots. (asked) People write about their health in such a form, so the message is kept in the practice side and the email only says that there is one. (advised)
-- Several languages. (advised) English and Dutch are built; Papiamento and Spanish wait for the practitioner ([QUESTIONS.md](QUESTIONS.md)).
+- Several languages. (advised) English, Dutch and Papiamento, in the spelling of Aruba (asked by the owner), are built; Spanish waits for the practitioner ([QUESTIONS.md](QUESTIONS.md)).
 - Fast, readable and complete without JavaScript, because of where visitors come from. ([adr/0002](adr/0002-public-pages-without-javascript.md))
 - Found by Google and shown well when shared: real HTML, a title, a description, a picture. (asked)
 - Privacy page, and the practice's grievance procedure. (needed)

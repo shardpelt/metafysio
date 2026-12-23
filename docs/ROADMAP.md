@@ -23,11 +23,11 @@ The mockup made real, in every language, with a page for each ad. Call and Whats
 |---|---|---|---|---|---|
 | `legal-pages` | Privacy, grievance procedure, rules for cancelling | S | medium | waits | L5, P6. The practice edits them on Texts. The booking form links to the privacy page |
 | `sharing` | A picture and texts for when a link is shared; a site map; the data search engines use for a local business | S | medium | brief | Which picture; address and hours come from the practice's texts. The structured data is a `<script>` of plain data, so the test for scripts gets one exception |
-| `languages` | Papiamento, Spanish | S | small | waits | P3 |
+| `languages` | Spanish | S | small | waits | P3 |
 | `logo` | The final logo, and the practice can replace it itself | S | medium | waits | P16. No SVG upload, because an SVG can carry a script |
 | `hosting` | Server, deploying, web address, HTTPS, a check from outside | L | large | waits | O6, P4. What it needs: [ARCHITECTURE.md](ARCHITECTURE.md#production-designed) |
 
-**Gate: before the site is live.** `hosting`, the privacy page, every promise on the site confirmed by the practitioner (P7), and the practice's own phone, address and opening hours filled in.
+**Gate: before the site is live.** `hosting`, the privacy page, every promise on the site confirmed by the practitioner (P7), the Papiamento read by the owner, and the practice's own phone, address and opening hours filled in.
 
 ## M2. Booking
 
