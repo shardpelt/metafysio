@@ -9,6 +9,7 @@ use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\User;
 use App\Support\PracticeClock;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -43,13 +44,11 @@ class StaffController extends Controller
 
     public function edit(User $staff): Response
     {
-        $treats = User::query()->treating()->whereKey($staff->id)->exists();
-
         return Inertia::render('practice/staff/Edit', [
             'staff' => $this->fields($staff),
             'services' => $this->services(),
             'does' => $staff->services()->pluck('services.id'),
-            'leftBehind' => $treats ? [] : $staff->comingAppointments()->get()->map(fn (Appointment $appointment) => [
+            'leftBehind' => $this->leftBehind($staff)->get()->map(fn (Appointment $appointment) => [
                 'id' => $appointment->id,
                 'moment' => PracticeClock::words($appointment->starts_at),
                 'name' => $appointment->name,
@@ -80,12 +79,21 @@ class StaffController extends Controller
         return $staff->only(['id', 'name', 'email', 'role', 'is_active']);
     }
 
+    /**
+     * What is still booked with someone who doesn't treat any more.
+     *
+     * @return HasMany<Appointment, User>
+     */
+    private function leftBehind(User $staff): HasMany
+    {
+        return $staff->comingAppointments()->whereNotIn('practitioner_id', User::query()->treating()->select('id'));
+    }
+
     private function done(string $message, ?User $staff = null): RedirectResponse
     {
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
-        // Where it says who is still booked with someone who just left.
-        return $staff && $staff->comingAppointments()->exists() && ! $staff->is_active
+        return $staff && $this->leftBehind($staff)->exists()
             ? to_route('practice.staff.edit', $staff)
             : to_route('practice.staff.index');
     }
