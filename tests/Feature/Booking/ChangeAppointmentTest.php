@@ -134,12 +134,32 @@ test('nobody changes an appointment without its own link', function () {
     expect($other->refresh())->status->toBe(AppointmentStatus::Booked)->starts_at->toEqual(PracticeClock::utc('2027-01-11 11:00'));
 });
 
+test('an old link stops at the visit too, also when that was moved to an earlier day', function () {
+    $links = array_map(changeLink(...), ['show', 'edit', 'calendar', 'intake']);
+    $this->appointment->update(['starts_at' => PracticeClock::utc('2027-01-06 09:00'), 'ends_at' => PracticeClock::utc('2027-01-06 09:45')]);
+
+    $this->get($links[0])->assertOk();
+    $this->travelTo(PracticeClock::utc('2027-01-06 09:01'));
+
+    foreach ($links as $link) {
+        $this->get($link)->assertForbidden();
+    }
+    $this->delete($links[0])->assertForbidden();
+});
+
+test('what another app puts behind the link doesn’t break it, and anything else does', function () {
+    $this->get(changeLink().'&fbclid=IwAR0example&utm_source=messenger&utm_medium=social&utm_campaign=x')->assertOk();
+    $this->get(changeLink().'&other=1')->assertForbidden();
+});
+
 test('the link also works at another name of the same site', function () {
     $this->get('https://www.example.com'.parse_url(changeLink(), PHP_URL_PATH).'?'.parse_url(changeLink(), PHP_URL_QUERY))->assertOk();
 });
 
 test('three moves an hour is the most, because each one sends an email', function () {
     foreach (['10', '11', '12'] as $hour) {
+        $this->put(changeLink(), ['start' => "2027-01-11T{$hour}:00"]);
+        // A second tap doesn't count.
         $this->put(changeLink(), ['start' => "2027-01-11T{$hour}:00"]);
         $this->appointment->refresh();
     }

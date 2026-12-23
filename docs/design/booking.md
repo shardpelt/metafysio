@@ -30,7 +30,7 @@ All of it works without a script. A choice is a link, and what depends on a choi
 
 The deadline is 24 hours before the visit (`change_hours` in `config/practice.php`) until the practice says otherwise (P6). The form says until when, and so does the page. After it, and when a visit is booked on short notice, the page asks to call or to send a message.
 
-- **The link is all it takes.** `App\Support\AppointmentLink` signs it, so nobody can make one up, and it stops when the visit starts. It opens nothing about who comes. The signature leaves out the host, because an email is written by a worker that only knows `APP_URL`.
+- **The link is all it takes.** `App\Support\AppointmentLink` signs it, so nobody can make one up, and it stops when the visit starts, also an old one of a visit that moved to an earlier day (`VisitIsToCome`). What Facebook and other apps put behind a shared link (`fbclid`, `utm_…`) doesn't break it. It opens nothing about who comes. The signature leaves out the host, because an email is written by a worker that only knows `APP_URL`.
 - **Opening a link never changes anything,** because programs that check emails open every link in them. Cancelling and moving are buttons on a page, each with a second step that says what will happen.
 - **Moving** (`MoveAppointment`) offers the free times of the same practitioner. Another one is a new appointment, or a call. The appointment isn't in its own way, so it can move by a quarter of an hour. It keeps its length and price, also when the service changed.
 - **Cancelling** (`CancelAppointment`) is final. The page then says that it is cancelled, with Book.
@@ -41,8 +41,8 @@ The deadline is 24 hours before the visit (`change_hours` in `config/practice.ph
 - **Calendar** (built): a day and a week of one practitioner, first your own, on the tablet and on a computer. An appointment shows the hour, the name and the service; tapping it shows the rest, with the answers. `App\Actions\Scheduling\ReadCalendar` works out what is on each day, in minutes since midnight on Aruba, and the page only draws it. Cancelled ones are not in it. Saturday and Sunday show only when there is something on them. Today lists who comes to you today; messages and whom to call are for everyone.
 - **The month** (built) is for planning: per day the hours, what is blocked, and how many are booked, without names. Tap a day to block it or a part of it, or to open extra hours on that date only. A colleague's month can be looked at; only the main practitioner changes it.
 - **Appointments by phone** (built): staff may choose any time, also outside opening hours and at short notice. Only an overlap is refused. It is with whoever staff choose, also when that person doesn't do the service. Email and date of birth may be missing.
-- **The next visit** (built): from an appointment, or from the page of a patient, make another one for the same person, with the details filled in, a week later at the same time, with the same practitioner. Patients come back weekly, so this is the button used most.
-- **Move, cancel, attended, missed** (built). Staff move it to any time, or to a colleague; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed.
+- **The next visit** (built): from an appointment, or from the page of a patient, make another one for the same person, with the details filled in, a week later at the same time, with the same practitioner. After a visit of long ago it is the first such day that is still to come. Patients come back weekly, so this is the button used most.
+- **Move, cancel, attended, missed** (built). Staff move it to any time, or to a colleague; only an overlap is refused. The booker gets an email about a move or a cancellation, unless the time has already passed. When the booker or a colleague changed the appointment since staff opened the page, nothing is saved and they see how it is now (`AsStaffSawIt`).
 - **Time off** over existing appointments is allowed (built). It says how many are in the way, and the page of the opening hours lists them, to move or cancel one by one.
 - **A change never moves an appointment** (built). After new opening hours the page lists what is booked outside them (`FindOutsideHours`), and the page of someone who is switched off lists what is still booked with them.
 - **Per campaign:** how many appointments came, how many were attended.
@@ -131,12 +131,12 @@ A booking that never led to a treatment is removed six months after its date (qu
 | Email | To | Says | Never says |
 |---|---|---|---|
 | Confirmation, move, cancellation, reminder | booker (`App\Mail\AppointmentMail`) | Day, hour, with whom, address, length, price, until when it can be changed, the link, and that there are questions when there are | The service, who comes, answers. A phone shows emails on its lock screen |
-| New, moved or cancelled appointment | practice and practitioner (`App\Mail\PracticeNotice`) | Day, hour, with whom, and a link to the practice side | Name, answers |
+| New, moved or cancelled appointment | practice and practitioner, and who had it before when a colleague takes it over (`App\Mail\PracticeNotice`) | Day, hour, with whom, and a link to the practice side | Name, answers |
 
 The link in an email opens the page of step 5: [Moving and cancelling](#moving-and-cancelling).
 
 - **Who gets them.** `App\Actions\Scheduling\SaveAppointment` sends both, so a change by staff sends them too. Who left no email address gets none. The practice's address is the one in Texts, and answers to the booker's email go there; while it is empty only the practitioner gets the notice, at the address they log in with.
-- **The queue holds only the appointment's id.** An email looks up its receiver when it is sent. One that still waits when the appointment is cancelled isn't sent.
+- **The queue holds only the appointment's id.** An email looks up its receiver when it is sent. One that still waits when the appointment is cancelled, or when the visit has started, isn't sent.
 - **A failed one** is tried five times in an hour and a half. Then Today shows whom to call, with the phone number, until a later email arrives or the visit starts. An address that the mail server takes and only later sends back isn't noticed yet: that needs the mail service.
 - **The reminder** goes out 26 hours before the visit (`remind_hours` in `config/practice.php`), so that there is still time to move or cancel. `App\Actions\Scheduling\SendReminders` looks every hour. Whoever booked or moved the appointment in the last two days before the visit gets none, because they just had an email.
 - **An error never quotes the mail server,** because its answer often holds the address.
