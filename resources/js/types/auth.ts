@@ -9,11 +9,8 @@ export type Staff = {
     is_active: boolean;
 };
 
-export type User = Staff & {
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown;
-};
+/** Who is logged in. */
+export type User = Pick<Staff, 'id' | 'name' | 'email'>;
 
 export type Auth = {
     user: User;

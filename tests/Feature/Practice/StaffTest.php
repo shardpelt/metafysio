@@ -17,6 +17,11 @@ test('the practice starts at today, or at the texts for who may not see patients
     $this->actingAsStaff(StaffRole::Owner)->get(route('practice.today'))->assertRedirect(route('practice.texts.index'));
 });
 
+test('a page gets no more of a login than it shows', function () {
+    $this->actingAsStaff()->get(route('practice.today'))->assertInertia(fn (Assert $page) => $page
+        ->where('auth.user', fn ($user) => $user->keys()->all() === ['id', 'name', 'email']));
+});
+
 test('the main practitioner adds someone, who gets an email and chooses a password', function () {
     Mail::fake();
     [$does] = Service::factory()->count(2)->create();

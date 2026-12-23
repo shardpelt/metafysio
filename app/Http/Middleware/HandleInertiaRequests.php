@@ -43,7 +43,7 @@ class HandleInertiaRequests extends Middleware
             'locales' => config('practice.locales'),
             'lockMinutes' => config('practice.lock_minutes'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->only(['id', 'name', 'email']),
                 'can' => Arr::mapWithKeys(['patients', 'site', 'staff'], fn (string $gate) => [$gate => Gate::allows($gate)]),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
