@@ -133,9 +133,12 @@ class Appointment extends Model
     public function save(array $options = []): bool
     {
         return DB::transaction(function () use ($options) {
+            // Who has it now: a colleague may have given it away since it was read. Locked too, so that it stays so.
+            $current = self::query()->whereKey($this->getKey())->lock('for no key update')->value('practitioner_id');
+
             User::query()
                 // Whoever gives it away too, and always in the same order, or two who swap a visit wait for each other.
-                ->whereKey([$this->getOriginal('practitioner_id'), $this->practitioner_id])
+                ->whereKey([$current, $this->practitioner_id])
                 ->orderBy('id')
                 // Not lockForUpdate(): that also stops every line in the audit log that points to them.
                 ->lock('for no key update')
