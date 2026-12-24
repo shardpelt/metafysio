@@ -80,12 +80,12 @@ EXCLUDE USING gist (practitioner_id WITH =, tstzrange(starts_at, ends_at) WITH &
 
 Two that touch are accepted, an overlap is refused with error `23P01`, and a cancelled one frees its time. The booker then reads "That time is no longer free" above the hours that are left, and what was typed is still there. Staff read that another appointment is in the way.
 
-Whoever saves at the same moment waits in a row: `SaveAppointment` first locks the row of the practitioner, in the same transaction. Without that they wait for each other, and PostgreSQL stops them with `40P01`, which says nothing about the time. Two details matter:
+Whoever saves at the same moment waits in a row: `Appointment::save()` first locks the row of the practitioner, in the same transaction. So everything waits: booking, moving and cancelling, but also attended, missed, and linking a patient, which make PostgreSQL look for an overlap too. Without that they wait for each other, and PostgreSQL stops them with `40P01`, which says nothing about the time. Two details matter:
 
 - **When a colleague takes a visit over, both practitioners are locked,** always in the order of their id. Otherwise two of the staff who give each other a visit of the same hour still wait for each other.
 - **The lock is `FOR NO KEY UPDATE`,** not Laravel's `lockForUpdate()`. That one also stops every new row that points to the practitioner, such as a line in the audit log. Two of the staff who book for each other then wait for each other.
 
-Booking, moving and cancelling go through it. Attended, missed, undo and linking a patient don't yet ([A44](../code-audit.md#open)). `SameMomentTest` holds this, with a connection for each person.
+`SameMomentTest` holds this, with a connection for each person.
 
 No time is held while someone fills in the form. If that turns out to disappoint people, hold it for ten minutes then.
 

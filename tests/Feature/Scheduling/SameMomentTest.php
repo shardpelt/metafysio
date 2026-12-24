@@ -2,7 +2,9 @@
 
 use App\Actions\Scheduling\BookAppointment;
 use App\Actions\Scheduling\MoveAppointment;
+use App\Enums\Scheduling\AppointmentStatus;
 use App\Exceptions\TimeTaken;
+use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\User;
@@ -131,3 +133,18 @@ test('two of the staff who each book for the other at the same moment both succe
 
     expect($rounds)->each->toBe(['saved', 'saved']);
 });
+
+test('what staff write down at a visit is saved, also while a colleague moves another one to its hour', function (string $what) {
+    [$visit, $other] = Appointment::factory()->for(Service::factory())->for(practitioner(), 'practitioner')->count(2)
+        ->sequence(['starts_at' => PracticeClock::utc('2027-01-11 09:00'), 'ends_at' => PracticeClock::utc('2027-01-11 09:30')], ['starts_at' => PracticeClock::utc('2027-01-11 14:00'), 'ends_at' => PracticeClock::utc('2027-01-11 14:30')])
+        ->create()->modelKeys();
+    $patients = Patient::factory()->count(2)->create()->modelKeys();
+
+    $rounds = atOnce(2, 30, static fn (int $person, int $round) => match (true) {
+        $person === 1 => app(MoveAppointment::class)->handle(Appointment::findOrFail($other), PracticeClock::utc('2027-01-11 09:00')),
+        $what === 'attended' => Appointment::findOrFail($visit)->update(['status' => $round % 2 ? AppointmentStatus::Attended : AppointmentStatus::Missed]),
+        default => Appointment::findOrFail($visit)->linkTo(Patient::findOrFail($patients[$round % 2])),
+    }, table: 'appointments');
+
+    expect($rounds)->each->toBe(['saved', 'taken']);
+})->with(['attended', 'who came']);

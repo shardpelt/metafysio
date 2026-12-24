@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * One service, at one time, for one person, with one practitioner. PostgreSQL refuses two that overlap.
@@ -120,6 +121,28 @@ class Appointment extends Model
     public function intake(): HasOne
     {
         return $this->hasOne(Intake::class);
+    }
+
+    /**
+     * One at a time per practitioner, whatever changes. Without it, those who save at the same moment wait for each
+     * other, and PostgreSQL stops them with an error that isn't about the time. In a transaction of its own, so that a
+     * refusal leaves one around it usable.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function save(array $options = []): bool
+    {
+        return DB::transaction(function () use ($options) {
+            User::query()
+                // Whoever gives it away too, and always in the same order, or two who swap a visit wait for each other.
+                ->whereKey([$this->getOriginal('practitioner_id'), $this->practitioner_id])
+                ->orderBy('id')
+                // Not lockForUpdate(): that also stops every line in the audit log that points to them.
+                ->lock('for no key update')
+                ->get('id');
+
+            return parent::save($options);
+        });
     }
 
     /** Another number after each change, for a page that has to know whether it still shows how things are. */
