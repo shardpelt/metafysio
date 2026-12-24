@@ -7,7 +7,6 @@ use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\User;
 use App\Support\PracticeClock;
-use Illuminate\Support\Facades\DB;
 
 test('a time that was taken a moment ago is refused, and nothing else breaks', function () {
     $service = Service::factory()->create(['minutes' => 45]);
@@ -21,27 +20,6 @@ test('a time that was taken a moment ago is refused, and nothing else breaks', f
     // Someone else, in another room.
     app(BookAppointment::class)->handle($service, User::factory()->create(), PracticeClock::utc('2027-01-11 09:30'), $person);
     expect(Appointment::count())->toBe(3);
-});
-
-test('two at the very same moment: PostgreSQL stops one because both wait for each other, and that one hears that the time is taken', function () {
-    // Laravel only tries again outside another transaction, so without the one that every test runs in.
-    DB::rollBack();
-
-    try {
-        $first = Appointment::factory()->at('2027-01-11 09:00')->create();
-        $tries = 0;
-        Appointment::creating(function () use (&$tries) {
-            if (++$tries === 1) {
-                DB::statement("DO $$ BEGIN RAISE EXCEPTION 'deadlock detected' USING ERRCODE = '40P01'; END $$");
-            }
-        });
-
-        expect(fn () => app(BookAppointment::class)->handle($first->service, $first->practitioner, $first->starts_at, ['name' => 'Example Person', 'locale' => 'en']))
-            ->toThrow(TimeTaken::class)
-            ->and($tries)->toBe(2);
-    } finally {
-        DB::statement('TRUNCATE users, services, audit_lines CASCADE');
-    }
 });
 
 test('a move to a time that was just taken leaves the appointment as it was, also for what comes next', function () {

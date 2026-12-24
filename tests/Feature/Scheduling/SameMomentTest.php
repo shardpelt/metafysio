@@ -1,0 +1,133 @@
+<?php
+
+use App\Actions\Scheduling\BookAppointment;
+use App\Actions\Scheduling\MoveAppointment;
+use App\Exceptions\TimeTaken;
+use App\Models\Scheduling\Appointment;
+use App\Models\Scheduling\Service;
+use App\Models\User;
+use App\Support\PracticeClock;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Concurrency;
+use Illuminate\Support\Facades\DB;
+
+/*
+ * Several people at the very same moment, each in a process with a connection of its own: only then can they wait for
+ * each other. They don't see what is inside the transaction of a test, so these go without.
+ */
+beforeEach(fn () => DB::rollBack());
+afterEach(fn () => DB::statement('TRUNCATE users, services, audit_lines CASCADE'));
+
+/**
+ * Lets everyone do it at once, round after round. One more person does it first without finishing, so that all the
+ * others wait, and then takes it back.
+ *
+ * @param  Closure(int, int): mixed  $do  gets the number of the person and of the round
+ * @param  string|null  $table  that one more person keeps this table shut instead
+ * @return array<int, list<string>> per round, what each of them got: "saved", "taken" or the error
+ */
+function atOnce(int $many, int $rounds, Closure $do, ?string $table = null): array
+{
+    // The other processes don't know the class that Pest makes of this file.
+    $do = Closure::bind($do, null, Appointment::class);
+
+    // PostgreSQL's own locks are the signals between the processes: 1 is "held", 2 is "done", and each is for one round.
+    $signals = 'SELECT count(*) FROM pg_locks JOIN pg_database ON pg_database.oid = database WHERE datname = current_database() AND classid = ? AND objid = ?';
+
+    $tasks = [static function () use ($many, $rounds, $do, $table, $signals) {
+        foreach (range(1, $rounds) as $round) {
+            DB::beginTransaction();
+            $table ? DB::statement("LOCK TABLE {$table} IN EXCLUSIVE MODE") : $do($many, $round);
+            DB::statement('SELECT pg_advisory_lock(1, ?)', [$round]);
+            while (DB::scalar("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'") + DB::scalar($signals, [2, $round]) < $many) {
+                usleep(1000);
+                // Inside a transaction PostgreSQL otherwise keeps giving the first answer.
+                DB::statement('SELECT pg_stat_clear_snapshot()');
+            }
+            DB::rollBack();
+            while (DB::scalar($signals, [2, $round]) < $many) {
+                usleep(1000);
+            }
+        }
+    }];
+
+    foreach (range(0, $many - 1) as $person) {
+        $tasks[] = static function () use ($person, $rounds, $do, $signals) {
+            // Those who wait for each other are found at once instead of after a second.
+            DB::statement("SET deadlock_timeout = '10ms'");
+            $got = [];
+
+            foreach (range(1, $rounds) as $round) {
+                while (! DB::scalar($signals, [1, $round])) {
+                    usleep(1000);
+                }
+
+                try {
+                    $do($person, $round);
+                    $got[] = 'saved';
+                } catch (TimeTaken) {
+                    $got[] = 'taken';
+                } catch (Throwable $e) {
+                    $got[] = $e->getMessage();
+                }
+
+                DB::statement('SELECT pg_advisory_lock_shared(2, ?)', [$round]);
+            }
+
+            // The signals of whoever leaves are gone, so everyone stays until the last one is done.
+            DB::statement('SELECT pg_advisory_lock_shared(1, ?)', [$rounds]);
+
+            return $got;
+        };
+    }
+
+    return array_map(null, ...array_slice(Concurrency::driver('process')->run($tasks), 1));
+}
+
+test('of eight who book one time at the same moment, one has it and the others hear that it is taken', function () {
+    [$service, $practitioner] = [Service::factory()->create()->id, practitioner()->id];
+
+    $rounds = atOnce(8, 5, static fn (int $person, int $round) => app(BookAppointment::class)->handle(
+        Service::findOrFail($service), User::findOrFail($practitioner), PracticeClock::utc('2027-01-11 09:00')->addDays($round), ['name' => "Example {$person}", 'locale' => 'en'],
+    ));
+
+    expect($rounds)->each(fn ($got) => $got->toEqualCanonicalizing(['saved', ...array_fill(0, 7, 'taken')]))
+        ->and(Appointment::count())->toBe(5);
+});
+
+test('of eight who move to one time at the same moment, one has it and the others keep theirs', function () {
+    $service = Service::factory()->create();
+    $practitioner = practitioner();
+    $visits = array_map(fn (int $hour) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')->at(sprintf('2027-01-11 %02d:00', $hour))->create()->id, range(8, 16));
+
+    $rounds = atOnce(8, 5, static fn (int $person, int $round) => app(MoveAppointment::class)->handle(
+        Appointment::findOrFail($visits[$person]), PracticeClock::utc('2027-01-12 09:00')->addDays($round),
+    ));
+
+    expect($rounds)->each(fn ($got) => $got->toEqualCanonicalizing(['saved', ...array_fill(0, 7, 'taken')]));
+});
+
+test('two of the staff who give each other a visit of the same hour both hear that it is taken', function () {
+    $service = Service::factory()->create();
+    $staff = User::factory()->count(2)->create()->modelKeys();
+    $visits = array_map(fn (int $id) => Appointment::factory()->for($service)->at('2027-01-11 09:00')->create(['practitioner_id' => $id])->id, $staff);
+
+    $rounds = atOnce(2, 30, static fn (int $person) => app(MoveAppointment::class)->handle(
+        Appointment::findOrFail($visits[$person]), PracticeClock::utc('2027-01-11 09:00'), User::findOrFail($staff[1 - $person]),
+    ), table: 'appointments');
+
+    expect($rounds)->each->toBe(['taken', 'taken']);
+});
+
+test('two of the staff who each book for the other at the same moment both succeed', function () {
+    $service = Service::factory()->create()->id;
+    $staff = User::factory()->count(2)->create()->modelKeys();
+
+    $rounds = atOnce(2, 5, static function (int $person, int $round) use ($service, $staff) {
+        // The audit log says who did it, and so points to the one that the other books for.
+        Auth::onceUsingId($staff[$person]);
+        app(BookAppointment::class)->handle(Service::findOrFail($service), User::findOrFail($staff[1 - $person]), PracticeClock::utc('2027-01-11 09:00')->addDays($round), ['name' => 'Example Person', 'locale' => 'en']);
+    }, table: 'audit_lines');
+
+    expect($rounds)->each->toBe(['saved', 'saved']);
+});

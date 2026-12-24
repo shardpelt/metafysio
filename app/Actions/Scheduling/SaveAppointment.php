@@ -28,9 +28,11 @@ class SaveAppointment
     public function handle(Appointment $appointment, AppointmentChange $change): Appointment
     {
         try {
-            // In a transaction of its own, so that a refusal leaves one around it usable. More than once, because two at
-            // the same moment can wait for each other: PostgreSQL then stops one, whose next try finds the time taken.
-            DB::transaction(fn () => $appointment->save(), attempts: 3);
+            // In a transaction of its own, so that a refusal leaves one around it usable.
+            DB::transaction(function () use ($appointment) {
+                $this->waitForTurn($appointment);
+                $appointment->save();
+            });
         } catch (QueryException $e) {
             $appointment->discardChanges();
 
@@ -43,6 +45,21 @@ class SaveAppointment
         }
 
         return $appointment;
+    }
+
+    /**
+     * One at a time per practitioner. Without it, those who save at the same moment wait for each other, and
+     * PostgreSQL stops them with an error that isn't about the time.
+     */
+    private function waitForTurn(Appointment $appointment): void
+    {
+        User::query()
+            // Whoever gives it away too, and always in the same order, or two who swap a visit wait for each other.
+            ->whereKey([$appointment->getOriginal('practitioner_id'), $appointment->practitioner_id])
+            ->orderBy('id')
+            // Not lockForUpdate(): that also stops every line in the audit log that points to them.
+            ->lock('for no key update')
+            ->get('id');
     }
 
     private function email(Appointment $appointment, AppointmentChange $change): void
