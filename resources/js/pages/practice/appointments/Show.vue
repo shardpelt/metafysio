@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import AnswerList from '@/components/AnswerList.vue';
 import AppointmentStatusBadge from '@/components/AppointmentStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
@@ -68,6 +69,9 @@ const { appointment, patient } = defineProps<{
 }>();
 
 const isBoss = usePage().props.auth.can.staff;
+
+/** The question before cancelling. */
+const isAsking = ref(false);
 
 const labels = {
     attended: 'Attended',
@@ -253,15 +257,15 @@ const labels = {
             >
                 <Link :href="edit(appointment.id)">Move</Link>
             </Button>
-            <Dialog v-if="next.includes('cancelled')">
+            <Dialog v-if="next.includes('cancelled')" v-model:open="isAsking">
                 <DialogTrigger as-child>
                     <Button size="lg" variant="outline">Cancel</Button>
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>Cancel this appointment?</DialogTitle>
                     <DialogDescription>
-                        Someone else can take the time then, and you can’t undo
-                        it.
+                        It is on {{ appointment.moment }}. Someone else can take
+                        the time then, and you can’t undo it.
                         <template v-if="appointment.email">
                             {{ appointment.name }} gets an email, unless the
                             time has already passed.
@@ -279,6 +283,7 @@ const labels = {
                         <Form
                             v-bind="update.form(appointment.id)"
                             v-slot="{ processing }"
+                            @success="isAsking = false"
                         >
                             <input
                                 type="hidden"
