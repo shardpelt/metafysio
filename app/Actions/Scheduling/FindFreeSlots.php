@@ -19,7 +19,7 @@ class FindFreeSlots
 
     /**
      * @param  Collection<int, User>  $practitioners  who could do it
-     * @param  Appointment|null  $moving  the one that looks for another time, and isn't in its own way
+     * @param  Appointment|null  $moving  the one that looks for another time: it isn't in its own way, and gets no day that needs a guardian who never agreed
      * @return array<string, non-empty-array<string, non-empty-list<int>>> by day ("2027-01-11") and start ("2027-01-11T08:00") on Aruba: the ids of who is free; only the days with room
      */
     public function handle(Collection $practitioners, int $minutes, ?Appointment $moving = null): array
@@ -33,6 +33,10 @@ class FindFreeSlots
 
         foreach ($this->readOpenHours->handle($practitioners, $today, $days) as $id => $open) {
             foreach ($open as $day => $stretches) {
+                if ($moving?->lacksGuardianOn($day)) {
+                    continue;
+                }
+
                 foreach ($stretches as [$start, $closes]) {
                     // First only what is on this stretch: there are many starts, and more appointments.
                     $inTheWay = array_filter($taken[$id], fn (array $other) => $other[0] < $closes && $other[1] > $start);

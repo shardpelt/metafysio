@@ -28,6 +28,10 @@
                 <button class="min-h-14 w-full rounded-xl bg-linear-to-r from-teal to-mint px-6 text-lg font-semibold">{{ __('Yes, move it') }}</button>
             </form>
         @else
+            {{-- Not why: whoever has the link would learn how old they are. --}}
+            @if ($appointment->lacksGuardianOn(App\Support\PracticeClock::now()->toDateString()))
+                <p class="mt-4">{{ __('For an earlier day, please call or send a message.') }}</p>
+            @endif
             <x-site.times :$days :address="fn (string $start) => $address.'&start='.$start" />
         @endif
 

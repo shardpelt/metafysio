@@ -164,6 +164,23 @@ class Appointment extends Model
         return $this->starts_at->subHours(config('practice.booking.change_hours'));
     }
 
+    /**
+     * Whether they are under 18 on that day, and nobody was asked for a parent or guardian because they aren't at the
+     * time it has now. When staff took it without one for a child, they know: then every day is right.
+     *
+     * @param  string  $day  "2027-01-11", which can be compared as text
+     */
+    public function lacksGuardianOn(string $day): bool
+    {
+        if ($this->date_of_birth === null || $this->guardian_name !== null) {
+            return false;
+        }
+
+        $adult = $this->date_of_birth->addYears(18)->toDateString();
+
+        return $day < $adult && PracticeClock::local($this->starts_at)->toDateString() >= $adult;
+    }
+
     public function isChangeable(): bool
     {
         return $this->status === AppointmentStatus::Booked && $this->deadline()->isFuture();

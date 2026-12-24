@@ -119,6 +119,37 @@ test('a time that someone else took in the meantime is refused, with the times t
     expect($this->appointment->refresh()->starts_at)->toEqual(PracticeClock::utc('2027-01-11 09:00'));
 })->with(['2027-01-11T14:00', '2027-01-11T03:00', 'nonsense', '']);
 
+test('who turned 18 before the visit can’t move it to before their birthday, because no guardian agreed', function () {
+    // 18 on Monday 11 January, the day of the visit, so the form asked for no guardian.
+    $this->appointment->update(['date_of_birth' => '2009-01-11', 'starts_at' => PracticeClock::utc('2027-01-18 09:00'), 'ends_at' => PracticeClock::utc('2027-01-18 09:45')]);
+    $call = 'For an earlier day, please call or send a message.';
+
+    $this->get(changeLink('edit'))->assertOk()->assertSee('Monday 11 January')->assertDontSee('Monday 4 January')
+        ->assertSee($call)->assertDontSee('18th')->assertDontSee('guardian');
+    $this->get(changeLink('edit', start: '2027-01-04T14:00'))->assertRedirect(changeLink('edit'));
+    $this->put(changeLink(), ['start' => '2027-01-04T14:00'])->assertRedirect(changeLink('edit'));
+    expect($this->appointment->refresh()->starts_at)->toEqual(PracticeClock::utc('2027-01-18 09:00'));
+
+    // On the birthday itself they are 18.
+    $this->put(changeLink(), ['start' => '2027-01-11T14:00'])->assertSessionHas('moved');
+    expect($this->appointment->refresh()->starts_at)->toEqual(PracticeClock::utc('2027-01-11 14:00'));
+    $this->get(changeLink('edit'))->assertSee('Monday 11 January')->assertDontSee('Monday 4 January');
+});
+
+test('any other visit can move to every free day', function (array $person) {
+    $this->appointment->update([...$person, 'starts_at' => PracticeClock::utc('2027-01-18 09:00'), 'ends_at' => PracticeClock::utc('2027-01-18 09:45')]);
+
+    $this->get(changeLink('edit'))->assertSee('Monday 4 January')->assertDontSee('For an earlier day');
+    $this->put(changeLink(), ['start' => '2027-01-04T14:00']);
+
+    expect($this->appointment->refresh()->starts_at)->toEqual(PracticeClock::utc('2027-01-04 14:00'));
+})->with([
+    'with a guardian who agreed' => [['date_of_birth' => '2009-01-11', 'guardian_name' => 'Example Parent', 'guardian_phone' => '560 4321']],
+    'under 18 on any day, taken by staff without a guardian' => [['date_of_birth' => '2015-01-11', 'guardian_name' => null]],
+    'an adult' => [['date_of_birth' => '2009-01-04', 'guardian_name' => null]],
+    'no date of birth, by phone' => [['date_of_birth' => null, 'guardian_name' => null]],
+]);
+
 test('nobody changes an appointment without its own link', function () {
     $other = Appointment::factory()->for($this->service)->at('2027-01-11 11:00')->create();
     $address = "/en/appointments/{$other->id}";
