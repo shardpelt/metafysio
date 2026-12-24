@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 23 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/fix-booking-3` is not in it yet: the reviews of the audit and of booking, with the fixes that came out of them. It holds all of `claude/review-booking-2`, `claude/review-booking`, `claude/review-audit` and `claude/review-audit-2`, so until it is merged, new work starts from there. GitHub still opens the old work branch first, until point 5 below is done.
+- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,7 +22,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Review A32 and A36,** the two rows under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make them, the way step 4 on that page says. Start from `claude/fix-booking-3`. For A32 with three and with eight people at once, booking and moving, because two people hardly ever show it, and staff who move a visit to a colleague. A36 only shows in a browser. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. **Review A32 and A36,** the two rows under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make them, the way step 4 on that page says. Start from `main`. For A32 with three and with eight people at once, booking and moving, because two people hardly ever show it, and staff who move a visit to a colleague. A36 only shows in a browser. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
 2. **A44,** the row under "Open" on the same page: two of the staff at the same moment. The owner decides first whether and how; it is very rare and nothing gets lost.
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
