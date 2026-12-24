@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-booking-3` is not in it yet: the review of A32, A36 and A44, which changes documents only. GitHub still opens the old work branch first, until point 5 below is done.
+- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-booking-3` is not in it yet: the review of A32, A36 and A44, and the last fix of A44. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, with a body to tap on for the complaint, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,8 +22,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Fix what is left of A44,** the row under "Open" in [code-audit.md](code-audit.md#open). Start from `claude/review-booking-3`, or from `main` when that is merged. First the two tests that the row names, then the fix in `Appointment::save()`. Correct "Two people, one time" in [design/booking.md](design/booking.md#two-people-one-time) with it, and move the row to "To review".
-2. **Review it,** in a chat that didn't make it, the way step 4 on that page says. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. **Review A44,** the row under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make it, the way step 4 on that page says. Start from `claude/review-booking-3`, or from `main` when that is merged. With three and with eight people at once, with real requests too: a visit that is given to a colleague while someone else notes something at it and a third moves another visit there. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -31,9 +30,9 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-24: **A32, A36 and A44, reviewed** by a chat that didn't make them. A32 and A36 are done. A44 still gives an error in one rare case, with three of the staff at once: [code-audit.md](code-audit.md#open).
+- 2026-12-24: **A32, A36 and A44, reviewed** by a chat that didn't make them. A32 and A36 are done. A44 still gave an error in one rare case, with three of the staff at once. That is fixed and waits for a review: [code-audit.md](code-audit.md#to-review).
 - 2026-12-24: **The body chart.** For a new episode, tap a region on the body, type a few letters, tap the complaint. What the practice sees most comes first: [design/dossier.md](design/dossier.md#episodes).
-- 2026-12-24: **A44, fixed:** every change of an appointment waits in the same row. One case is left.
+- 2026-12-24: **A44, fixed:** every change of an appointment waits in the same row.
 - 2026-12-24: **A32 and A36, fixed again.** Whoever books or moves at the same moment waits in a row, and the question to cancel closes when the answer is back: [code-audit.md](code-audit.md#done).
 - 2026-12-24: **The fixes of booking, reviewed** by a chat that didn't make them. Of 13, 11 are done. A32 and A36 weren't right yet.
 - 2026-12-23: **What the review of booking found, fixed.** No visit under 18 without a guardian after moving it, two people at the very same moment, five emails an hour for one inbox, staff who change what the booker just moved, a limit on the login page: [code-audit.md](code-audit.md#done).
