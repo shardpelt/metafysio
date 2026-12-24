@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 23 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-booking-2` is not in it yet: the reviews of the audit and of booking, with the fixes that came out of them. It holds all of `claude/review-booking`, `claude/review-audit` and `claude/review-audit-2`, so until it is merged, new work starts from there. GitHub still opens the old work branch first, until point 5 below is done.
+- **Branches:** `main` has everything, landed at the owner's request on 23 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/fix-booking-3` is not in it yet: the reviews of the audit and of booking, with the fixes that came out of them. It holds all of `claude/review-booking-2`, `claude/review-booking`, `claude/review-audit` and `claude/review-audit-2`, so until it is merged, new work starts from there. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,8 +22,8 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Fix A32 and A36,** the two rows under "Open" in [code-audit.md](code-audit.md#open), the way the last column says: the owner agreed to both. The practitioner's row is locked before saving, and the question to cancel closes when the answer is back. Start from `claude/review-booking-2`. First a test that fails because of it: for A32 one where PostgreSQL stops someone three times, or two real connections. A36 only shows in a browser. Correct "Two people, one time" in [design/booking.md](design/booking.md#two-people-one-time) with it, and move the rows to "To review".
-2. **Review those two,** in a chat that didn't make them, the way step 4 on that page says. For A32 with three and with eight people at once, booking and moving, because two people hardly ever show it. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. **Review A32 and A36,** the two rows under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make them, the way step 4 on that page says. Start from `claude/fix-booking-3`. For A32 with three and with eight people at once, booking and moving, because two people hardly ever show it, and staff who move a visit to a colleague. A36 only shows in a browser. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+2. **A44,** the row under "Open" on the same page: two of the staff at the same moment. The owner decides first whether and how; it is very rare and nothing gets lost.
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -31,7 +31,8 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-24: **The fixes of booking, reviewed** by a chat that didn't make them. Of 13, 11 are done. A32 and A36 aren't right yet: [code-audit.md](code-audit.md#open).
+- 2026-12-24: **A32 and A36, fixed again.** Whoever books or moves at the same moment waits in a row, and the question to cancel closes when the answer is back. Both wait for a review: [code-audit.md](code-audit.md#to-review).
+- 2026-12-24: **The fixes of booking, reviewed** by a chat that didn't make them. Of 13, 11 are done. A32 and A36 weren't right yet.
 - 2026-12-23: **What the review of booking found, fixed.** No visit under 18 without a guardian after moving it, two people at the very same moment, five emails an hour for one inbox, staff who change what the booker just moved, a limit on the login page: [code-audit.md](code-audit.md#done).
 - 2026-12-23: **Everything around booking, reviewed** by a chat that didn't build it: twelve findings, two of them "must".
 - 2026-12-23: **The second round of the audit, reviewed** by another chat. Three of the five are done. The other two, A5 and A31, were fixed again after it: [code-audit.md](code-audit.md#done).
@@ -40,4 +41,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Every way in, tried.** Every address by every role, by nobody, without the second factor and on a locked tablet; and what an attacker would try on the login, the lock, the links and the forms. Settings, logins and erasing a dossier now ask for the password again after five minutes.
 - 2026-12-23: **Your visits.** Whoever booked before asks for a link by email and sees all their visits: move, cancel, book again. No password.
 - 2026-12-23: **Erasing a dossier,** at the patient's request, by the main practitioner. It stays erased after a backup is restored; that was tried with a real dump.
-- 2026-12-23: **A copy for the patient.** The whole dossier of one patient as one file that opens on any phone and prints.
