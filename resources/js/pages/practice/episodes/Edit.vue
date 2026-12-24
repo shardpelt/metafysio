@@ -20,6 +20,7 @@ defineOptions({
 const { patient, episode } = defineProps<{
     patient: PatientLine;
     regions: Region[];
+    /** The most common first. */
     complaints: Complaint[];
     /** Missing for a new one. */
     episode?: {
@@ -45,7 +46,7 @@ const form = episode ? update.form(episode.id) : store.form(patient.id);
 <template>
     <Head :title="title" />
 
-    <div class="max-w-xl px-4 py-6">
+    <div class="max-w-4xl px-4 py-6">
         <Heading :title="title" :description="patient.name" />
 
         <Form v-bind="form" class="space-y-6" v-slot="{ errors, processing }">

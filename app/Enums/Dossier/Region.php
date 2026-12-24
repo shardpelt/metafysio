@@ -3,8 +3,8 @@
 namespace App\Enums\Dossier;
 
 /**
- * A part of the body, from top to bottom. Fixed in code, because each becomes a shape in the body chart. How fine the
- * parts should be is question P12.
+ * A part of the body, from top to bottom. Fixed in code, because each is a shape in the body chart
+ * (resources/js/components/BodyChart.vue), except the whole body. How fine the parts should be is question P12.
  */
 enum Region: string
 {

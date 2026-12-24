@@ -62,7 +62,6 @@ The tablet in the treatment room.
 
 | Id | What | Size | Tier | Ready | Notes |
 |---|---|---|---|---|---|
-| `body-chart` | The outline of a body with regions to tap, and the list that filters | M | large | waits | P12. Takes the place of the choice of a region ([design/dossier.md](design/dossier.md)). The drawing itself; usable with a keyboard and a screen reader too |
 | `notes` | Notes with revisions, saved while typing | M | large | waits | P10, P11 |
 
 **Gate: before the first real note.**

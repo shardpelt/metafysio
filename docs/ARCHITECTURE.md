@@ -47,7 +47,7 @@ An area is a subject. Models, enums and actions are grouped by area, because one
 | **Contact** | messages from the contact form | Built |
 | **Patients** | patients, with a guardian's name and phone | Built ([design/patients.md](design/patients.md)) |
 | **Intake** | questionnaires, intakes, flags | Built ([design/questionnaires.md](design/questionnaires.md)), except the flags, which wait on P9 and L4 |
-| **Dossier** | complaints, episodes, notes, revisions | Built: complaints and episodes ([design/dossier.md](design/dossier.md)). Notes are designed, M4 |
+| **Dossier** | complaints, episodes, notes, revisions | Built: complaints, the body chart and episodes ([design/dossier.md](design/dossier.md)). Notes are designed, M4 |
 | **Records** | audit log, export, erasure | Built |
 | **Insurance** | AZV: approvals and claims | Not designed, M6 |
 

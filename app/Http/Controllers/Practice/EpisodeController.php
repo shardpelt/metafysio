@@ -85,7 +85,10 @@ class EpisodeController extends Controller
         return Inertia::render('practice/episodes/Edit', [
             'patient' => $patient->line(),
             'regions' => Region::cases(),
-            'complaints' => Complaint::query()->listed()
+            // The most common in this practice first: counted from its own dossiers, nothing to keep up by hand.
+            'complaints' => Complaint::query()
+                ->orderByDesc(Episode::query()->selectRaw('count(*)')->whereColumn('complaint_id', 'complaints.id'))
+                ->listed()
                 ->where(fn ($query) => $query->where('is_hidden', false)->orWhere('id', $chosen))
                 ->get(['id', 'region', 'name']),
             ...$props,

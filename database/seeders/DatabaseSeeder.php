@@ -109,12 +109,20 @@ class DatabaseSeeder extends Seeder
 
         // Common ones, to show how it works: the practitioner's own list is question P12.
         foreach ([
+            [Region::Head, ['Tension headache', 'Jaw pain', 'Dizziness when turning']],
             [Region::Neck, ['Neck pain', 'Whiplash', 'Nerve pain down the arm']],
             [Region::Shoulder, ['Frozen shoulder', 'Rotator cuff tendon', 'After an operation']],
             [Region::Elbow, ['Tennis elbow', 'Golfer’s elbow']],
+            [Region::Hand, ['Carpal tunnel', 'Trigger finger', 'Wrist sprain']],
+            [Region::Chest, ['Bruised rib', 'After a heart operation']],
+            [Region::UpperBack, ['Upper back pain', 'Stiff upper back']],
             [Region::LowerBack, ['Low back pain', 'Slipped disc', 'Sciatica']],
+            [Region::Abdomen, ['Abdominal strain', 'Abdominal muscles apart after pregnancy']],
+            [Region::Pelvis, ['Pelvic pain in pregnancy', 'Pelvic floor']],
             [Region::Hip, ['Hip osteoarthritis', 'Groin strain']],
+            [Region::Thigh, ['Hamstring strain', 'Quadriceps strain']],
             [Region::Knee, ['Runner’s knee', 'Cruciate ligament', 'Meniscus', 'Knee osteoarthritis']],
+            [Region::LowerLeg, ['Shin splints', 'Calf strain']],
             [Region::Foot, ['Ankle sprain', 'Heel pain', 'Achilles tendon']],
             [Region::Whole, ['Balance', 'After a stroke']],
         ] as [$region, $names]) {

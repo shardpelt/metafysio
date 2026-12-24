@@ -32,6 +32,16 @@ test('an episode opened at a visit has that visit in it', function () {
         ->where('episode.diagnosis', 'Capsulitis')->where('episode.side', 'left')->where('appointments.0.id', $visit->id));
 });
 
+test('the complaints to choose from start with what this practice sees most, then by name', function () {
+    [$cuff, $bursitis] = array_map(fn (string $name) => Complaint::factory()->create(['region' => Region::Shoulder, 'name' => $name]), ['Rotator cuff', 'Bursitis']);
+    Complaint::factory()->create(['name' => 'Not used any more', 'is_hidden' => true]);
+    Episode::factory()->count(2)->for($cuff)->create();
+    Episode::factory()->for($this->complaint)->create();
+
+    $this->get(route('practice.patients.episodes.create', $this->patient))->assertInertia(fn (Assert $page) => $page
+        ->where('complaints', array_map(fn (Complaint $one) => ['id' => $one->id, 'region' => 'shoulder', 'name' => $one->name], [$cuff, $this->complaint, $bursitis])));
+});
+
 test('only visits that someone came to are counted', function () {
     $episode = Episode::factory()->for($this->patient)->create(['approved_visits' => 9]);
     Episode::factory()->for($this->patient)->create(['opened_on' => '2020-01-06']);
