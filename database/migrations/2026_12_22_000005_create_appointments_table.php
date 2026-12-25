@@ -26,6 +26,7 @@ return new class extends Migration
             $table->text('answers')->nullable();
             $table->string('locale', 12);
             $table->string('campaign', 40)->nullable();
+            $table->boolean('awaits_cancel_mail')->default(false);
             $table->timestampTz('mail_failed_at')->nullable();
             $table->timestampTz('reminded_at')->nullable();
             $table->timestampsTz();

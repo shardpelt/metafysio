@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Practice;
 
 use App\Actions\Records\EraseDossier;
+use App\Enums\Scheduling\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Contact\Message;
 use App\Models\Patients\Patient;
@@ -29,6 +30,9 @@ class PatientErasureController extends Controller
             'patient' => $patient->line(),
             'count' => ['appointments' => $patient->appointments()->count(), 'episodes' => $patient->episodes()->count()],
             'coming' => $lines($patient->comingAppointments()),
+            // Cancelled, and we gave up on the email that says so. Erased, they are off the list of Today too.
+            'toCall' => $lines($patient->appointments()->where('status', AppointmentStatus::Cancelled)->where('awaits_cancel_mail', false)
+                ->whereNotNull('mail_failed_at')->where('starts_at', '>', now())),
             // Booked with the same details, and never linked: they would stay.
             'unlinked' => $lines(Appointment::query()->whereNull('patient_id')->where(fn ($query) => $query
                 ->where(fn ($same) => $same->whereRaw('unaccent(lower(name)) = unaccent(lower(?))', [$patient->name])->where('date_of_birth', $patient->date_of_birth))

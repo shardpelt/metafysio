@@ -19,8 +19,8 @@ class AppointmentMail extends AboutAppointment
     {
         $sent = parent::send($mailer);
 
-        if ($sent && $this->appointment->mail_failed_at) {
-            $this->appointment->markMailFailed(null);
+        if ($sent && ($this->appointment->mail_failed_at || $this->appointment->awaits_cancel_mail)) {
+            $this->appointment->markMailFailed(null, $this->change);
         }
 
         return $sent;
@@ -31,7 +31,7 @@ class AppointmentMail extends AboutAppointment
     {
         // shortcut: an address that the mail server takes and only later sends back isn't noticed. That needs the
         // webhook of the mail service, once there is one.
-        $this->appointment->markMailFailed(now());
+        $this->appointment->markMailFailed(now(), $this->change);
     }
 
     public function envelope(): Envelope

@@ -60,13 +60,14 @@ class Patient extends Model
     }
 
     /**
-     * What they still expect.
+     * What they still expect: also what was cancelled, until the email that says so has left.
      *
      * @return HasMany<Appointment, $this>
      */
     public function comingAppointments(): HasMany
     {
-        return $this->appointments()->where('status', AppointmentStatus::Booked)->where('starts_at', '>', now());
+        return $this->appointments()->where('starts_at', '>', now())
+            ->where(fn ($query) => $query->where('status', AppointmentStatus::Booked)->orWhere('awaits_cancel_mail', true));
     }
 
     /**

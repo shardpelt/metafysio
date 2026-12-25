@@ -15,6 +15,10 @@ class CancelAppointment
 
     public function handle(Appointment $appointment): void
     {
-        $this->save->handle($appointment->fill(['status' => AppointmentStatus::Cancelled]), AppointmentChange::Cancelled);
+        $this->save->handle($appointment->forceFill([
+            'status' => AppointmentStatus::Cancelled,
+            // In the same save, or a dossier could be erased in between, and the email with it.
+            'awaits_cancel_mail' => $appointment->email && $appointment->starts_at->isFuture(),
+        ]), AppointmentChange::Cancelled);
     }
 }

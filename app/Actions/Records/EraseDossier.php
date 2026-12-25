@@ -15,7 +15,7 @@ class EraseDossier
     public function __construct(private readonly ApplyErasure $apply) {}
 
     /**
-     * @return bool false when a visit is still coming: they expect it, and would get no email that it is off
+     * @return bool false when they still expect a visit: they would get no email that it is off
      */
     public function handle(Patient $patient, User $by): bool
     {

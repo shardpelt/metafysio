@@ -22,8 +22,10 @@ defineOptions({
 defineProps<{
     patient: PatientLine;
     count: { appointments: number; episodes: number };
-    /** What is booked and still has to be cancelled. */
+    /** What is booked and still has to be cancelled, or was cancelled while the email about it still waits. */
     coming: AppointmentLine[];
+    /** Cancelled, and the email about it never arrived. */
+    toCall: AppointmentLine[];
     /** Booked with the same details and never linked, so they would stay. */
     unlinked: AppointmentLine[];
     /** How many in Messages came from their email address or phone. */
@@ -85,8 +87,27 @@ defineProps<{
             too.
         </p>
 
-        <template v-if="coming.length > 0">
+        <template v-if="toCall.length > 0">
             <p class="mt-10 rounded-xl border bg-card p-5 font-medium">
+                This is cancelled, but the email about it didn’t arrive. Call
+                this patient before you erase.
+            </p>
+            <AppointmentLines :appointments="toCall" />
+        </template>
+
+        <template v-if="coming.length > 0">
+            <p
+                v-if="coming.some(({ status }) => status === 'cancelled')"
+                class="mt-10 rounded-xl border bg-card p-5 font-medium"
+            >
+                The email that an appointment is cancelled hasn’t left yet. Wait
+                for it, so that this patient hears about it, and load this page
+                again in a few minutes.
+            </p>
+            <p
+                v-if="coming.some(({ status }) => status !== 'cancelled')"
+                class="mt-10 rounded-xl border bg-card p-5 font-medium"
+            >
                 This patient still has an appointment coming. Cancel it first,
                 so that they hear about it.
             </p>

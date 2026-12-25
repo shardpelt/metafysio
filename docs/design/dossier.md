@@ -35,7 +35,7 @@ The law gives a month to answer such a request ([privacy-and-law.md](../privacy-
 
 At the patient's request, the main practitioner erases the whole dossier: details, episodes, appointments and answers, and notes once they exist. The rows are really gone; there is no trash. The page says what goes, asks for the name to be typed, and offers the copy first.
 
-- **An appointment that is still coming** has to be cancelled first, so that the patient hears about it.
+- **An appointment that is still coming** has to be cancelled first, so that the patient hears about it. The email that says so must have left too: until then nothing can be erased, at most until the visit would have started. When we gave up on that email, after an hour and a half, the page says to call the patient first, and they can be erased.
 - **Appointments that were never linked** but have the same email, or the same name and date of birth, are shown first. They stay unless they are linked, because the app can't know whose they are.
 - **Contact messages** from the same email address or phone are counted, with a link to remove them: a message belongs to no patient.
 - **What stays** is a line in `erasures` and the lines in the audit log: ids, dates and who did it, nothing about the patient.

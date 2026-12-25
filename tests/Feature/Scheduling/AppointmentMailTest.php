@@ -234,7 +234,7 @@ test('when the last try fails, today says whom to call, until a later email arri
 
 test('whoever had to be called is off the list once the visit starts', function () {
     $appointment = Appointment::factory()->for($this->service)->at('2027-01-11 09:00')->create();
-    $appointment->markMailFailed(now());
+    $appointment->markMailFailed(now(), AppointmentChange::Booked);
 
     $this->travelTo(PracticeClock::utc('2027-01-11 09:00'));
 

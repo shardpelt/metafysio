@@ -3,6 +3,7 @@
 namespace App\Models\Scheduling;
 
 use App\Concerns\Audited;
+use App\Enums\Scheduling\AppointmentChange;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\Dossier\Episode;
 use App\Models\Intake\Intake;
@@ -47,6 +48,7 @@ use Illuminate\Support\Facades\DB;
  * @property list<array{question: string, answer: string}>|null $answers to the practice's questions, each with the words of then
  * @property string $locale the language of the emails
  * @property string|null $campaign the code in the link of the ad that brought the booker
+ * @property bool $awaits_cancel_mail whether the email that it is off still has to leave
  * @property CarbonImmutable|null $mail_failed_at when we gave up on the latest email to the booker
  * @property CarbonImmutable|null $reminded_at when the last reminder was sent
  * @property Carbon|null $created_at
@@ -78,6 +80,7 @@ class Appointment extends Model
             'price' => 'decimal:2',
             'date_of_birth' => 'immutable_date:Y-m-d',
             'answers' => 'encrypted:array',
+            'awaits_cancel_mail' => 'boolean',
             'mail_failed_at' => 'immutable_datetime',
             'reminded_at' => 'immutable_datetime',
         ];
@@ -230,9 +233,10 @@ class Appointment extends Model
         };
     }
 
-    public function markMailFailed(?CarbonImmutable $at): void
+    /** When we gave up on an email about this change, or null when one left. If it said that the visit is off, nobody waits for it any more. */
+    public function markMailFailed(?CarbonImmutable $at, AppointmentChange $change): void
     {
-        $this->note(['mail_failed_at' => $at]);
+        $this->note(['mail_failed_at' => $at, ...$change === AppointmentChange::Cancelled ? ['awaits_cancel_mail' => false] : []]);
     }
 
     public function markReminded(): void
@@ -255,7 +259,7 @@ class Appointment extends Model
      * What we did about it is no change of the appointment, so updated_at stays: the calendar file and the
      * reminders go by when it was last changed.
      *
-     * @param  array<string, CarbonImmutable|string|null>  $values
+     * @param  array<string, CarbonImmutable|string|bool|null>  $values
      */
     private function note(array $values): void
     {
