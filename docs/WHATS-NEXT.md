@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-erasing-3` is not in it yet: the reviews of A32, A36 and A44 to A51, the last fix of A44, and the fixes of A45 to A51. It has all of `claude/review-erasing-2`, `claude/review-erasing`, `claude/fix-erasing`, `claude/review-booking-3`, `claude/review-booking-4` and `claude/review-booking-5` too, so merging this one is enough. GitHub still opens the old work branch first, until point 5 below is done.
+- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-erasing-3` is not in it yet: the reviews of A32, A36 and A44 to A51, the last fix of A44, and the fixes of A45 to A51, A53 and A54. It has all of `claude/review-erasing-2`, `claude/review-erasing`, `claude/fix-erasing`, `claude/review-booking-3`, `claude/review-booking-4` and `claude/review-booking-5` too, so merging this one is enough. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, with a body to tap on for the complaint, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,7 +22,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Fix A49 and A53, and A52 and A54 as the owner chooses,** the rows under "Open" in [code-audit.md](code-audit.md#open). First ask the owner, one question at a time: each row ends with what could be done. Start from `claude/review-erasing-3`, or from `main` when that is merged. A49 is one line in `PatientRequest`, with a test. A53 is one foreign key in the migration of `erasures` and a line in the recipe. A small job, and after it a review by another chat.
+1. **Review A49, A53 and A54,** the rows under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make them, the way step 4 on that page says. Start from `claude/review-erasing-3`, or from `main` when that is merged. A49 is one line in `PatientRequest`. A53 is one foreign key less in the migration of `erasures`. A54 is a few steps at the end of the recipe to restore a backup. A small job.
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -30,7 +30,8 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-25: **A49, A50 and A51, reviewed** by a chat that didn't make them. A50 and A51 are done. A49 still goes wrong in one gap, with a new patient, and A52 to A54 came out of it. Nothing is fixed yet: [code-audit.md](code-audit.md#open).
+- 2026-12-25: **A49, A53 and A54, fixed,** with the owner's yes: no new patient is made for a visit that was just erased, a restored database takes the whole list of erasures, and the recipe says how to erase by hand after a restore. A52 stays as it is. They wait for a review: [code-audit.md](code-audit.md#to-review).
+- 2026-12-25: **A49, A50 and A51, reviewed** by a chat that didn't make them. A50 and A51 are done. A49 still goes wrong in one gap, with a new patient, and A52 to A54 came out of it. What became of them is in the line above.
 - 2026-12-25: **A49, A50 and A51, fixed,** with the owner's yes: whoever links a visit that was erased a moment before reads that it is gone, a dossier can't be erased before the email about a cancelled visit has left, and the steps for a restore keep a visit that was linked to someone else since the backup. What became of them is in the line above.
 - 2026-12-25: **A47 and A49, reviewed** by a chat that didn't make them. A47 is done. A49 still goes wrong when the erasing is first by a moment, and it gave A50 and A51. All three were fixed after it.
 - 2026-12-25: **A47 and A49, fixed,** with the owner's yes: a visit that a colleague books, links or moves while a dossier is erased is no longer lost. What became of them is in the line above.
@@ -39,4 +40,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-25: **A45, A46 and A47, reviewed** by a chat that didn't make them. A45 and A46 are done. A47 still gives an error in one case, opening an episode at that moment, and a small finding came out of it, A48. Both were fixed after it.
 - 2026-12-25: **A45, A46 and A47, fixed:** a test that failed now and then, a test for the lock on the visit, and erasing a dossier while someone moves one of its visits. What became of them is in the line above.
 - 2026-12-24: **A44, reviewed** by a chat that didn't make it: done. 768 rounds of real requests with three and eight people, never an error. It gave two small findings, A46 and A47.
-- 2026-12-24: **A32, A36 and A44, reviewed** by a chat that didn't make them. A32 and A36 are done. A44 still gave an error in one rare case, with three of the staff at once, which was fixed after it.
