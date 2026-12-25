@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-booking-3` is not in it yet: the review of A32, A36 and A44, and the last fix of A44. GitHub still opens the old work branch first, until point 5 below is done.
+- **Branches:** `main` has everything, landed at the owner's request on 24 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it. Only `claude/review-booking-4` is not in it yet: the reviews of A32, A36 and A44, and the last fix of A44. It has all of `claude/review-booking-3` too, so merging this one is enough. GitHub still opens the old work branch first, until point 5 below is done.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, with a body to tap on for the complaint, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -22,7 +22,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Review A44,** the row under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make it, the way step 4 on that page says. Start from `claude/review-booking-3`, or from `main` when that is merged. With three and with eight people at once, with real requests too: a visit that is given to a colleague while someone else notes something at it and a third moves another visit there. It has to be done before the gate of M2 ([ROADMAP.md](ROADMAP.md#m2-booking)).
+1. **Fix A45, A46 and A47,** the rows under "Open" in [code-audit.md](code-audit.md#open), the way step 3 on that page says. No card needed: each row has its case and its advice. All three are "nice": two are about tests, and one is an error that nearly never comes. Start from `claude/review-booking-4`, or from `main` when that is merged. Then they need a review by another chat.
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -30,6 +30,7 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
+- 2026-12-24: **A44, reviewed** by a chat that didn't make it: done. 768 rounds of real requests with three and eight people, never an error. It gave two small findings, A46 and A47: [code-audit.md](code-audit.md#open).
 - 2026-12-24: **A32, A36 and A44, reviewed** by a chat that didn't make them. A32 and A36 are done. A44 still gave an error in one rare case, with three of the staff at once. That is fixed and waits for a review: [code-audit.md](code-audit.md#to-review).
 - 2026-12-24: **The body chart.** For a new episode, tap a region on the body, type a few letters, tap the complaint. What the practice sees most comes first: [design/dossier.md](design/dossier.md#episodes).
 - 2026-12-24: **A44, fixed:** every change of an appointment waits in the same row.
@@ -39,4 +40,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-23: **Everything around booking, reviewed** by a chat that didn't build it: twelve findings, two of them "must".
 - 2026-12-23: **The second round of the audit, reviewed** by another chat. Three of the five are done. The other two, A5 and A31, were fixed again after it: [code-audit.md](code-audit.md#done).
 - 2026-12-23: **The fixes of the audit, reviewed** by a chat that didn't make them. Of 29, 26 are done. Three weren't right yet and two were new; those five were fixed after it.
-- 2026-12-23: **An audit of all the code,** in slices. 29 findings, all fixed, most with a test: [code-audit.md](code-audit.md). About 300 rules were broken on purpose to see whether a test notices.
