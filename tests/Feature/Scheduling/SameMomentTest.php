@@ -159,3 +159,30 @@ test('what staff write down at a visit is saved, also while a colleague moves an
 
     expect($rounds)->each->toBe(['saved', 'taken']);
 })->with(['attended', 'attended, of a visit that was just given away', 'who came']);
+
+test('what staff write down at a visit is saved, also while a colleague gives it away and another moves one to its hour', function () {
+    $service = Service::factory()->create();
+    [$giver, $receiver] = User::factory()->count(2)->create()->modelKeys();
+    $visits = array_map(fn (int $round) => array_map(
+        fn (int $id, string $time) => Appointment::factory()->for($service)->at("2027-01-{$round} {$time}")->create(['practitioner_id' => $id])->id,
+        [$giver, $receiver], ['09:00', '14:00'],
+    ), range(11, 30));
+
+    $rounds = atOnce(3, 20, static function (int $person, int $round) use ($visits, $receiver) {
+        [$visit, $other] = $visits[$round - 1];
+
+        // Whoever gives it away has the locks before the other two come.
+        while ($person !== 0 && ! DB::scalar("SELECT count(*) FROM pg_locks WHERE NOT granted AND relation = 'appointments'::regclass")) {
+            usleep(1000);
+        }
+
+        $nine = PracticeClock::utc('2027-01-'.($round + 10).' 09:00');
+        match ($person) {
+            0 => app(MoveAppointment::class)->handle(Appointment::findOrFail($visit), $nine, User::findOrFail($receiver)),
+            1 => Appointment::findOrFail($visit)->update(['status' => AppointmentStatus::Attended]),
+            2 => app(MoveAppointment::class)->handle(Appointment::findOrFail($other), $nine),
+        };
+    }, hold: SHUT);
+
+    expect($rounds)->each->toBe(['saved', 'saved', 'taken']);
+});
