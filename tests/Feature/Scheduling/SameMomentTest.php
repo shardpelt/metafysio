@@ -1,11 +1,15 @@
 <?php
 
+use App\Actions\Dossier\OpenEpisode;
 use App\Actions\Records\EraseDossier;
 use App\Actions\Scheduling\BookAppointment;
 use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentStatus;
 use App\Exceptions\TimeTaken;
+use App\Models\Dossier\Complaint;
+use App\Models\Dossier\Episode;
 use App\Models\Patients\Patient;
+use App\Models\Records\Erasure;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
 use App\Models\User;
@@ -19,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * each other. They don't see what is inside the transaction of a test, so these go without.
  */
 beforeEach(fn () => DB::rollBack());
-afterEach(fn () => DB::statement('TRUNCATE users, services, patients, audit_lines CASCADE'));
+afterEach(fn () => DB::statement('TRUNCATE users, services, patients, complaints, audit_lines CASCADE'));
 
 /** Nobody can save an appointment, but everyone still gets the locks that come before it. */
 const SHUT = 'LOCK TABLE appointments IN SHARE MODE';
@@ -207,3 +211,34 @@ test('a dossier is erased, also while a colleague moves one of its visits to the
     expect($rounds)->each(fn ($got) => $got->toBeIn([['saved', 'taken'], ['saved', 'saved']]))
         ->and(Patient::count() + Appointment::count())->toBe(0);
 });
+
+test('a dossier is erased whole, also while a colleague adds something to it', function (string $what) {
+    $service = Service::factory()->create();
+    $practitioner = practitioner();
+    $complaint = Complaint::factory()->create()->id;
+    $patients = Patient::factory()->count(10)->create()->modelKeys();
+    $visits = array_map(fn (string $patient, int $round) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')->at("2026-01-{$round} 09:00")->create(['patient_id' => $patient])->id, $patients, range(11, 20));
+    $unlinked = array_map(fn (int $round) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')->at("2026-01-{$round} 14:00")->create()->id, range(11, 20));
+
+    $rounds = atOnce(2, 10, static function (int $person, int $round) use ($what, $patients, $visits, $unlinked, $complaint) {
+        $patient = Patient::findOrFail($patients[$round - 1]);
+        match (true) {
+            $person === 0 => app(EraseDossier::class)->handle($patient, User::query()->sole()),
+            $what === 'a visit' => Appointment::findOrFail($unlinked[$round - 1])->linkTo($patient),
+            default => app(OpenEpisode::class)->handle($patient, ['complaint_id' => $complaint, 'opened_on' => '2026-01-11'],
+                $what === 'an episode at a visit' ? Appointment::findOrFail($visits[$round - 1]) : null),
+        };
+    }, hold: 'LOCK TABLE audit_lines IN SHARE MODE');
+
+    foreach ($rounds as $index => [$erased, $added]) {
+        // Whoever adds it just too late hears that there is no such patient (23503), never that two wait for each other.
+        expect($erased)->toBe('saved')->and($added)->toMatch('/^saved$|23503/');
+
+        // After a restore the list is all we have, so it names a visit that was linked just in time too.
+        $gone = [$visits[$index], ...($what === 'a visit' && $added === 'saved' ? [$unlinked[$index]] : [])];
+        expect(Erasure::query()->where('patient_id', $patients[$index])->sole()->appointment_ids)->toEqualCanonicalizing($gone)
+            ->and(Appointment::query()->whereKey($gone)->count())->toBe(0);
+    }
+
+    expect(Patient::count() + Episode::count())->toBe(0);
+})->with(['an episode at a visit', 'an episode without a visit', 'a visit']);

@@ -16,10 +16,16 @@ class EraseDossier
 
     public function handle(Patient $patient, User $by): void
     {
-        DB::transaction(fn () => $this->apply->handle(Erasure::create([
-            'patient_id' => $patient->id,
-            'appointment_ids' => $patient->appointments()->pluck('id')->all(),
-            'user_id' => $by->id,
-        ])));
+        DB::transaction(function () use ($patient, $by) {
+            // Locked first, as whoever opens an episode does, or they wait for us and we for them. And before the list
+            // is made, or a visit that a colleague links right now is erased but not on it.
+            Patient::query()->whereKey($patient->id)->lockForUpdate()->get('id');
+
+            $this->apply->handle(Erasure::create([
+                'patient_id' => $patient->id,
+                'appointment_ids' => $patient->appointments()->pluck('id')->all(),
+                'user_id' => $by->id,
+            ]));
+        });
     }
 }
