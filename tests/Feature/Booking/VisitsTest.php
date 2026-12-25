@@ -4,6 +4,7 @@ use App\Enums\Scheduling\AppointmentStatus;
 use App\Mail\VisitsLink;
 use App\Models\Scheduling\Appointment;
 use App\Models\Scheduling\Service;
+use App\Models\User;
 use App\Support\VisitorLogin;
 use Illuminate\Support\Facades\Mail;
 
@@ -15,6 +16,8 @@ beforeEach(function () {
 });
 
 test('whoever has the inbox sees all that was booked with that address, and nothing else', function () {
+    // A made-up name can hold a word that must not be on the page.
+    User::factory()->create(['name' => 'Kim Janssen']);
     $coming = ($this->book)('2027-01-11 09:00');
     ($this->book)('2026-12-07 09:00', ['status' => AppointmentStatus::Attended, 'email' => 'ANA@example.com', 'name' => 'Ben Example']);
     ($this->book)('2026-12-08 09:00', ['status' => AppointmentStatus::Cancelled, 'name' => 'Cancelled Example']);
