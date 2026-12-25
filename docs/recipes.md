@@ -147,12 +147,12 @@ DOCKER_HOST=ssh://root@<ip address> SITE_ADDRESS=x docker compose -f compose.dem
 
 ## Restore a backup
 
-There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). These steps were tried between two databases on 23 December 2026, with a dossier that was erased after the backup was made, and step 5 on 25 December 2026, with a visit that was linked to someone else in between. `pg_dump` and `pg_restore` have to be of the same version as the server, so use those in its container.
+There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). These steps were tried between two databases on 23 December 2026, with a dossier that was erased after the backup was made, and step 5 on 25 December 2026, with a visit that was linked to someone else in between. So was erasing by hand, at the end. `pg_dump` and `pg_restore` have to be of the same version as the server, so use those in its container.
 
 1. Close the app to everyone: `php artisan down`.
 2. **Save the list of erasures** of the database that is being replaced, if it can still be read: `pg_dump --data-only --table=erasures DATABASE > erasures.sql`. The backup is older and doesn't know the latest ones.
 3. Restore into an empty database: `pg_restore --no-owner --dbname=DATABASE backup.dump`.
-4. Put the saved list in the place of the one in the backup: `truncate erasures`, then `psql -d DATABASE -f erasures.sql`.
+4. Put the saved list in the place of the one in the backup: `truncate erasures`, then `psql -d DATABASE -f erasures.sql`. It says `COPY` and how many there are.
 5. **Save the visits of someone else.** One that was linked to the wrong patient, and to the right one only after the backup, is of the wrong patient again. If that patient was erased, the next step would erase this visit too. This unlinks those and shows their ids; after step 8, staff open each one at `/practice/appointments/<id>` and link it again:
 
    ```sql
@@ -161,11 +161,15 @@ There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). The
    returning appointments.id, appointments.starts_at;
    ```
 
-6. **Erase again:** `php artisan erasures:apply`. It says how many came back and were removed.
+6. **Erase again:** `php artisan erasures:apply`. It says how many erasures are in the list, which has to be the number of step 4, and how many came back and were removed.
 7. Check that an appointment with answers opens. If it doesn't, the `RECORDS_KEY` is not the one of the backup.
 8. `php artisan up`.
 
-If the old database can't be read, the list is as old as the backup. Then ask the main practitioner which dossiers were erased since, and erase those by hand before step 8.
+If the old database can't be read, the list is as old as the backup. Then the main practitioner erases by hand, before step 8, what was erased since:
+
+1. Let only them in: `php artisan down --secret=WORD`, with a long word that nobody can guess. They open `/WORD` on the site once, and log in.
+2. **First they look at each visit** on the page of that patient. One with the name of someone else was linked to its right patient after the backup. They open it and link it again, or it is erased too.
+3. A visit that is still coming has to be cancelled first, and then its email has to leave. While the app is closed the queue stands still, so send it with `php artisan queue:work --force --stop-when-empty`.
 
 ## Add a component from shadcn-vue
 

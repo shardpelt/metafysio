@@ -151,3 +151,10 @@ test('whoever adds a patient for a visit that is erased at that moment hears tha
     $this->post(route('practice.patients.store'), $details)->assertNotFound();
     expect($erased)->toBeTrue()->and(Patient::query()->exists())->toBeFalse();
 });
+
+test('the list of erasures fits in an older database, also what someone erased who had no login yet then', function () {
+    $erasure = Erasure::create(['patient_id' => $this->patient->id, 'appointment_ids' => [], 'user_id' => auth()->id() + 1]);
+
+    $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 1.');
+    expect(Patient::query()->whereKey($erasure->patient_id)->exists())->toBeFalse();
+});
