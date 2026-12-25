@@ -11,7 +11,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Waiting on the owner
 
-1. **May A49 be fixed?** Whoever links a visit to the right patient at the moment the wrong one's dossier is erased can read that it worked, while the visit is gone. It is one place in the code, and the advice is yes. A50 and A51 are choices that come after it: [code-audit.md](code-audit.md#open).
+1. **A50: may a dossier be erased while the email about a cancelled visit still waits?** Then the patient never hears that it is off. A51 comes after it, and is small: [code-audit.md](code-audit.md#open).
 2. **The next question:** who becomes a patient, and when (O3 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
 3. **Correct the Papiamento.** An AI wrote it and nobody who speaks it has read it yet, so it can't go live like this. Every line is in `lang/pap.json`, English on the left; the days and months are in `AppServiceProvider`.
 4. **Rent the server of the demo** and run the command: [recipes.md](recipes.md#put-the-demo-online).
@@ -23,8 +23,8 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Fix A49, once the owner says yes,** the first row under "Open" in [code-audit.md](code-audit.md#open): first a test that fails, with the erasing first and the colleague second, then the change in `Appointment::save()`. Start from `claude/review-erasing-2`, or from `main` when that is merged. A small job. Then a review by another chat.
-2. **A50 and A51,** the rows after it: ask the owner first, one at a time.
+1. **Review A49,** the row under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make it, the way step 4 on that page says. Start from `claude/review-erasing-2`, or from `main` when that is merged. It is one line, in `Appointment::save()`, and every change of a visit goes through it. A small job.
+2. **A50 and A51,** the rows under "Open" there: ask the owner first, one at a time.
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -32,7 +32,8 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-25: **A47 and A49, reviewed** by a chat that didn't make them. A47 is done. A49 still goes wrong when the erasing is first by a moment, and it gave A50 and A51. Nothing was fixed yet: [code-audit.md](code-audit.md#open).
+- 2026-12-25: **A49, fixed,** with the owner's yes: whoever links a visit that was erased a moment before reads that it is gone. It waits for a review: [code-audit.md](code-audit.md#to-review).
+- 2026-12-25: **A47 and A49, reviewed** by a chat that didn't make them. A47 is done. A49 still goes wrong when the erasing is first by a moment, and it gave A50 and A51. A49 was fixed after it.
 - 2026-12-25: **A47 and A49, fixed,** with the owner's yes: a visit that a colleague books, links or moves while a dossier is erased is no longer lost. What became of them is in the line above.
 - 2026-12-25: **A47 and A48, reviewed** by a chat that didn't make them. A48 is done. Of A47 the errors are gone, but a coming visit can be erased with the dossier, and it gave A49. Both were fixed after it.
 - 2026-12-25: **A47 and A48, fixed:** erasing a dossier while someone opens an episode or links a visit, and a test that failed by chance. What became of them is in the line above.
@@ -41,4 +42,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-24: **A44, reviewed** by a chat that didn't make it: done. 768 rounds of real requests with three and eight people, never an error. It gave two small findings, A46 and A47.
 - 2026-12-24: **A32, A36 and A44, reviewed** by a chat that didn't make them. A32 and A36 are done. A44 still gave an error in one rare case, with three of the staff at once, which was fixed after it.
 - 2026-12-24: **The body chart.** For a new episode, tap a region on the body, type a few letters, tap the complaint. What the practice sees most comes first: [design/dossier.md](design/dossier.md#episodes).
-- 2026-12-24: **A44, fixed:** every change of an appointment waits in the same row.
