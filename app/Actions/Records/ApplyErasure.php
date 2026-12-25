@@ -20,8 +20,10 @@ class ApplyErasure
     public function handle(Erasure $erasure): bool
     {
         return DB::transaction(function () use ($erasure) {
+            // All locked before the first one goes, or whoever moves one to the hour of another waits for us and we for them.
             $appointments = Appointment::query()->with('intake')
-                ->whereKey($erasure->appointment_ids)->orWhere('patient_id', $erasure->patient_id)->get();
+                ->whereKey($erasure->appointment_ids)->orWhere('patient_id', $erasure->patient_id)
+                ->orderBy('id')->lockForUpdate()->get();
 
             // One by one, in the order that the foreign keys allow: each leaves a line in the audit log.
             $rows = [

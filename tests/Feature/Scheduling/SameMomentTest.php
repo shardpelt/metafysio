@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Records\EraseDossier;
 use App\Actions\Scheduling\BookAppointment;
 use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentStatus;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * each other. They don't see what is inside the transaction of a test, so these go without.
  */
 beforeEach(fn () => DB::rollBack());
-afterEach(fn () => DB::statement('TRUNCATE users, services, audit_lines CASCADE'));
+afterEach(fn () => DB::statement('TRUNCATE users, services, patients, audit_lines CASCADE'));
 
 /** Nobody can save an appointment, but everyone still gets the locks that come before it. */
 const SHUT = 'LOCK TABLE appointments IN SHARE MODE';
@@ -185,4 +186,24 @@ test('what staff write down at a visit is saved, also while a colleague gives it
     }, hold: SHUT);
 
     expect($rounds)->each->toBe(['saved', 'saved', 'taken']);
+});
+
+test('a dossier is erased, also while a colleague moves one of its visits to the hour of another', function () {
+    // Over already: with a visit that is still to come, nobody can erase it.
+    $service = Service::factory()->create();
+    $practitioner = practitioner();
+    $patients = Patient::factory()->count(10)->create()->modelKeys();
+    $visits = array_map(fn (string $patient, int $round) => array_map(
+        fn (string $time) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')->at("2026-01-{$round} {$time}")->create(['patient_id' => $patient])->id,
+        ['09:00', '14:00'],
+    )[1], $patients, range(11, 20));
+
+    $rounds = atOnce(2, 10, static fn (int $person, int $round) => $person === 0
+        ? app(EraseDossier::class)->handle(Patient::findOrFail($patients[$round - 1]), User::query()->sole())
+        : app(MoveAppointment::class)->handle(Appointment::findOrFail($visits[$round - 1]), PracticeClock::utc('2026-01-'.($round + 10).' 09:00')),
+        hold: SHUT);
+
+    // Whether the other one hears that the time is taken depends on who was first.
+    expect($rounds)->each(fn ($got) => $got->toBeIn([['saved', 'taken'], ['saved', 'saved']]))
+        ->and(Patient::count() + Appointment::count())->toBe(0);
 });
