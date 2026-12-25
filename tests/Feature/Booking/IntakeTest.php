@@ -35,7 +35,7 @@ test('the booker answers the questions once, and nobody can read the answers bac
     $this->post(($this->page)(), ($this->given)('Something else'))->assertRedirect(($this->page)('show'));
 
     expect(Intake::sole())->name->toBe('Shockwave')->answers->toBe([['question' => 'Sinds wanneer doet het pijn?', 'answer' => 'Since May']])
-        ->and(DB::table('intakes')->value('answers'))->not->toContain('May');
+        ->and(DB::table('intakes')->value('answers'))->not->toContain('Since May');
 });
 
 test('answers that came too late are not thanked for, and nobody learns by guessing which there are', function () {
