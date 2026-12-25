@@ -14,18 +14,30 @@ class EraseDossier
 {
     public function __construct(private readonly ApplyErasure $apply) {}
 
-    public function handle(Patient $patient, User $by): void
+    /**
+     * @return bool false when a visit is still coming: they expect it, and would get no email that it is off
+     */
+    public function handle(Patient $patient, User $by): bool
     {
-        DB::transaction(function () use ($patient, $by) {
+        return DB::transaction(function () use ($patient, $by) {
             // Locked first, as whoever opens an episode does, or they wait for us and we for them. And before the list
             // is made, or a visit that a colleague links right now is erased but not on it.
             Patient::query()->whereKey($patient->id)->lockForUpdate()->get('id');
 
+            // Then the visits, before anything is decided: a colleague may be moving one, or giving it to its right patient.
+            $visits = $patient->appointments()->orderBy('id')->lockForUpdate()->pluck('id')->all();
+
+            if ($patient->comingAppointments()->exists()) {
+                return false;
+            }
+
             $this->apply->handle(Erasure::create([
                 'patient_id' => $patient->id,
-                'appointment_ids' => $patient->appointments()->pluck('id')->all(),
+                'appointment_ids' => $visits,
                 'user_id' => $by->id,
             ]));
+
+            return true;
         });
     }
 }

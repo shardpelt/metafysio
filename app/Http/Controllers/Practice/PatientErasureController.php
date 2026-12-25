@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Practice;
 
 use App\Actions\Records\EraseDossier;
-use App\Enums\Scheduling\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Contact\Message;
 use App\Models\Patients\Patient;
 use App\Models\Scheduling\Appointment;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +28,7 @@ class PatientErasureController extends Controller
         return Inertia::render('practice/patients/Erase', [
             'patient' => $patient->line(),
             'count' => ['appointments' => $patient->appointments()->count(), 'episodes' => $patient->episodes()->count()],
-            'coming' => $lines($this->coming($patient)),
+            'coming' => $lines($patient->comingAppointments()),
             // Booked with the same details, and never linked: they would stay.
             'unlinked' => $lines(Appointment::query()->whereNull('patient_id')->where(fn ($query) => $query
                 ->where(fn ($same) => $same->whereRaw('unaccent(lower(name)) = unaccent(lower(?))', [$patient->name])->where('date_of_birth', $patient->date_of_birth))
@@ -42,22 +40,11 @@ class PatientErasureController extends Controller
 
     public function store(Request $request, Patient $patient, EraseDossier $erase): RedirectResponse
     {
-        // They expect a visit, and would get no email that it is off.
-        abort_if($this->coming($patient)->exists(), 409);
-
         $request->validate(['name' => ['required', Rule::in([$patient->name])]], ['name' => __('Type the name exactly as it is above.')]);
 
-        $erase->handle($patient, $request->user());
+        abort_unless($erase->handle($patient, $request->user()), 409);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Dossier erased.')]);
 
         return to_route('practice.patients.index');
-    }
-
-    /**
-     * @return HasMany<Appointment, Patient>
-     */
-    private function coming(Patient $patient): HasMany
-    {
-        return $patient->appointments()->where('status', AppointmentStatus::Booked)->where('starts_at', '>', now());
     }
 }

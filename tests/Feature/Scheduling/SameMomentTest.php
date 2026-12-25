@@ -242,3 +242,50 @@ test('a dossier is erased whole, also while a colleague adds something to it', f
 
     expect(Patient::count() + Episode::count())->toBe(0);
 })->with(['an episode at a visit', 'an episode without a visit', 'a visit']);
+
+test('a dossier is erased as it is at that moment, not as it was just before a colleague changed it', function (string $what, string $hold) {
+    $service = Service::factory()->create();
+    $serviceId = $service->id;
+    $practitioner = practitioner();
+    $patients = Patient::factory()->count(10)->create()->modelKeys();
+    $other = Patient::factory()->create()->id;
+    $visits = array_map(fn (string $patient, int $round) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')->at("2026-01-{$round} 09:00")->create(['patient_id' => $patient])->id, $patients, range(11, 20));
+    $soon = now()->addWeek()->startOfHour()->toImmutable();
+    $unlinked = array_map(fn (int $round) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')
+        ->create(['starts_at' => $soon->addDays(20 + $round), 'ends_at' => $soon->addDays(20 + $round)->addMinutes(30)])->id, range(1, 10));
+
+    $rounds = atOnce(2, 10, static function (int $person, int $round) use ($what, $serviceId, $patients, $other, $visits, $unlinked, $soon) {
+        $patient = Patient::findOrFail($patients[$round - 1]);
+        if ($person === 0) {
+            return app(EraseDossier::class)->handle($patient, User::query()->sole());
+        }
+
+        // Whoever erases has begun, and waits.
+        while (! DB::scalar("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'")) {
+            usleep(1000);
+        }
+
+        $visit = Appointment::findOrFail($visits[$round - 1]);
+        match ($what) {
+            'a new visit' => app(BookAppointment::class)->handle(Service::findOrFail($serviceId), User::query()->sole(), $soon->addDays($round), ['name' => 'Example Person', 'locale' => 'en', 'patient_id' => $patient->id]),
+            'a coming visit that is linked' => Appointment::findOrFail($unlinked[$round - 1])->linkTo($patient),
+            'a visit that is moved to a coming day' => app(MoveAppointment::class)->handle($visit, $soon->addDays($round)),
+            'a visit that was of someone else' => $visit->linkTo(Patient::findOrFail($other)),
+        };
+    }, hold: $hold);
+
+    expect($rounds)->each->toBe(['saved', 'saved'])
+        ->and(Appointment::query()->whereKey($visits)->count())->toBe(10);
+
+    if ($what === 'a visit that was of someone else') {
+        expect(Patient::sole()->id)->toBe($other)->and(Erasure::query()->pluck('appointment_ids')->flatten()->all())->toBe([]);
+    } else {
+        // They still expect a visit, and would get no email that it is off.
+        expect(Patient::count())->toBe(11)->and(Erasure::count())->toBe(0);
+    }
+})->with([
+    ['a new visit', 'SELECT FROM patients FOR KEY SHARE'],
+    ['a coming visit that is linked', 'SELECT FROM patients FOR KEY SHARE'],
+    ['a visit that is moved to a coming day', 'SELECT FROM appointments FOR KEY SHARE'],
+    ['a visit that was of someone else', 'SELECT FROM appointments FOR KEY SHARE'],
+]);

@@ -3,6 +3,7 @@
 namespace App\Models\Patients;
 
 use App\Concerns\Audited;
+use App\Enums\Scheduling\AppointmentStatus;
 use App\Models\Dossier\Episode;
 use App\Models\Scheduling\Appointment;
 use Carbon\CarbonImmutable;
@@ -56,6 +57,16 @@ class Patient extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * What they still expect.
+     *
+     * @return HasMany<Appointment, $this>
+     */
+    public function comingAppointments(): HasMany
+    {
+        return $this->appointments()->where('status', AppointmentStatus::Booked)->where('starts_at', '>', now());
     }
 
     /**
