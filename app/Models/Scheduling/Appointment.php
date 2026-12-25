@@ -134,7 +134,8 @@ class Appointment extends Model
     {
         return DB::transaction(function () use ($options) {
             // Who has it now: a colleague may have given it away since it was read. Locked too, so that it stays so.
-            $current = self::query()->whereKey($this->getKey())->lock('for no key update')->value('practitioner_id');
+            // When it was erased since, with its dossier, this stops: Laravel would say that it saved a row that isn't there.
+            $current = $this->exists ? self::query()->whereKey($this->getKey())->lock('for no key update')->valueOrFail('practitioner_id') : null;
 
             User::query()
                 // Whoever gives it away too, and always in the same order, or two who swap a visit wait for each other.

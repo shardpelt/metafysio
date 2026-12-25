@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Dossier\OpenEpisode;
+use App\Actions\Patients\AddPatient;
 use App\Actions\Records\EraseDossier;
 use App\Actions\Scheduling\BookAppointment;
 use App\Actions\Scheduling\MoveAppointment;
@@ -207,8 +208,8 @@ test('a dossier is erased, also while a colleague moves one of its visits to the
         : app(MoveAppointment::class)->handle(Appointment::findOrFail($visits[$round - 1]), PracticeClock::utc('2026-01-'.($round + 10).' 09:00')),
         hold: SHUT);
 
-    // Whether the other one hears that the time is taken depends on who was first.
-    expect($rounds)->each(fn ($got) => $got->toBeIn([['saved', 'taken'], ['saved', 'saved']]))
+    // Whether the other one hears that the time is taken, or that the visit is gone, depends on who was first.
+    expect($rounds)->each(fn ($got) => $got->toBeIn([['saved', 'taken'], ['saved', 'No query results for model [App\Models\Scheduling\Appointment].']]))
         ->and(Patient::count() + Appointment::count())->toBe(0);
 });
 
@@ -289,3 +290,36 @@ test('a dossier is erased as it is at that moment, not as it was just before a c
     ['a visit that is moved to a coming day', 'SELECT FROM appointments FOR KEY SHARE'],
     ['a visit that was of someone else', 'SELECT FROM appointments FOR KEY SHARE'],
 ]);
+
+test('whoever links a visit that was erased a moment before never hears that it worked', function (string $what) {
+    $service = Service::factory()->create();
+    $practitioner = practitioner();
+    $patients = Patient::factory()->count(5)->create()->modelKeys();
+    $other = Patient::factory()->create()->id;
+    $visits = array_map(fn (string $patient, int $round) => Appointment::factory()->for($service)->for($practitioner, 'practitioner')->at("2026-01-{$round} 09:00")->create(['patient_id' => $patient])->id, $patients, range(11, 15));
+
+    $rounds = atOnce(2, 5, static function (int $person, int $round) use ($what, $patients, $other, $visits) {
+        if ($person === 0) {
+            return app(EraseDossier::class)->handle(Patient::findOrFail($patients[$round - 1]), User::query()->sole());
+        }
+
+        // Whoever erases has all the locks, and waits.
+        while (! DB::scalar("SELECT count(*) FROM pg_locks WHERE NOT granted AND relation = 'erasures'::regclass")) {
+            usleep(1000);
+        }
+
+        $visit = Appointment::findOrFail($visits[$round - 1]);
+        match ($what) {
+            'to someone else' => $visit->linkTo(Patient::findOrFail($other)),
+            'to a new patient' => app(AddPatient::class)->handle(['name' => 'Example Person', 'date_of_birth' => '1980-01-01', 'locale' => 'en'], $visit),
+        };
+    }, hold: 'LOCK TABLE erasures IN SHARE MODE');
+
+    expect($rounds)->each(fn ($got) => $got->sequence(
+        fn ($erased) => $erased->toBe('saved'),
+        fn ($linked) => $linked->toContain('No query results for model [App\Models\Scheduling\Appointment]'),
+    ));
+
+    // And no new patient is left without the visit they were made for.
+    expect(Appointment::count())->toBe(0)->and(Patient::sole()->id)->toBe($other);
+})->with(['to someone else', 'to a new patient']);
