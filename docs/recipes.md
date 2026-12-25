@@ -168,8 +168,17 @@ There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). The
 If the old database can't be read, the list is as old as the backup. Then the main practitioner erases by hand, before step 8, what was erased since:
 
 1. Let only them in: `php artisan down --secret=WORD`, with a long word that nobody can guess. They open `/WORD` on the site once, and log in.
-2. **First they look at each visit** on the page of that patient. One with the name of someone else was linked to its right patient after the backup. They open it and link it again, or it is erased too.
+2. **First find the visits that are not with their own patient.** What was linked after the backup is not linked any more, or to the wrong patient again. So the page of an erased patient can miss one of theirs or show one of someone else, and who became a patient after the backup has no page at all. This shows every visit without a patient, or with a patient of another name:
+
+   ```sql
+   select appointments.id, appointments.starts_at, appointments.name, patients.name as patient
+   from appointments left join patients on patients.id = appointments.patient_id
+   where patients.name is distinct from appointments.name order by appointments.name;
+   ```
+
+   The main practitioner reads the list, because only they know who was erased, and that a parent may have booked under their own name. They open `/practice/appointments/<id>/patient/edit`, which also works for a cancelled visit, of two kinds. One of an erased person: link it to them, or add them as a new patient from there when they aren't in the list of patients. One of someone else that is with an erased patient: link it to its right patient, or it is erased too.
 3. A visit that is still coming has to be cancelled first, and then its email has to leave. While the app is closed the queue stands still, so send it with `php artisan queue:work --force --stop-when-empty`.
+4. Then they erase each dossier, and run the query once more: nothing of an erased person is in it.
 
 ## Add a component from shadcn-vue
 
