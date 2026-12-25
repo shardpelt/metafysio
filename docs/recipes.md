@@ -147,17 +147,25 @@ DOCKER_HOST=ssh://root@<ip address> SITE_ADDRESS=x docker compose -f compose.dem
 
 ## Restore a backup
 
-There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). These steps were tried between two databases on 23 December 2026, with a dossier that was erased after the backup was made. `pg_dump` and `pg_restore` have to be of the same version as the server, so use those in its container.
+There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). These steps were tried between two databases on 23 December 2026, with a dossier that was erased after the backup was made, and step 5 on 25 December 2026, with a visit that was linked to someone else in between. `pg_dump` and `pg_restore` have to be of the same version as the server, so use those in its container.
 
 1. Close the app to everyone: `php artisan down`.
 2. **Save the list of erasures** of the database that is being replaced, if it can still be read: `pg_dump --data-only --table=erasures DATABASE > erasures.sql`. The backup is older and doesn't know the latest ones.
 3. Restore into an empty database: `pg_restore --no-owner --dbname=DATABASE backup.dump`.
 4. Put the saved list in the place of the one in the backup: `truncate erasures`, then `psql -d DATABASE -f erasures.sql`.
-5. **Erase again:** `php artisan erasures:apply`. It says how many came back and were removed.
-6. Check that an appointment with answers opens. If it doesn't, the `RECORDS_KEY` is not the one of the backup.
-7. `php artisan up`.
+5. **Save the visits of someone else.** One that was linked to the wrong patient, and to the right one only after the backup, is of the wrong patient again. If that patient was erased, the next step would erase this visit too. This unlinks those and shows their ids; after step 8, staff open each one at `/practice/appointments/<id>` and link it again:
 
-If the old database can't be read, the list is as old as the backup. Then ask the main practitioner which dossiers were erased since, and erase those by hand before step 7.
+   ```sql
+   update appointments set patient_id = null, episode_id = null from erasures
+   where erasures.patient_id = appointments.patient_id and not erasures.appointment_ids @> to_jsonb(appointments.id::text)
+   returning appointments.id, appointments.starts_at;
+   ```
+
+6. **Erase again:** `php artisan erasures:apply`. It says how many came back and were removed.
+7. Check that an appointment with answers opens. If it doesn't, the `RECORDS_KEY` is not the one of the backup.
+8. `php artisan up`.
+
+If the old database can't be read, the list is as old as the backup. Then ask the main practitioner which dossiers were erased since, and erase those by hand before step 8.
 
 ## Add a component from shadcn-vue
 
