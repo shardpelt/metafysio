@@ -38,6 +38,7 @@ class PatientRequest extends FormRequest
 
     public function appointment(): ?Appointment
     {
-        return Appointment::query()->whereKey($this->validated('appointment'))->first();
+        // Never null for one that was erased since the check: that would add a patient without the visit they came for.
+        return $this->filled('appointment') ? Appointment::query()->whereKey($this->validated('appointment'))->firstOrFail() : null;
     }
 }

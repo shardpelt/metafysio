@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Records\EraseDossier;
 use App\Actions\Scheduling\CancelAppointment;
 use App\Enums\Scheduling\AppointmentChange;
 use App\Enums\Scheduling\AppointmentStatus;
@@ -10,6 +11,7 @@ use App\Models\Intake\Intake;
 use App\Models\Patients\Patient;
 use App\Models\Records\Erasure;
 use App\Models\Scheduling\Appointment;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -132,4 +134,20 @@ test('what a restored backup brings back is erased again, also a visit that was 
     $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 1.')->assertSuccessful();
     expect(wholeDatabase())->not->toContain('Ana Example')->and(Appointment::count())->toBe(0);
     $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 0.');
+});
+
+test('whoever adds a patient for a visit that is erased at that moment hears that it is gone', function () {
+    $details = ['name' => 'New Example', 'date_of_birth' => '1980-02-01', 'locale' => 'en', 'appointment' => $this->visit->id];
+
+    // Right after the form was checked, and before the visit is looked up.
+    $erased = false;
+    DB::listen(function (QueryExecuted $query) use (&$erased) {
+        if (! $erased && str_starts_with($query->sql, 'select count(*)') && str_contains($query->sql, '"appointments"')) {
+            $erased = true;
+            app(EraseDossier::class)->handle($this->patient, auth()->user());
+        }
+    });
+
+    $this->post(route('practice.patients.store'), $details)->assertNotFound();
+    expect($erased)->toBeTrue()->and(Patient::query()->exists())->toBeFalse();
 });
