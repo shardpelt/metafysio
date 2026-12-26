@@ -168,17 +168,21 @@ There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). The
 If the old database can't be read, the list is as old as the backup. Then the main practitioner erases by hand, before step 8, what was erased since:
 
 1. Let only them in: `php artisan down --secret=WORD`, with a long word that nobody can guess. They open `/WORD` on the site once, and log in.
-2. **First find the visits that are not with their own patient.** What was linked after the backup is not linked any more, or to the wrong patient again. So the page of an erased patient can miss one of theirs or show one of someone else, and who became a patient after the backup has no page at all. This shows every visit without a patient, or with a patient of another name:
+2. **First find the visits that are not with their own patient.** What was linked after the backup is not linked any more, or to the wrong patient again. So the page of an erased patient can miss one of theirs or show one of someone else, and who became a patient after the backup has no page at all. This shows every visit without a patient, or with a patient of another name or date of birth:
 
    ```sql
    select appointments.id, appointments.starts_at, appointments.name, patients.name as patient
    from appointments left join patients on patients.id = appointments.patient_id
-   where patients.name is distinct from appointments.name order by appointments.name;
+   where (patients.name, patients.date_of_birth) is distinct from (appointments.name, appointments.date_of_birth) order by appointments.name;
    ```
 
-   The main practitioner reads the list, because only they know who was erased, and that a parent may have booked under their own name. They open `/practice/appointments/<id>/patient/edit`, which also works for a cancelled visit, of two kinds. One of an erased person: link it to them, or add them as a new patient from there when they aren't in the list of patients. One of someone else that is with an erased patient: link it to its right patient, or it is erased too.
+   The main practitioner reads the list, because only they know who was erased, and that a parent may have booked under their own name. They open `/practice/appointments/<id>/patient/edit`, which also works for a cancelled visit, of two kinds. One of an erased person: link it to them, or add them as a new patient from there when they aren't in the list of patients. One of someone else that is with an erased patient: link it to its right patient, or it is erased too. The same name twice in a row can be a parent who booked for a child: open the visit to see whose it is.
+
+   What the query can't show is a visit for a child where the parent filled in their own name and their own date of birth. So when a parent and a child are both patients and one of them was erased, open each visit on the page of the parent too.
 3. A visit that is still coming has to be cancelled first, and then its email has to leave. While the app is closed the queue stands still, so send it with `php artisan queue:work --force --stop-when-empty`.
 4. Then they erase each dossier, and run the query once more: nothing of an erased person is in it.
+
+**Then the contact messages, in both ways,** right after step 8. A message belongs to no patient, so no list of erasures knows it, and one that was removed since the backup is back. The main practitioner opens Messages and removes again what is of someone who was erased.
 
 ## Add a component from shadcn-vue
 
