@@ -244,10 +244,10 @@ class Appointment extends Model
         $this->note(['reminded_at' => now()]);
     }
 
-    public function linkTo(Patient $patient): void
+    public function linkTo(?Patient $patient): void
     {
         // An episode of someone else can't be this one's.
-        $this->note(['patient_id' => $patient->id, 'episode_id' => $patient->id === $this->patient_id ? $this->episode_id : null]);
+        $this->note(['patient_id' => $patient?->id, 'episode_id' => $patient?->id === $this->patient_id ? $this->episode_id : null]);
     }
 
     public function putIn(?Episode $episode): void

@@ -62,7 +62,7 @@ Nothing real goes in before the parts it needs are there. **Built** is in the co
 | Health answers and clinical text encrypted with a key of their own | Built, for the contact form and the answers on the booking form and in questionnaires, and the diagnosis and referral of an episode; the rest when it exists |
 | That key kept in two places outside the server | Before the first real booking |
 | Audit log: who looked at or changed what | Built |
-| Encrypted daily backups elsewhere, expiring within 60 days, and a restore that was really tried | Before the first real booking |
+| Encrypted daily backups elsewhere, expiring within 60 days, with the list of erasures right after each new line in it, and a restore that was really tried | Before the first real booking |
 | Roles: the owner's login doesn't open patient data, and whoever leaves is out at once | Built |
 | A tablet left alone locks itself | Built |
 | Privacy page; processing agreement; breach routine; place of hosting decided | Before the first real booking |

@@ -147,44 +147,26 @@ DOCKER_HOST=ssh://root@<ip address> SITE_ADDRESS=x docker compose -f compose.dem
 
 ## Restore a backup
 
-There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). These steps were tried between two databases on 23 December 2026, with a dossier that was erased after the backup was made, and step 5 on 25 December 2026, with a visit that was linked to someone else in between. So was erasing by hand, at the end. `pg_dump` and `pg_restore` have to be of the same version as the server, so use those in its container.
+There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). These steps were tried between two databases on 26 December 2026: with the old database still there, without it, and with a backup from before a change of the tables. Each time patients were erased or removed, and visits linked to someone else, after the backup was made. `tests/Feature/Practice/RestoreTest.php` holds what staff can do in between.
+
+`pg_dump`, `pg_restore` and `psql` have to be of the same version as the server, so use those in its container.
 
 1. Close the app to everyone: `php artisan down`.
-2. **Save the list of erasures** of the database that is being replaced, if it can still be read: `pg_dump --data-only --table=erasures DATABASE > erasures.sql`. The backup is older and doesn't know the latest ones.
-3. Restore into an empty database: `pg_restore --no-owner --dbname=DATABASE backup.dump`.
-4. Put the saved list in the place of the one in the backup: `truncate erasures`, then `psql -d DATABASE -f erasures.sql`. It says `COPY` and how many there are.
-5. **Save the visits of someone else.** One that was linked to the wrong patient, and to the right one only after the backup, is of the wrong patient again. So is one that was with a second record of the same person, removed after the backup. If that patient was erased or removed, the next step would erase this visit too. This unlinks those and shows their ids; after step 8, staff open each one at `/practice/appointments/<id>` and link it again:
+2. **Get the list of erasures.** The backup is older and doesn't know the latest ones. If the database that is being replaced can still be read, save its list:
 
-   ```sql
-   update appointments set patient_id = null, episode_id = null from erasures
-   where erasures.patient_id = appointments.patient_id and not erasures.appointment_ids @> to_jsonb(appointments.id::text)
-   returning appointments.id, appointments.starts_at;
+   ```bash
+   pg_dump --data-only --table=erasures --column-inserts --on-conflict-do-nothing DATABASE > erasures.sql
    ```
 
-6. **Erase again:** `php artisan erasures:apply`. It says how many erasures are in the list, which has to be the number of step 4, and how many came back and were removed.
-7. Check that an appointment with answers opens. If it doesn't, the `RECORDS_KEY` is not the one of the backup.
-8. `php artisan up`.
-
-If the old database can't be read, the list is as old as the backup. Then the main practitioner erases by hand, before step 8, what was erased since:
-
-1. Let only them in: `php artisan down --secret=WORD`, with a long word that nobody can guess. They open `/WORD` on the site once, and log in.
-2. **First find the visits that are not with their own patient.** What was linked after the backup is not linked any more, or to the wrong patient again. So the page of an erased patient can miss one of theirs or show one of someone else, and who became a patient after the backup has no page at all. This shows every visit without a patient, or with a patient of another name or date of birth:
-
-   ```sql
-   select appointments.id, appointments.starts_at, appointments.name, patients.name as patient
-   from appointments left join patients on patients.id = appointments.patient_id
-   where (patients.name, patients.date_of_birth) is distinct from (appointments.name, appointments.date_of_birth) order by appointments.name;
-   ```
-
-   The main practitioner reads the list, because only they know who was erased, and that a parent may have booked under their own name. They open `/practice/appointments/<id>/patient/edit`, which also works for a cancelled visit, of two kinds. One of an erased person: link it to them, or add them as a new patient from there when they aren't in the list of patients. One of someone else that is with an erased patient: link it to its right patient, or add them as a new patient, or it is erased too. The same name twice in a row can be a parent who booked for a child: open the visit to see whose it is. And open each visit without a patient of anyone who may have booked for an erased person, a partner for example: it has only the name of who booked.
-
-   What the query can't show is a visit for someone else, a child or a partner for example, where the booker filled in their own name and their own date of birth, and that is with the booker. So open each visit on the page of everyone who was erased, and of everyone who may have booked for them, and link it to who it was for.
-
-   Nor can it show a patient whose name was corrected after the backup, or a second record that was removed after it. So look for whoever isn't found by name by an older name, by the name of who booked, or by phone. And look for a second record of each of them, also with another spelling, and for whoever was removed as an empty patient since the backup: they are back, and are erased too.
-3. A visit that is still coming has to be cancelled first, and then its email has to leave. While the app is closed the queue stands still, so send it with `php artisan queue:work --force --stop-when-empty`.
-4. Then they erase each dossier, and run the query once more: nothing of an erased person is in it.
-
-**Then the contact messages, in both ways,** right after step 8. A message belongs to no patient, so no list of erasures knows it, and one that was removed since the backup is back. The main practitioner opens Messages and removes again what is of someone who was erased.
+   If it can't, take the latest list from where the backups are. Never erase from memory instead: nobody knows every visit and every second record that has to go, or that has to stay.
+3. Restore into an empty database: `pg_restore --no-owner --dbname=DATABASE backup.dump`. Let the app use that one from here on (`DB_DATABASE`). Then `php artisan migrate --force`: the tables can have changed since the backup.
+4. Add the list to the one that was in the backup: `psql --set=ON_ERROR_STOP=1 --dbname=DATABASE --file=erasures.sql`. It skips what is already there.
+5. **Erase again:** `php artisan erasures:apply`. It says how many erasures are in the list, which is at least the number of lines with `INSERT` in the file, and how many came back and were removed. If that is 0 while step 4 added some, the app may still use the old database. **Keep the rest of what it says,** because it says that once: which appointments and messages someone has to look at.
+6. Check the key: `php artisan tinker --execute='App\Models\Scheduling\Appointment::all()->pluck("answers");'` says nothing. If it says "The MAC is invalid", the `RECORDS_KEY` is not the one of the backup.
+7. `php artisan up`.
+8. Staff do what step 5 said:
+   - **Appointments.** Each was linked to its right patient after the backup, and is with nobody now. Open its address, and link it to that patient again, or add them again.
+   - **Messages.** One that was removed after the backup is back, because no list knows of it. The main practitioner removes again what is of someone who was erased. The command names only those from the email address or phone of someone who was removed, so look at the others too.
 
 ## Add a component from shadcn-vue
 

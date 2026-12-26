@@ -119,38 +119,6 @@ test('messages that may be theirs are counted, because they stay', function () {
     $this->get(route('practice.patients.erasure.create', $this->patient))->assertInertia(fn (Assert $page) => $page->where('messages', 2));
 });
 
-test('what a restored backup brings back is erased again, also a visit that was not linked yet then', function () {
-    $rows = fn (string $table) => DB::table($table)->get()->map(fn ($row) => (array) $row)->all();
-    $backup = array_map($rows, ['patients' => 'patients', 'episodes' => 'episodes', 'appointments' => 'appointments', 'intakes' => 'intakes']);
-    ($this->erase)();
-
-    $backup['appointments'][0]['patient_id'] = $backup['appointments'][0]['episode_id'] = null;
-    foreach ($backup as $table => $lines) {
-        DB::table($table)->insert($lines);
-    }
-    // In the backup this one was still linked to them.
-    Appointment::factory()->for($this->patient)->create();
-
-    $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 1.')->assertSuccessful();
-    expect(wholeDatabase())->not->toContain('Ana Example')->and(Appointment::count())->toBe(0);
-    $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 0.');
-});
-
-test('a second record of someone, removed after the backup, is removed again too', function () {
-    $second = Patient::factory()->create(['name' => 'Anna Exampel']);
-    $episode = Episode::factory()->for($second)->create();
-    $backup = [DB::table('patients')->find($second->id), DB::table('episodes')->find($episode->id)];
-
-    $this->delete(route('practice.episodes.destroy', $episode))->assertRedirect();
-    $this->delete(route('practice.patients.destroy', $second))->assertRedirect();
-    ($this->erase)();
-    DB::table('patients')->insert((array) $backup[0]);
-    DB::table('episodes')->insert((array) $backup[1]);
-
-    $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 2. Removed again: 1.')->assertSuccessful();
-    expect(wholeDatabase())->not->toContain('Anna Exampel')->and(Episode::query()->exists())->toBeFalse();
-});
-
 test('whoever adds a patient for a visit that is erased at that moment hears that it is gone', function () {
     $details = ['name' => 'New Example', 'date_of_birth' => '1980-02-01', 'locale' => 'en', 'appointment' => $this->visit->id];
 
