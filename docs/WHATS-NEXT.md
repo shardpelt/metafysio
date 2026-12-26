@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 26 December 2026. No other branch has anything that `main` doesn't. New work starts from `main`, on a branch of its own, and the owner merges it.
+- **Branches:** `main` has everything, landed at the owner's request on 26 December 2026, but for `claude/review-erasing-6`: the review of A54 and A55, only documents. New work starts from `main`, on a branch of its own, and the owner merges it.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, with a body to tap on for the complaint, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -21,7 +21,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Review A54 and A55,** the rows under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make them, the way step 4 on that page says. Start from `main`. It is a query and a few sentences in the recipe to restore a backup: try them between two databases. A small job.
+1. **A54 and A56, when the owner has chosen:** the rows under "Open" in [code-audit.md](code-audit.md#open). After a restore, something of an erased person can stay behind. The advice is three sentences in the recipe to restore a backup, and for A56 one line in the list of erasures when an empty patient is removed, with a test. Start from `claude/review-erasing-6`, or from `main` when that is merged. Try it between two databases. A small job. What the owner leaves goes to "Looked at, and not a bug".
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -29,7 +29,8 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-26: **A54 and A55, fixed,** with the owner's yes: after a restore, the query to erase by hand also finds a visit that a parent booked for a child, and the recipe says to look at Messages again. They wait for a review: [code-audit.md](code-audit.md#to-review).
+- 2026-12-26: **A54 and A55, reviewed** by a chat that didn't make them. A55 is done. The query finds what it was made for, but a visit that someone booked for their partner and a patient who had another name when the backup was made can still stay behind, so A54 is open again. A56 came out of it, and that one also goes wrong with the list of erasures: [code-audit.md](code-audit.md#open).
+- 2026-12-26: **A54 and A55, fixed,** with the owner's yes: after a restore, the query to erase by hand also finds a visit that a parent booked for a child, and the recipe says to look at Messages again. What became of them is in the line above.
 - 2026-12-25: **A54, reviewed** by a chat that didn't make it. The query finds what it was made for, but not a visit that a parent booked under their own name and that was linked to that parent by mistake, so it was open again. A55 came out of it. Both were fixed after it.
 - 2026-12-25: **A54, fixed again,** with the owner's yes: erasing by hand after a restore starts with a query that finds every visit that is not with its own patient. What became of it is in the line above.
 - 2026-12-25: **A49, A53 and A54, reviewed** by a chat that didn't make them. A49 and A53 are done. The steps of A54 could leave a visit of an erased person behind. What became of it is in the line above.
@@ -38,4 +39,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-25: **A49, A50 and A51, fixed,** with the owner's yes: whoever links a visit that was erased a moment before reads that it is gone, a dossier can't be erased before the email about a cancelled visit has left, and the steps for a restore keep a visit that was linked to someone else since the backup. What became of them is in the line above.
 - 2026-12-25: **A47 and A49, reviewed** by a chat that didn't make them. A47 is done. A49 still goes wrong when the erasing is first by a moment, and it gave A50 and A51. All three were fixed after it.
 - 2026-12-25: **A47 and A49, fixed,** with the owner's yes: a visit that a colleague books, links or moves while a dossier is erased is no longer lost. What became of them is in the line above.
-- 2026-12-25: **A47 and A48, reviewed** by a chat that didn't make them. A48 is done. Of A47 the errors are gone, but a coming visit can be erased with the dossier, and it gave A49. Both were fixed after it.
