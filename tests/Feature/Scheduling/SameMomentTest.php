@@ -3,6 +3,7 @@
 use App\Actions\Dossier\OpenEpisode;
 use App\Actions\Patients\AddPatient;
 use App\Actions\Records\EraseDossier;
+use App\Actions\Records\RemovePatient;
 use App\Actions\Scheduling\BookAppointment;
 use App\Actions\Scheduling\MoveAppointment;
 use App\Enums\Scheduling\AppointmentStatus;
@@ -323,3 +324,20 @@ test('whoever links a visit that was erased a moment before never hears that it 
     // And no new patient is left without the visit they were made for.
     expect(Appointment::count())->toBe(0)->and(Patient::sole()->id)->toBe($other);
 })->with(['to someone else', 'to a new patient']);
+
+test('of two who remove or erase one patient at the same moment, one does and the other hears that it is gone', function (string $first, string $second) {
+    User::factory()->create();
+    $patients = Patient::factory()->count(10)->create()->modelKeys();
+
+    $rounds = atOnce(2, 10, static fn (int $person, int $round) => app([$first, $second][$person])->handle(
+        Patient::findOrFail($patients[$round - 1]), User::query()->sole(),
+    ), hold: 'SELECT FROM patients FOR KEY SHARE');
+
+    expect($rounds)->each(fn ($got) => $got->toEqualCanonicalizing(['saved', 'No query results for model [App\Models\Patients\Patient].']))
+        ->and(Patient::count())->toBe(0)
+        ->and(Erasure::query()->whereIn('patient_id', $patients)->count())->toBe(10);
+})->with([
+    'both remove' => [RemovePatient::class, RemovePatient::class],
+    'one erases' => [EraseDossier::class, RemovePatient::class],
+    'both erase' => [EraseDossier::class, EraseDossier::class],
+]);

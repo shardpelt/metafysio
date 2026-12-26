@@ -21,8 +21,8 @@ class EraseDossier
     {
         return DB::transaction(function () use ($patient, $by) {
             // Locked first, as whoever opens an episode does, or they wait for us and we for them. And before the list
-            // is made, or a visit that a colleague links right now is erased but not on it.
-            Patient::query()->whereKey($patient->id)->lockForUpdate()->get('id');
+            // is made, or a visit that a colleague links right now is erased but not on it. Gone since: this stops.
+            Patient::query()->whereKey($patient->id)->lockForUpdate()->firstOrFail('id');
 
             // Then the visits, before anything is decided: a colleague may be moving one, or giving it to its right patient.
             $visits = $patient->appointments()->orderBy('id')->lockForUpdate()->pluck('id')->all();

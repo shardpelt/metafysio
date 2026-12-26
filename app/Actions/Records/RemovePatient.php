@@ -17,6 +17,9 @@ class RemovePatient
     {
         // Together: the database refuses to remove one who has a visit after all, and then the line may not stay either.
         DB::transaction(function () use ($patient, $by) {
+            // Locked first, as whoever erases the dossier does, or they wait for each other. Gone since: this stops.
+            Patient::query()->whereKey($patient->id)->lockForUpdate()->firstOrFail('id');
+
             Erasure::create(['patient_id' => $patient->id, 'appointment_ids' => [], 'user_id' => $by->id]);
             $patient->delete();
         });
