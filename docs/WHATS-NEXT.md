@@ -4,24 +4,25 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 26 December 2026, but for `claude/review-erasing-6`: the review of A54 and A55, and the fixes of A54 and A56, which wait for a review. New work starts from `main`, on a branch of its own, and the owner merges it.
+- **Branches:** `main` has everything, landed at the owner's request on 26 December 2026, but for `claude/review-erasing-7`, which holds `claude/review-erasing-6` too: the reviews of A54 to A56, and the fixes of A54 and A56. New work starts from `main`, on a branch of its own, and the owner merges it.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, with a body to tap on for the complaint, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
 
 ## Waiting on the owner
 
-1. **The next question:** who becomes a patient, and when (O3 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
-2. **Correct the Papiamento.** An AI wrote it and nobody who speaks it has read it yet, so it can't go live like this. Every line is in `lang/pap.json`, English on the left; the days and months are in `AppServiceProvider`.
-3. **Rent the server of the demo** and run the command: [recipes.md](recipes.md#put-the-demo-online).
-4. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
-5. **The practitioner's questions** that decide what goes live first: P4 (web address and name), P5 (services and prices), P7 (what may be promised), P16 (logo).
+1. **Fix A54 and A57, or leave them?** Both are small, and nobody loses anything by them today. The advice is to fix both, and then to take what is left of A54 as a known limit: [code-audit.md](code-audit.md#open).
+2. **The next question:** who becomes a patient, and when (O3 in [QUESTIONS.md](QUESTIONS.md)). The other owner's questions follow, one at a time.
+3. **Correct the Papiamento.** An AI wrote it and nobody who speaks it has read it yet, so it can't go live like this. Every line is in `lang/pap.json`, English on the left; the days and months are in `AppServiceProvider`.
+4. **Rent the server of the demo** and run the command: [recipes.md](recipes.md#put-the-demo-online).
+5. **Read [REQUIREMENTS.md](REQUIREMENTS.md) once.** It is all we know of the wish. The voice note itself was never available here, only notes made from it, so you are the one who can see what is missing.
+6. **The practitioner's questions** that decide what goes live first: P4 (web address and name), P5 (services and prices), P7 (what may be promised), P16 (logo).
 
 ## Up next
 
 In this order. Write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
 
-1. **Review A54 and A56,** the rows under "To review" in [code-audit.md](code-audit.md#to-review), in a chat that didn't make them, the way step 4 on that page says. Start from `claude/review-erasing-6`, or from `main` when that is merged. It is a line in the list of erasures when an empty patient is removed, with two tests, and a few sentences in the recipe to restore a backup: try them between two databases. A small job.
+1. **A54 and A57, when the owner says yes** to fixing them: the rows under "Open" in [code-audit.md](code-audit.md#open) say what goes wrong and what would fix it. Start from `claude/review-erasing-7`, or from `main` when that is merged. Two sentences in the recipe to restore a backup, and a lock in two actions with a test. A small job. If the owner leaves one, write that in its row.
 
 After this, everything in the roadmap waits for an answer or for the practitioner, except `saved-details`, which needs a decision first.
 
@@ -29,7 +30,8 @@ After this, everything in the roadmap waits for an answer or for the practitione
 
 The newest ten; older ones are in the git history.
 
-- 2026-12-26: **A54 and A56, fixed,** with the owner's yes: an empty patient that was removed stays gone after a restore, and the recipe to erase by hand also finds a visit for a partner, a patient under an older name and a second record. They wait for a review: [code-audit.md](code-audit.md#to-review).
+- 2026-12-26: **A54 and A56, reviewed** by a chat that didn't make them. A56 is done: a second record stays gone after a restore. Erasing by hand can still miss a visit without a patient that someone booked for their partner, and an empty patient who was removed, so A54 is open again. A57 came out of the fix of A56: two people who remove the same patient at the same moment. Nothing is fixed yet.
+- 2026-12-26: **A54 and A56, fixed,** with the owner's yes: an empty patient that was removed stays gone after a restore, and the recipe to erase by hand also finds a visit for a partner, a patient under an older name and a second record. What became of them is in the line above.
 - 2026-12-26: **A54 and A55, reviewed** by a chat that didn't make them. A55 is done. The query finds what it was made for, but a visit that someone booked for their partner and a patient who had another name when the backup was made can still stay behind, so A54 was open again. A56 came out of it, and that one also went wrong with the list of erasures. Both were fixed after it.
 - 2026-12-26: **A54 and A55, fixed,** with the owner's yes: after a restore, the query to erase by hand also finds a visit that a parent booked for a child, and the recipe says to look at Messages again. What became of them is in the line above.
 - 2026-12-25: **A54, reviewed** by a chat that didn't make it. The query finds what it was made for, but not a visit that a parent booked under their own name and that was linked to that parent by mistake, so it was open again. A55 came out of it. Both were fixed after it.
@@ -38,4 +40,3 @@ The newest ten; older ones are in the git history.
 - 2026-12-25: **A49, A53 and A54, fixed,** with the owner's yes: no new patient is made for a visit that was just erased, a restored database takes the whole list of erasures, and the recipe says how to erase by hand after a restore. A52 stays as it is. What became of them is in the line above.
 - 2026-12-25: **A49, A50 and A51, reviewed** by a chat that didn't make them. A50 and A51 are done. A49 still goes wrong in one gap, with a new patient, and A52 to A54 came out of it. What became of them is in the line above.
 - 2026-12-25: **A49, A50 and A51, fixed,** with the owner's yes: whoever links a visit that was erased a moment before reads that it is gone, a dossier can't be erased before the email about a cancelled visit has left, and the steps for a restore keep a visit that was linked to someone else since the backup. What became of them is in the line above.
-- 2026-12-25: **A47 and A49, reviewed** by a chat that didn't make them. A47 is done. A49 still goes wrong when the erasing is first by a moment, and it gave A50 and A51. All three were fixed after it.
