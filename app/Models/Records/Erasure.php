@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A dossier that was erased: which ids it had, when, and by whom. Backups still have the dossier until they expire, so
- * after restoring one the list is applied again (docs/adr/0006). Lines are only added.
+ * A dossier that was erased, or an empty patient that was removed: which ids it had, when, and by whom. Backups still
+ * have it until they expire, so after restoring one the list is applied again (docs/adr/0006). Lines are only added.
  *
  * @property string $id
  * @property string $patient_id

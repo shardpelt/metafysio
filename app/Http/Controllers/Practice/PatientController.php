@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Practice;
 
 use App\Actions\Patients\AddPatient;
+use App\Actions\Records\RemovePatient;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\PatientRequest;
 use App\Models\Dossier\Episode;
@@ -70,11 +71,11 @@ class PatientController extends Controller
     }
 
     /** Only one that was made by mistake. Who has been here has a dossier, and that is erased another way. */
-    public function destroy(Patient $patient): RedirectResponse
+    public function destroy(Request $request, Patient $patient, RemovePatient $remove): RedirectResponse
     {
         abort_if($patient->appointments()->exists() || $patient->episodes()->exists(), 409);
 
-        $patient->delete();
+        $remove->handle($patient, $request->user());
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Patient removed.')]);
 
         return to_route('practice.patients.index');

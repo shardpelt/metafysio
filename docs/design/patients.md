@@ -13,7 +13,7 @@ This follows [adr/0004](../adr/0004-a-booking-is-not-a-patient.md), which the ow
 Nothing links by itself, however much is the same. A returning patient who books on the site without an account is linked again at that visit, which is one tap. An appointment that staff make from the page of a patient, or as the next visit of one, is linked from the start.
 
 - **A wrong link** is corrected with "Someone else" on the appointment.
-- **Someone is in it twice.** Link the visits of one to the other, then remove the empty one. Only a patient without appointments and episodes can be removed; the database holds that too. Erasing a dossier is something else: [dossier.md](dossier.md#erasing).
+- **Someone is in it twice.** Link the visits of one to the other, then remove the empty one. Only a patient without appointments and episodes can be removed; the database holds that too. It leaves a line in the list of erasures, so that a restored backup doesn't bring it back. Erasing a dossier is something else: [dossier.md](dossier.md#erasing).
 - **Linking changes nothing else** about the appointment, also not when it was last changed: the reminder goes by that.
 
 ## What is kept

@@ -1,8 +1,11 @@
 <?php
 
+use App\Actions\Records\RemovePatient;
 use App\Models\Patients\Patient;
+use App\Models\Records\Erasure;
 use App\Models\Scheduling\Appointment;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -138,4 +141,8 @@ test('only a patient without appointments can be removed', function () {
     $this->delete(route('practice.patients.destroy', $treated))->assertConflict();
 
     expect(Patient::query()->pluck('id')->all())->toBe([$treated->id]);
+
+    // Linked right after the check: the database refuses, and who stays may not be on the list of erasures.
+    expect(fn () => app(RemovePatient::class)->handle($treated, auth()->user()))->toThrow(QueryException::class)
+        ->and(Erasure::sole()->patient_id)->toBe($mistake->id);
 });

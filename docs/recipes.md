@@ -153,7 +153,7 @@ There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). The
 2. **Save the list of erasures** of the database that is being replaced, if it can still be read: `pg_dump --data-only --table=erasures DATABASE > erasures.sql`. The backup is older and doesn't know the latest ones.
 3. Restore into an empty database: `pg_restore --no-owner --dbname=DATABASE backup.dump`.
 4. Put the saved list in the place of the one in the backup: `truncate erasures`, then `psql -d DATABASE -f erasures.sql`. It says `COPY` and how many there are.
-5. **Save the visits of someone else.** One that was linked to the wrong patient, and to the right one only after the backup, is of the wrong patient again. If that patient was erased, the next step would erase this visit too. This unlinks those and shows their ids; after step 8, staff open each one at `/practice/appointments/<id>` and link it again:
+5. **Save the visits of someone else.** One that was linked to the wrong patient, and to the right one only after the backup, is of the wrong patient again. So is one that was with a second record of the same person, removed after the backup. If that patient was erased or removed, the next step would erase this visit too. This unlinks those and shows their ids; after step 8, staff open each one at `/practice/appointments/<id>` and link it again:
 
    ```sql
    update appointments set patient_id = null, episode_id = null from erasures
@@ -176,9 +176,11 @@ If the old database can't be read, the list is as old as the backup. Then the ma
    where (patients.name, patients.date_of_birth) is distinct from (appointments.name, appointments.date_of_birth) order by appointments.name;
    ```
 
-   The main practitioner reads the list, because only they know who was erased, and that a parent may have booked under their own name. They open `/practice/appointments/<id>/patient/edit`, which also works for a cancelled visit, of two kinds. One of an erased person: link it to them, or add them as a new patient from there when they aren't in the list of patients. One of someone else that is with an erased patient: link it to its right patient, or it is erased too. The same name twice in a row can be a parent who booked for a child: open the visit to see whose it is.
+   The main practitioner reads the list, because only they know who was erased, and that a parent may have booked under their own name. They open `/practice/appointments/<id>/patient/edit`, which also works for a cancelled visit, of two kinds. One of an erased person: link it to them, or add them as a new patient from there when they aren't in the list of patients. One of someone else that is with an erased patient: link it to its right patient, or add them as a new patient, or it is erased too. The same name twice in a row can be a parent who booked for a child: open the visit to see whose it is.
 
-   What the query can't show is a visit for a child where the parent filled in their own name and their own date of birth. So when a parent and a child are both patients and one of them was erased, open each visit on the page of the parent too.
+   What the query can't show is a visit for someone else, a child or a partner for example, where the booker filled in their own name and their own date of birth. So open each visit on the page of everyone who was erased, and of everyone who may have booked for them, and link it to who it was for.
+
+   Nor can it show a patient whose name was corrected after the backup, or a second record that was removed after it. So look for whoever isn't found by name by an older name, by the name of who booked, or by phone. And look for a second record of each of them, also with another spelling: it is erased too.
 3. A visit that is still coming has to be cancelled first, and then its email has to leave. While the app is closed the queue stands still, so send it with `php artisan queue:work --force --stop-when-empty`.
 4. Then they erase each dossier, and run the query once more: nothing of an erased person is in it.
 

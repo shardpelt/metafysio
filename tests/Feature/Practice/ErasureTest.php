@@ -136,6 +136,21 @@ test('what a restored backup brings back is erased again, also a visit that was 
     $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 0.');
 });
 
+test('a second record of someone, removed after the backup, is removed again too', function () {
+    $second = Patient::factory()->create(['name' => 'Anna Exampel']);
+    $episode = Episode::factory()->for($second)->create();
+    $backup = [DB::table('patients')->find($second->id), DB::table('episodes')->find($episode->id)];
+
+    $this->delete(route('practice.episodes.destroy', $episode))->assertRedirect();
+    $this->delete(route('practice.patients.destroy', $second))->assertRedirect();
+    ($this->erase)();
+    DB::table('patients')->insert((array) $backup[0]);
+    DB::table('episodes')->insert((array) $backup[1]);
+
+    $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 2. Removed again: 1.')->assertSuccessful();
+    expect(wholeDatabase())->not->toContain('Anna Exampel')->and(Episode::query()->exists())->toBeFalse();
+});
+
 test('whoever adds a patient for a visit that is erased at that moment hears that it is gone', function () {
     $details = ['name' => 'New Example', 'date_of_birth' => '1980-02-01', 'locale' => 'en', 'appointment' => $this->visit->id];
 
