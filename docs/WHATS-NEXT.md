@@ -4,7 +4,7 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## State
 
-- **Branches:** `main` has everything, landed at the owner's request on 26 December 2026, but for `claude/review-erasing-10`, which holds `claude/review-erasing-6` to `claude/review-erasing-9` too: the reviews of A54 to A57, and the fixes of A54, A56 and A57. All of it is reviewed, and it is ready to merge. New work starts from `main`, on a branch of its own, and the owner merges it.
+- **Branches:** `main` has everything, landed at the owner's request on 27 December 2026. New work starts from `main`, on a branch of its own, and the owner merges it.
 - **Built:** the base. The site's home page in English, Dutch and Papiamento, the practice's login with a second factor, services as the first full slice, the texts of the site, a page for each specialty, the calendar of each practitioner with their hours, and booking from a service to moving or cancelling the appointment. Both sides get an email about it. Staff link who came to a patient, with a list and a page per patient. Whoever books can get a questionnaire for before the visit. The dossier has begun: episodes per patient, with a body to tap on for the complaint, a copy of it all for the patient, and erasing it. No notes yet. What exists exactly: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Demo:** ready to put on a server ([recipes.md](recipes.md#put-the-demo-online)); not online yet.
 - **Live:** nothing. There is no real data anywhere. Booking is built but stays closed on the live site until the gate of M2 is passed ([ROADMAP.md](ROADMAP.md#m2-booking)).
@@ -20,7 +20,9 @@ Where the work stands. Read this first, and keep it true: it is what the next ch
 
 ## Up next
 
-Nothing that can start by itself. Everything in the [roadmap](ROADMAP.md) waits for an answer or for the practitioner, except `saved-details`, which needs a decision first. So the next step is the first point of "Waiting on the owner". With an answer: write a card with [the brief skill](../.claude/skills/brief/SKILL.md), then build it.
+1. **`saved-details`** ([ROADMAP.md](ROADMAP.md#m5-accounts-for-patients)): someone who is logged in finds their name, date of birth and phone filled in when booking. No card yet. First ask the owner the one thing that is open, with your advice: which person's details, when several were booked with one address. Then write the card with [the brief skill](../.claude/skills/brief/SKILL.md), under "Cards" in [design/booking.md](design/booking.md#cards), and build it once the owner agrees. It doesn't hold up anything else.
+
+After this, everything in the roadmap waits for an answer or for the practitioner. With an answer: write a card, then build it.
 
 ## Recently done
 
