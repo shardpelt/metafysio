@@ -26,12 +26,13 @@ class RepeatErasures
     {
         // All of it or nothing: a second time doesn't know any more what is left for a person to do.
         return DB::transaction(function () {
-            $erasures = Erasure::query()->oldest()->get();
+            $erasures = Erasure::query()->oldest()->oldest('id')->get();
             $back = Patient::query()->whereKey($erasures->pluck('patient_id'))->get();
             $messages = Message::query()->cameFrom($back->flatMap(fn (Patient $patient) => [$patient->email, $patient->phone])->all())->listed()->get();
 
-            // Their own visits go by the ids on the list. Any other one was linked to someone else after the backup, and stays.
-            $visits = Appointment::query()->whereIn('patient_id', $back->modelKeys())->get()->each(fn (Appointment $visit) => $visit->linkTo(null));
+            // Their own visits go by the ids on the list. Any other one was linked to someone else after the backup, and
+            // stays. So does one in an episode that was removed: it was taken out of it first, often as it was someone else's.
+            $visits = Appointment::query()->whereIn('patient_id', $back->modelKeys())->orWhereIn('episode_id', $erasures->pluck('episode_id')->filter())->get()->each(fn (Appointment $visit) => $visit->linkTo(null));
             $removed = $erasures->filter(fn (Erasure $erasure) => $this->apply->handle($erasure))->count();
 
             return [

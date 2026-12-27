@@ -76,8 +76,11 @@ function restoreAfter(Appointment $visit, array $since): string
         [$do, $who] = explode(' ', $step, 2);
         $patient = test()->patients[$who] ?? null;
 
-        if ($do === 'remove') {
+        if (in_array($do, ['remove', 'empty'], true)) {
             $patient->episodes->each(fn (Episode $episode) => test()->delete(route('practice.episodes.destroy', $episode))->assertRedirect());
+        }
+        if ($do === 'empty') {
+            continue;
         }
 
         $response = match ($do) {
@@ -111,23 +114,25 @@ test('who was erased is gone again after a restore, whoever their visit was with
     'with the partner who booked it' => ['ben', ['link ana', 'erase ana'], 1],
     'with someone who was erased too, before them' => ['ben', ['link ana', 'erase ben', 'erase ana'], 2],
     'with someone who was erased too, after them' => ['ben', ['link ana', 'erase ana', 'erase ben'], 2],
-    'with their second record, that was removed' => ['ana again', ['link ana', 'remove ana again', 'erase ana'], 2],
+    'with their second record, that was removed' => ['ana again', ['link ana', 'remove ana again', 'erase ana'], 3],
     'with themselves under another name' => ['ana', ['rename ana', 'erase ana'], 1],
-    'with someone else, and they never came' => ['ben', ['remove zoe'], 1],
+    'with someone else, and they never came' => ['ben', ['remove zoe'], 2],
+    'with someone who stays, in an episode that was removed there' => ['ben again', ['link ana', 'empty ben again', 'erase ana'], 2],
 ]);
 
-test('a visit that went to its right patient since the backup stays, and the command says to link it again', function (string $with, array $since) {
+test('a visit that went to its right patient since the backup stays, and the command says to link it again', function (string $with, array $since, int $erased) {
     $visit = ($this->visit)($this->patients[$with]);
 
-    expect(restoreAfter($visit, $since))->toContain('Removed again: 1.', 'Sunday 3 January, 9:00 AM: '.route('practice.appointments.patient.edit', $visit))
+    expect(restoreAfter($visit, $since))->toContain("Removed again: {$erased}.", 'Sunday 3 January, 9:00 AM: '.route('practice.appointments.patient.edit', $visit))
         ->and($visit->fresh())->patient_id->toBeNull()->episode_id->toBeNull();
 
     // Once: there is nothing left to do the second time.
-    $this->artisan('erasures:apply')->expectsOutput('Erasures in the list: 1. Removed again: 0.')->doesntExpectOutputToContain('link');
+    $this->artisan('erasures:apply')->expectsOutput("Erasures in the list: {$erased}. Removed again: 0.")->doesntExpectOutputToContain('link');
 })->with([
-    'from someone who was erased' => ['ana', ['link ben', 'erase ana']],
-    'from someone who was removed as an empty patient' => ['zoe', ['link ben', 'remove zoe']],
-    'from their own second record' => ['ben again', ['link ben', 'remove ben again']],
+    'from someone who was erased' => ['ana', ['link ben', 'erase ana'], 1],
+    'from someone who was removed as an empty patient' => ['zoe', ['link ben', 'remove zoe'], 2],
+    'from their own second record' => ['ben again', ['link ben', 'remove ben again'], 2],
+    'from an episode that was removed' => ['ben again', ['link ben', 'empty ben again'], 1],
 ]);
 
 test('a visit that is not on the list is never erased: the database refuses it', function () {

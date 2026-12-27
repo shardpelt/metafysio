@@ -30,7 +30,7 @@ class ApplyErasure
             $rows = [
                 ...$appointments->pluck('intake')->filter(),
                 ...$appointments,
-                ...Episode::query()->where('patient_id', $erasure->patient_id)->get(),
+                ...Episode::query()->whereKey($erasure->episode_id)->orWhere('patient_id', $erasure->patient_id)->get(),
                 ...Patient::query()->whereKey($erasure->patient_id)->get(),
             ];
             array_walk($rows, fn (Model $row) => $row->delete());

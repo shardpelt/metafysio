@@ -24,7 +24,7 @@ class ApplyErasuresCommand extends Command
         $this->info("Erasures in the list: {$listed}. Removed again: {$removed}.");
 
         if ($visits->isNotEmpty()) {
-            $this->line('These appointments were linked to another patient after the backup, and have none now. Open each one and link it again:');
+            $this->line('These appointments were linked to another patient or taken out of an episode after the backup, and have no patient now. Open each one and link it again:');
             // Not the page of the appointment: that has no button to link one that was cancelled.
             $visits->each(fn (Appointment $visit) => $this->line('  '.PracticeClock::words($visit->starts_at).': '.route('practice.appointments.patient.edit', $visit)));
         }

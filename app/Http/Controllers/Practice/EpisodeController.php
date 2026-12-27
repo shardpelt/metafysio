@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Practice;
 
 use App\Actions\Dossier\OpenEpisode;
+use App\Actions\Records\RemoveEpisode;
 use App\Enums\Dossier\Region;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Practice\EpisodeRequest;
@@ -66,11 +67,11 @@ class EpisodeController extends Controller
     }
 
     /** Only one that was opened by mistake: nobody was treated in it. */
-    public function destroy(Episode $episode): RedirectResponse
+    public function destroy(Request $request, Episode $episode, RemoveEpisode $remove): RedirectResponse
     {
         abort_if($episode->appointments()->exists(), 409);
 
-        $episode->delete();
+        $remove->handle($episode, $request->user());
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Episode removed.')]);
 
         return to_route('practice.patients.show', $episode->patient_id);

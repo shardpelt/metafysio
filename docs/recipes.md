@@ -165,8 +165,10 @@ There are no backups yet (`backups` in [ROADMAP.md](ROADMAP.md#m2-booking)). The
 6. Check the key: `php artisan tinker --execute='App\Models\Scheduling\Appointment::all()->pluck("answers");'` says nothing. If it says "The MAC is invalid", the `RECORDS_KEY` is not the one of the backup.
 7. `php artisan up`.
 8. Staff do what step 5 said:
-   - **Appointments.** Each was linked to its right patient after the backup, and is with nobody now. Open its address, and link it to that patient again, or add them again.
+   - **Appointments.** Each was linked to its right patient or taken out of an episode after the backup, and is with nobody now. Open its address, and link it to that patient again, or add them again.
    - **Messages.** One that was removed after the backup is back, because no list knows of it. The main practitioner removes again what is of someone who was erased. The command names only those from the email address or phone of someone who was removed, so look at the others too.
+
+**What no list can know:** a correction that staff typed after the backup is undone, as with any backup. When the details of someone who was erased were in the record or the episode of someone else, and staff changed that, they are there again. An episode that staff typed over from one dossier to another is gone when the first dossier was erased or the episode removed; its text is still in the backup. The owner accepted this on 27 December 2026.
 
 ## Add a component from shadcn-vue
 

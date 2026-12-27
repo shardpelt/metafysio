@@ -21,7 +21,7 @@ One course of treatment for one complaint: complaint, side, from when, until whe
 - **Which visits are in it** is said on the page of the appointment. The next visit that staff make from there is in the same one, until it is closed. An appointment that someone books on the site is in none until staff say so, as with the patient.
 - **How often they came** is counted from the visits that were marked as attended.
 - **Closed** by filling in a date. It can be opened again by emptying it. The same complaint two years later is a new episode.
-- **Removed** only when no visit is in it. Erasing a dossier is something else.
+- **Removed** only when no visit is in it. It leaves a line in the list of erasures, so that a restored backup doesn't bring it back: it can hold the diagnosis of someone else, when it was opened in the wrong dossier. Erasing a dossier is something else.
 
 When an appointment is linked to someone else, it leaves its episode. PostgreSQL refuses a visit in an episode of another patient.
 
