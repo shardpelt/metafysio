@@ -35,12 +35,14 @@ function wholeDatabase(): string
 }
 
 test('an erased dossier is nowhere any more, and the rest stays', function () {
-    $other = Appointment::factory()->for(Patient::factory()->create(['name' => 'Ben Example']))->create();
-    expect(wholeDatabase())->toContain('Ana Example')->toContain('ana@example.com');
+    // Nobody else may have the birthday or the address by chance: made-up ones can be "briana@example.com".
+    $other = Appointment::factory()->for(Patient::factory()->create(['name' => 'Ben Example', 'date_of_birth' => '1980-02-01']))->create(['date_of_birth' => '1980-02-01']);
+    $address = '/(?<![\w.])ana@example\.com/';
+    expect(wholeDatabase())->toContain('Ana Example')->toMatch($address);
 
     ($this->erase)()->assertRedirect(route('practice.patients.index'));
 
-    expect(wholeDatabase())->not->toContain('Ana Example')->not->toContain('ana@example.com')->not->toContain('1990-05-14')->toContain('Ben Example')
+    expect(wholeDatabase())->not->toContain('Ana Example')->not->toMatch($address)->not->toContain('1990-05-14')->toContain('Ben Example')
         ->and(Intake::query()->exists())->toBeFalse()
         ->and(Episode::query()->exists())->toBeFalse()
         ->and(Appointment::sole()->is($other))->toBeTrue()
